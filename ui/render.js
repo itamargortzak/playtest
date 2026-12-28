@@ -711,35 +711,20 @@ function renderInv(el) {
     var items = ITEMS.filter(function(it){return it.cat===invTab;});
     // best gear you can use first, then locked gear in unlock order
     items = items.filter(function(it){return it.lvl<=G.level;}).reverse().concat(items.filter(function(it){return it.lvl>G.level;}));
-    var lockedRows=[];
-    items.forEach(function(item) {
-      var _top=html; html='';
-      var qty = G.inv[item.id]||0;
-      var locked = G.level < item.lvl;
-      var stats = [];
-      if (item.atk) stats.push('ATK +'+item.atk);
-      if (item.def) stats.push('DEF +'+item.def);
-      if (item.inf) stats.push('INF +'+item.inf);
-      if (item.stor) stats.push('CAP +'+fmtN(item.stor));
-      if (item.consumable) stats.push('ONE-USE');
-      if (item.note) stats.push(item.note);
-      html += '<div class="irow">' +
-        '<div class="irow-top">' +
-          '<span style="display:flex;align-items:center;gap:7px;flex:1;font-size:11px;color:var(--ink)">'+getSprite(item.id, 40)+item.name+' <span class="tag '+(locked?'tw':'tg')+'">Lvl '+item.lvl+'</span></span>' +
-          '<span style="font-size:10px;color:var(--gold3)">'+fmt(item.cost)+'</span>' +
-        '</div>' +
-        '<div class="irow-bot">' +
-          '<span style="font-size:10px;color:var(--ink2);flex:1">'+stats.join(' &middot; ')+'</span>' +
-          '<span style="font-size:10px;color:var(--gold3);margin-right:4px">x'+qty+'</span>' +
-          '<input type="number" id="invqty_'+item.id+'" min="1" value="1" style="width:44px;margin-right:4px" '+(locked?'disabled':'')+'/>' +
-          '<button class="btn sm s" '+(locked?'disabled':'')+' onclick="doBuyItem(\''+item.id+'\',document.getElementById(\'invqty_'+item.id+'\')?.value)">'+(locked?'Locked':'Buy')+'</button>' +
-        '</div>' +
-      '</div>';
-      if(locked){lockedRows.push(html);html=_top;}else html=_top+html;
+    // Everything is on the shelf, also what you can't have yet: that's the point of a shop window
+    var ahead=false;html+='<div class="shop">';
+    items.forEach(function(item){
+      var qty=G.inv[item.id]||0,locked=G.level<item.lvl,poor=!locked&&G.cash<item.cost,st=[];
+      if(item.atk)st.push('Attack <b>+'+fmtN(item.atk)+'</b>');if(item.def)st.push('Defense <b>+'+fmtN(item.def)+'</b>');if(item.inf)st.push('Influence <b>+'+fmtN(item.inf)+'</b>');if(item.stor)st.push('Carries <b>+'+fmtN(item.stor)+'</b>');
+      if(item.consumable)st.push('One use');if(item.note)st.push(item.note);
+      if(locked&&!ahead){ahead=true;html+='<h4>Not yet, boss</h4>';}
+      html+='<div class="gearc '+(locked?'lock':poor?'poor':'')+(qty?' got1':'')+'"><div class="gpic">'+getSprite(item.id,92)+(qty?'<em>x'+fmtN(qty)+'</em>':'')+(locked?'<i class="gate1">Level '+item.lvl+'</i>':'')+'</div><b class="gname">'+item.name+'</b><p>'+st.join('<br>')+'</p><strong>'+fmt(item.cost)+'</strong>'+
+        '<div class="gbuy">'+(locked?'':'<input type="number" inputmode="numeric" id="invqty_'+item.id+'" min="1" value="1" aria-label="How many">')+
+        '<button class="btn sm '+(locked||poor?'':'s')+'" '+(locked?'disabled':'')+' onclick="doBuyItem(\''+item.id+'\',document.getElementById(\'invqty_'+item.id+'\')?.value)">'+(locked?(item.lvl-G.level===1?'Next level':(item.lvl-G.level)+' levels away'):'Buy')+'</button></div></div>';
     });
+    html+='</div>';
   }
   el.innerHTML = html;
-  if(lockedRows)fold(el,'i'+invTab,'Locked until you level up',lockedRows,false);
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -916,10 +901,9 @@ function renderJobs(el) {
     if (j.honest) tags += '<span class="tag ts">SAFE</span>';
     if (j.fallback) tags += '<span class="tag ts">ALWAYS OPEN</span>';
     if (j.reward.item) tags += '<span class="tag '+(doneOnce?'ts':'tw')+'">'+(doneOnce?'\u2605 CLAIMED':'\u2605 RARE')+'</span>';
-    if (j.risk > 0) tags += '<span class="tag '+riskCls+'">'+riskWord(jr,j)+'</span>';
+    if (j.risk > 0) tags += riskTag(jr);
     if (overLimit) tags += '<span class="tag tr">\u26A0 TOO HOT, LAY LOW 24H</span>';
-    else if (overreachable && !locked) tags += '<span class="tag '+(heat>0?'tr':'tw')+'">'+spotWord(j)+'</span>';
-    var inner = jobBanner(j, tags, locked) + '<div class="jdesc">'+j.desc+'</div>' + reqChips(j) + rewardIcons(j.reward);
+    var inner = jobBanner(j, tags, locked) + '<div class="jdesc">'+j.desc+'</div>' + reqChips(j) + rewardIcons(j.reward) + (overreachable && !locked ? spotLine(j) : '');
     mc.innerHTML = inner;
 
     var btn = document.createElement('button');
@@ -937,7 +921,8 @@ function renderJobs(el) {
   fold(el,'jr','Ready to run',bk.ready.reverse(),true); // toughest first
   fold(el,'js','Always open',bk.safe,!bk.ready.length);
   fold(el,'jn','Need crew or gear',bk.need,false);
-  fold(el,'jl','Locked until you level up',bk.locked,false);
+  fold(el,'jl','Opening soon',bk.locked.slice(0,4),true); // always something to look forward to
+  fold(el,'jm','Further up the ladder',bk.locked.slice(4),false);
   fold(el,'jd','Finished',bk.done,false);
 }
 // Collapsible group that remembers whether the player opened it

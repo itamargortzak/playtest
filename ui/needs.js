@@ -31,11 +31,12 @@ function band(p){return p>=0.62?0:p>=0.38?1:2;}
 function gut(k,p){return '\n'+GUT[k][band(p)];}
 function oddsWord(p){return p>=0.85?'Easy work':p>=0.62?'Looks good':p>=0.45?'Could go either way':p>=0.25?'Risky':p>=0.08?'Bad idea':'Don\'t even try';}
 oddsBar=function(p){var q=p/100,n=q>=0.85?5:q>=0.62?4:q>=0.45?3:q>=0.25?2:q>=0.08?1:0,k=n>=4?'good':n>=3?'mid':'bad',h='';for(var i=0;i<5;i++)h+='<i class="'+(i<n?'f':'')+'"></i>';return '<div class="pips '+k+'">'+h+'</div><div class="oddsT '+k+'">'+oddsWord(q)+'</div>';};
-// job tags: one line about the job itself, one about how well they know your face there. Never a number, always the same line for the same job.
-var RISKS=[['Piece of cake','In and out','Easy money'],['What could go wrong?','Should be fine','Nobody\'s looking'],['Seems sketchy','Bad feeling','Bring a lawyer'],['Crew\'s reluctant','Somebody will bleed','Really?']];
-var SPOTS=[['Coast is clear','Good to go','Quiet street'],['Somebody waved at you','They\'re starting to recognize you','Same shirt again?'],['Somebody noticed','Curtains are moving','A dog keeps barking'],['They know your car','New cameras, huh','Too quiet'],['They\'re probably waiting','Everyone went silent','That van wasn\'t here'],['They saved you a seat','They\'re waiting for you','Don\'t go back there']];
+// Risk of the job itself, in plain words. How well they know your face there is a separate line, only once you've been there.
+var SPOTS=[['Coast is clear','Good to go','Quiet street'],['Somebody waved at you','They\'re starting to know your face','Same shirt again?'],['Somebody noticed','Curtains are moving','A dog keeps barking'],['They know your car','New cameras, huh','Too quiet'],['They\'re probably waiting','Everyone went silent','That van wasn\'t here'],['They saved you a seat','They\'re waiting for you','Don\'t go back there']];
 function oneOf(a,j){var n=0;for(var i=0;i<j.id.length;i++)n=n*7+j.id.charCodeAt(i);return a[n%a.length];}
-function riskWord(r,j){var a=RISKS[r<0.12?0:r<0.25?1:r<0.38?2:3];return j?oneOf(a,j):a[0];}
+function riskLvl(r){return r<0.2?0:r<0.35?1:2;}
+function riskTag(r){var i=riskLvl(r);return '<span class="tag rk'+i+'">'+['Low','Medium','High'][i]+' risk</span>';}
+function spotLine(j){if(!recentRuns(j))return '';var h=heatChance(j);return '<p class="spotl s'+(h<=0?0:h<0.45?1:2)+'">'+spotWord(j)+'.</p>';}
 function spotWord(j){var h=heatChance(j),free=freeRuns(j)-recentRuns(j);return oneOf(SPOTS[h<=0?(free>1?0:1):h<0.2?2:h<0.45?3:h<0.8?4:5],j);}
 function copsWord(c){return (c.risk<0.055?'Sleepy cops':c.risk<0.085?'Cops on the corner':'Strict cops')+(c.failRate<0.045?', easy to pay off':c.failRate<0.09?', most of them take money':', hard to pay off');}
 // buttons with a second line

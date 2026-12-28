@@ -37,8 +37,8 @@ function guides(){
   // calm advice
   if(G.level<3)add('jobs','Nobody fears you yet. Go run some jobs',q('#main .fold .btn'));
   if(def<0.8*foe&&G.level>=3)add('inv','You\'re food out here: '+fmtN(def)+' defense, they hit with '+fmtN(foe),function(){
-    var a=[].slice.call(document.querySelectorAll('#main .irow .btn:not([disabled])'));return a[0];},0,function(){invTab='armor';});
-  if(best&&G.crew<best.s.reqCrew)add('inv','Next target '+best.s.name+' needs '+best.s.reqCrew+' crew. Influence buys slots',q('#main .irow .btn:not([disabled])'),0,function(){invTab='asset';});
+    var a=[].slice.call(document.querySelectorAll('#main .gearc .btn:not([disabled])'));return a[0];},0,function(){invTab='armor';});
+  if(best&&G.crew<best.s.reqCrew)add('inv','Next target '+best.s.name+' needs '+best.s.reqCrew+' crew. Influence buys slots',q('#main .gearc .btn:not([disabled])'),0,function(){invTab='asset';});
   else if(best)add('fights','Next target: '+best.s.name+'. '+oddsWord(o),q('#ladder-'+best.c),0,function(){fightPick[best.c]=best.i;});
   if(!out.length)add('jobs','Run jobs and grow the empire',q('#main .fold .btn'));
   return out;
