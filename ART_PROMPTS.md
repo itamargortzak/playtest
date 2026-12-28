@@ -1,42 +1,42 @@
 # Art prompts
 Every prompt is 400 characters or less. Attach the matching picture from `tools/refs/` each time: the prompt relies on it for the style. Send sheets back whole, no cutting needed.
 
-## Jobs 1: Solo Mugging, Corner Store Robbery, Car Theft
+## Jobs 1: Garbage Truck Shift, Corner Lookout, Package Run
+Attach: jobs.jpg
+```
+Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
+1. Old garbage truck working a wet street at dawn, man in orange vest
+2. Hooded lookout under a streetlight, police car far away
+3. Man on a scooter with a black duffel bag crossing town at night
+```
+`python3 tools/cut_sheet.py SHEET banners job_j0 job_j50 job_j51`
+
+## Jobs 2: Solo Mugging, Pickpocket Hustle, Liquor Store Stickup
 Attach: jobs.jpg
 ```
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
 1. Alley at night, bat on a brick wall, lost tourist in the distance
-2. Tiny corner store, open cash register, two silhouettes outside
-3. Parked car, window down, bat on the hood, ignition wires hanging
+2. Busy bus station, hand lifting a wallet from a coat pocket
+3. Neon liquor store at night, nervous man in a cap at the door
 ```
-`python3 tools/cut_sheet.py SHEET banners job_j100 job_j1 job_j11`
+`python3 tools/cut_sheet.py SHEET banners job_j100 job_j101 job_j102`
 
-## Jobs 2: Garbage Truck Shift, Corner Lookout, Package Run
+## Jobs 3: Corner Store Robbery, Car Theft, Counterfeit Hustle
 Attach: jobs.jpg
 ```
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
-1. Garbage truck idling in a wet alley at dawn, worker sipping coffee
-2. Hooded lookout under a streetlight, police car far away
-3. Brown package on an old scooter outside a closed shop
-```
-`python3 tools/cut_sheet.py SHEET banners job_j0 job_j50 job_j51`
-
-## Jobs 3: Pickpocket Hustle, Liquor Store Stickup, Counterfeit Hustle
-Attach: jobs.jpg
-```
-Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
-1. Busy bus station, hand lifting a wallet from a coat pocket
-2. Neon liquor store at night, nervous man in a cap at the door
+1. Corner store, smashed cash register, two robbers running out
+2. Parked car, window down, bat on the hood, ignition wires hanging
 3. Back room press printing green bills, money on a washing line
 ```
-`python3 tools/cut_sheet.py SHEET banners job_j101 job_j102 job_j30`
+`python3 tools/cut_sheet.py SHEET banners job_j1 job_j11 job_j30`
 
 ## Jobs 4: Street Mugging, Pickpocket Ring, Knock Over a Jeweller
 Attach: jobs.jpg
 ```
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
-1. Empty underpass, three men with bats leaning on the wall, waiting
-2. Packed night market, sly thief holding a gold watch to the light
+1. Man walking alone in an underpass, three men with bats waiting
+2. Packed night market, four thieves lifting wallets and watches
 3. Jewellery shop window at night, bat resting on the glass
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j12 job_j13 job_j25`
@@ -57,7 +57,7 @@ Attach: jobs.jpg
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
 1. Underground boxing ring, boxer on a stool handed an envelope
 2. Dark sedan creeping past a graffiti corner, back window down
-3. Basement poker table, six scared golfers, piles of chips
+3. Basement poker table, six scared dentists, chips and a bowl of dip
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j35 job_j14 job_j60`
 
@@ -107,7 +107,7 @@ Attach: jobs.jpg
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
 1. Wrecked gang hideout, broken neon, five calm men in the doorway
 2. Chop shop, half-dismantled sports cars, grinder sparks
-3. Fish market before dawn, suited men between tuna and ice
+3. Fish market before dawn, suited men, tuna, cooler full of cash
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j18 job_j19 job_j62`
 
@@ -116,8 +116,8 @@ Attach: jobs.jpg
 ```
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
 1. Black-tie auction, pocket watch on a lit stand, masked guest
-2. Diplomat limousine stopped in rain, emerald spider brooch on road
-3. Helicopter over a casino roof at night, ropes down
+2. Diplomat limousine blocked by an SUV, open pouch, emerald spider
+3. Casino vault, masked crew stacking chips and cash on a cart
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j28 job_j39 job_j20`
 
@@ -125,9 +125,9 @@ Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Nea
 Attach: jobs.jpg
 ```
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
-1. Sniper rifle at a dark window, one lit penthouse far away
+1. Motorbike rider with a crossbow, watching one lit penthouse
 2. Desert fight circle lit by headlights, diamond grill on a barrel
-3. Desert cartel warehouse at night, armed convoy arriving in dust
+3. Desert cartel warehouse at night, armed crew and vans at the gate
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j40 job_j43 job_j4`
 
@@ -167,7 +167,7 @@ Attach: jobs.jpg
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
 1. Federal armory, endless rifle racks, hole blasted in the wall
 2. Freighter sinking in black water, four small boats leaving
-3. Presidential palace at night, tanks at the gates, map on a jeep
+3. Presidential palace at night, helicopters landing armed soldiers
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j5 job_j66 job_j46`
 
@@ -175,9 +175,9 @@ Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Nea
 Attach: jobs.jpg
 ```
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
-1. Gold bar vault, red diamond on a cushion, jet shadow above
+1. Federal gold vault, crew in armor, drone, red diamond on a cushion
 2. Submarine surfacing in moonlit fog, crew passing crates down
-3. Island villa in a storm, landing craft, ivory revolver on sand
+3. Island villa in a storm, helicopter, ivory revolver on the sand
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j23 job_j41 job_j48`
 
@@ -187,7 +187,7 @@ Attach: jobs.jpg
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
 1. World bank bullion hall, stopped forklifts, walls of gold
 2. Giant open diamond mine at night, spiral road, helicopters
-3. Rival skyscraper burning at the top, attack helicopters circling
+3. Warship shelling a rival's burning seaside mansion at night
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j47 job_j67 job_j24`
 
@@ -206,7 +206,7 @@ Attach: jobs.jpg
 ```
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
 1. Harbor of grey warships, admiral handing over a ring of keys
-2. Swiss vault, all boxes open, neat banker sitting alone
+2. Swiss vault, all boxes open, sad banker in a fine suit
 3. Small capital at dawn, man in hawaiian shirt on a tank
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j70 job_j71 job_j72`
@@ -216,7 +216,7 @@ Attach: jobs.jpg
 ```
 Match attached style. 1024x1024: 3 stacked 3:1 banners, thin green dividers. Near-black, neon-green rim light, photoreal, no text. Subject right, left 40% black.
 1. Bulldozers moving a desert border fence, general with a huge map
-2. Command bunker, world map going dark, red button under glass
+2. Command bunker, wall map of a continent with its lights going out
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j73 job_j74`
 
