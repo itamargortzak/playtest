@@ -62,6 +62,21 @@ var VOICE={
   ["You And What Army?","A cartel takes {x}. Right now you've got a group chat.","Back To Work"],
   ["Come Back Heavy","The old men looked at what you brought and kept eating. Still missing: {x}.","Yes Sir"]],
  cartelup:[["{x} Is Born","Twenty guns, fifty vests, five rides and a million in cash on the table. Nobody's laughing now, boss.","Take Your Seat"]],
+ tutask:[["First Day On The Block","Nobody knows you, nobody fears you, and you owe your cousin money. Want somebody to walk you around? It takes a minute."]],
+ tutend:[["That's The Business","Buy where it grows, sell where it doesn't, and watch your back. At level 5 people start coming for your money, so buy armor before they do. The bar at the bottom always knows what's next.","Let Me Cook"]],
+ talkwin:[
+  ["Smooth Talker","You told him you're a dentist. He showed you a tooth. You said floss. Everybody went home.","Floss Daily"],
+  ["He Knows Your Uncle","Turns out he knows your uncle. You don't have an uncle. Neither of you mentioned it.","Send Regards"],
+  ["Officer Feelings","He started talking about his divorce. Forty minutes later he hugged you and drove off.","Poor Guy"]],
+ talkfail:[
+  ["He's Not Buying It","\u201cOregano,\u201d he says. \u201cForty kilos of oregano.\u201d His price just went up."],
+  ["Wrong Story","You said you're a priest. He asked for a blessing. You panicked and sang Happy Birthday. It'll cost more now."]],
+ runwin:[
+  ["Legs Of A Champion","Over the fence, through the laundry, past the dog. You dropped {x}, but he dropped his radio.","Breathe"],
+  ["Gone","He got your left shoe and {x}. You got away.","Buy New Shoes"]],
+ noplug:[["New Phone, Who Dis","The {d} people don't know you yet. They want to see level {l} before they pick up.","Leave A Message"],
+  ["Stranger Danger","He looked at you, looked at the {d}, and closed the door. Come back at level {l}.","Rude"]],
+ runride:[["Catch This","By the time he found his keys, your {r} was two districts away. You dropped {x} on the way.","Slow Down"]],
  code:[["Write This Down","Your game is saved online now. If this phone ends up in a river, this code brings it all back: {x}. Don't show it to anybody. It's also in Settings.","Got It Memorized"]],
  badcode:[["Who Sent You?","Nobody around here knows that code. Check it letter by letter: twelve of them, no spaces needed.","Try Again"]],
  no_signal2:[["No Signal","Couldn't reach the guy who keeps the books. Your game is safe, just try again in a minute.","One More Time"]],

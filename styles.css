@@ -508,3 +508,21 @@ body:not(.playing) #header{display:none}
 .cname{white-space:nowrap}
 .buyoff{display:block;margin-top:6px;padding:6px 0;background:none;border:0;font-size:12px;color:var(--ink3);cursor:pointer;text-decoration:underline}
 .buyoff.can{color:var(--gold3);font-weight:700}
+
+/* dope hints, job gear, skills, tutorial */
+.hint{font-size:12.5px;color:var(--ink2);line-height:1.4;margin:3px 0 7px}
+.reqs{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}
+.req{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:4px;padding:3px 9px 3px 4px;font-size:12.5px;color:var(--ink2)}
+.req b{color:var(--red2)}.req.ok b{color:var(--green)}.req.no .sprite,.req.no img{opacity:.65}
+.skhead{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-bottom:10px;font-size:14px;color:var(--ink2)}
+.skhead .skill-banner-val{font-family:var(--ff);font-size:30px;font-weight:700;color:var(--gold3);text-shadow:none;min-width:0}
+.sk{display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:6px}
+.skl{flex:1;min-width:0;text-align:left}.skl b{font-size:16px;color:#fff}.skl b i{font-style:normal;color:var(--gold3);margin-left:4px}
+.skl span{display:block;font-size:13px;color:var(--green)}.skl small{display:block;font-size:12px;color:var(--ink3);line-height:1.35}.skl small.got{color:var(--ink2)}
+.sk .btn{min-width:46px;min-height:46px;font-size:21px;padding:0}
+.skbar{height:4px;background:var(--bg);border-radius:2px;margin:5px 0 3px;overflow:hidden}.skbar i{display:block;height:100%;background:var(--gold)}
+#coach{position:fixed;left:10px;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:89;display:flex;align-items:center;gap:10px;background:#12301e;border:1px solid var(--green);border-radius:6px;padding:8px 6px 8px 12px}
+#coach p{flex:1;font-size:13.5px;line-height:1.35;color:#fff}#coach small{font-size:11px;color:var(--green);white-space:nowrap}
+#coach button{background:none;border:0;color:var(--ink2);font-size:13px;padding:10px;cursor:pointer;text-decoration:underline}
+body:has(#coach) #main{padding-bottom:150px}
+@media (min-width:1000px){.side-open #coach{left:196px}}

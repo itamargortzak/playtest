@@ -101,7 +101,7 @@ function renderDeal(el) {
   if (dealStep === 'country') {
     html += '<div class="note" style="margin-bottom:10px">Choose where to fly. Each country has different prices and police tolerance. Keep a low profile — too much heat draws unwanted attention.</div>';
     COUNTRIES.forEach(function(co) {
-      var cost = co.id === G.country ? 0 : 1000 + [...(co.id+G.country)].reduce(function(a,ch){return (a*31+ch.charCodeAt(0))%1500;},7);
+      var cost = flightCost(G.country, co.id);
       travelCosts[co.id] = cost;
       var here = co.id === G.country;
 
@@ -111,8 +111,9 @@ function renderDeal(el) {
         '<div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
           
           '<span class="cname" style="font-family:var(--fh);font-size:16px;font-weight:600;letter-spacing:3px;color:#ffffff;text-shadow:0 0 8px var(--gold3),0 0 16px var(--gold2)">'+getSprite(co.id)+co.flag+' '+co.name+(here?' <span class="tag ts">HERE</span>':'')+' </span>' +
-          '<span class="cname" style="font-size:10px;color:var(--ink2)">'+(here?'Free':fmt(cost))+' &rarr;</span>' +
+          '<span class="cname" style="font-size:10px;color:var(--ink2)">'+(here?'Free':(cost?fmt(cost):'Free'))+' &rarr;</span>' +
         '</div>' +
+        '<div style="position:relative;z-index:2">' + countryHint(co.id) + '</div>' +
         '<div style="position:relative;z-index:2;font-size:10px;color:var(--ink3);margin-bottom:5px;">Police risk '+Math.round(co.risk*100)+'% &middot; Bribe backfire '+Math.round(co.failRate*100)+'%</div>' +
         '<div style="position:relative;z-index:2;display:flex;align-items:center;gap:8px;background:none">' +
           '<span style="font-size:9px;color:var(--ink3);letter-spacing:1px;min-width:28px">HEAT</span>' +
@@ -151,7 +152,7 @@ function renderDeal(el) {
     var held = dopeHeld();
     var cap = totalStorage();
     html += '<div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="dealStep=\'city\';window._navScrollTop=true;render()">&#8592; Back</button></div>';
-    html += '<div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:11px;color:var(--ink3)"><span>'+dealCity+', '+COUNTRIES.find(function(c){return c.id===dealCountry;}).name+'</span><span>Pocket: '+held+'/'+cap+'</span></div><div class="note" style="margin-bottom:10px">Selling costs a 10% street cut. Dump too much in one country and the price sinks for a few hours.'+((G.cartel&&G.cartel.turf.indexOf(dealCity)>=0)?' Your turf: 5% off when buying.':'')+'</div>';
+    html += '<div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:11px;color:var(--ink3)"><span>'+dealCity+', '+COUNTRIES.find(function(c){return c.id===dealCountry;}).name+'</span><span>Pocket: '+held+'/'+cap+'</span></div><div class="note" style="margin-bottom:10px">Selling costs a '+Math.round(100*streetCut())+'% street cut. Dump too much in one country and the price sinks for a few hours.'+((G.cartel&&G.cartel.turf.indexOf(dealCity)>=0)?' Your turf: 5% off when buying.':'')+'</div>';
     DRUGS.forEach(function(d) {
       var price = priceWithDemand(d.id, dealCountry, dealCity);
       var pressure = getDemandPressure(dealCountry, dealCity, d.id);
@@ -170,7 +171,7 @@ function renderDeal(el) {
           '<span style="font-size:10px;min-width:50px;color:'+(isUp?'var(--green2)':'var(--red2)')+'">'+(pct?(isUp?'▲':'▼')+pct+'%':'')+'</span>' +
           demandIndicator +
           '<span style="font-size:10px;color:var(--ink3)">Held: '+dopeQty+floodTag(d.id)+'</span>' +
-        '</div>' +
+        '</div>' + dealHint(d.id, price) +
         '<div class="drow-bot">' +
           '<button class="btn sm s" onclick="setMaxQty(\''+d.id+'\','+maxBuy+','+dopeQty+',\'buy\')">MAX</button>' +
           '<button class="btn sm s" onclick="doBuy(\''+d.id+'\','+price+')">Buy</button>' +
@@ -192,7 +193,7 @@ function doTravel(countryId, cost) {
   showModal('FLY TO ' + co.name.toUpperCase() + '?',
     'Flight cost: ' + fmt(cost) + '. Your cash: ' + fmt(G.cash) + '. Prices refresh on arrival. No refunds.',
     [
-      {label: 'Yes — Fly for ' + fmt(cost), cls: 'p', cb: function() {
+      {label: cost ? 'Yes — Fly for ' + fmt(cost) : 'Yes — Fly for free', cls: 'p', cb: function() {
         if (G.cash < cost) { showModal('BROKE', "Can't afford the flight.", [{label:'Back'}]); return; }
         G.cash -= cost;
         G.country = countryId;
@@ -207,6 +208,7 @@ function doTravel(countryId, cost) {
         dealCountry = countryId; dealStep = 'city'; window._navScrollTop = true;
         save(); updateBar();
         // Border/customs encounter check on arrival
+        if (tutOn()) { render(); return; }
         if (rollBorderEncounter(countryId)) {
           setTimeout(function() { triggerBorderEncounter(countryId); }, 300);
           return;
@@ -286,18 +288,18 @@ function doSell(drugId, price) {
   // Random ambush event
   rollAmbush();
   // Heat encounter
-  addHeat(G.country, 2 + Math.random()*3);
+  addHeat(G.country, (2 + Math.random()*3) * dopeHeat(drugId));
   rollHeatEncounter(G.country);
   // Interpol
   addInterpol(1 + Math.random()*2);
   rollInterpolEncounter();
   // IRS on big deals (× Counsel multiplier)
-  if (earned > 50000 && Math.random() < (0.25 * (typeof counselIrsMult === 'function' ? counselIrsMult() : 1))) { save(); updateBar(); irsInteraction(earned); return; }
+  if (earned > 50000 && Math.random() < (0.08 * (typeof counselIrsMult === 'function' ? counselIrsMult() : 1))) { save(); updateBar(); irsInteraction(earned); return; }
   // SWAT raid check on large sells
   if (rollRaidCheck(qty)) { save(); updateBar(); triggerRaid(qty); return; }
   // Police check (× Counsel multiplier)
   var bustMult = (typeof counselBustMult === 'function') ? counselBustMult() : 1;
-  var caught = !G.buyoffs.status[G.city] && Math.random() < (COUNTRIES.find(function(c){return c.id===G.country;}).risk * bustMult);
+  var caught = !G.buyoffs.status[G.city] && Math.random() < (COUNTRIES.find(function(c){return c.id===G.country;}).risk * bustMult * dopeHeat(drugId) * (perk('charisma',25) ? 0.8 : 1)) && !tutOn();
   if (caught) { G.streak = 0; save(); updateBar(); policeInteraction(earned); return; }
   save(); updateBar(); render();
 }
@@ -596,7 +598,7 @@ function renderCrew(el) {
     html += '<div class="irow">' +
       '<div class="irow-top">' +
         '<span style="display:flex;align-items:center;gap:7px;flex:1;font-size:11px;color:var(--ink)">'+getSprite(ct.id, 40)+ct.name+' <span class="tag '+(locked?'tw':'tg')+'">Lvl '+ct.lvl+'</span></span>' +
-        '<span style="font-size:10px;color:var(--ink2)">Power +'+ct.power+' each &middot; '+fmt(ct.cost)+'</span>' +
+        '<span style="font-size:10px;color:var(--ink2)">Power +'+ct.power+' each &middot; '+fmt(Math.round(ct.cost*(perk('swag',25)?0.9:1)))+'</span>' +
       '</div>' +
       '<div class="irow-bot">' +
         '<button class="btn sm s" '+(locked?'disabled':'')+' data-hire="'+ct.id+'" onclick="doHireCrew(\''+ct.id+'\','+ct.cost+','+ct.power+')">'+(locked?'Locked':'Hire')+'</button>' +
@@ -759,7 +761,7 @@ function doBuyItem(id, qtyRaw) {
   // so early/mid-game shop runs never draw a federal audit; only conspicuously
   // big-ticket buys (chopper, sub, exosuit, stealth, etc.) put the player on
   // the IRS radar. Uses the same hidden heat factor as dope-sell audits.
-  if (totalCost > 1000000 && Math.random() < (0.12 * (typeof counselIrsMult === 'function' ? counselIrsMult() : 1))) { save(); updateBar(); irsInteraction(totalCost); return; }
+  if (totalCost > dayCash()/4 && Math.random() < (0.05 * (typeof counselIrsMult === 'function' ? counselIrsMult() : 1))) { save(); updateBar(); irsInteraction(totalCost); return; }
   save(); updateBar(); render();
 }
 
@@ -924,7 +926,7 @@ function renderJobs(el) {
       : '<span class="tag tr">'+Math.round(100*heat)+'% they\'re waiting</span>';
     inner += '</div>';
     inner += '<div style="font-size:11px;color:var(--ink3);line-height:1.5;margin-bottom:5px">'+j.desc+'</div>';
-    inner += '<div style="font-size:10px;color:var(--ink3)">Req: '+reqStr+'</div>';
+    inner += reqChips(j);
     inner += '</div>';
     // RIGHT
     inner += rewardIcons(j.reward);

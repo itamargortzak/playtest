@@ -32,7 +32,7 @@ function recentRuns(j){var n=Date.now();return((G.jobAttempts||{})[j.id]||[]).fi
 
 // XP is spread over the runs a geared player gets in a day, and jobs near your level teach the most
 function jobRuns(){return Math.min(9,3+0.4*G.level);}
-function jobWeight(j){return (j.lvl+4)/(G.level+4);}
+function jobWeight(j){return Math.pow((j.lvl+4)/(G.level+4),2);}
 function reprice(){
   if(typeof G==='undefined'||!G)return;
   G.xpNext=needXP(G.level);
@@ -42,7 +42,7 @@ function reprice(){
   JOBS.forEach(function(j){
     if(j.honest){j.reward.cash=100*G.level;return;}
     if(j.perLvl)j.baseCash=j.perLvl*G.level;
-    if(j.baseXP)j.reward.xp=Math.round((j.reward.item?0.2*dayXP(j.lvl):0.7*dayXP(G.level)*jobWeight(j)/total));
+    if(j.baseXP)j.reward.xp=Math.round((j.reward.item?0.2*dayXP(j.lvl):0.4*dayXP(G.level)*jobWeight(j)/total));
     if(j.baseCash)j.reward.cash=j.baseCash;
     if(j.baseInf&&!j.reward.item)j.reward.inf=Math.max(1,Math.round(j.baseInf*3/jobRuns())); // same daily influence, spread over more runs
   });
@@ -54,7 +54,7 @@ var _render=render;render=function(){reprice();return _render.apply(this,argumen
 
 gainXP=function(amt){G.xp+=amt;G.xpNext=needXP(G.level);
   while(G.xp>=G.xpNext){G.xp-=G.xpNext;G.level++;G.xpNext=needXP(G.level);G.skillPoints=(G.skillPoints||0)+5;G.skillsGranted=(G.skillsGranted||0)+5;
-    showModal('LEVEL UP!','You reached Level '+G.level+'. You earned 5 Skill Points \u2014 tap your Level in the top bar to spend them. New items may now be available in the store.',[{label:'Keep Going',cls:'p'}]);}};
+    showModal('LEVEL UP!','You reached Level '+G.level+'. You earned 5 Skill Points \u2014 tap your Level in the top bar to spend them. '+newPlug(G.level),[{label:'Keep Going',cls:'p'}]);}};
 // Deal XP is capped at 15% of a day's XP
 function dealXP(earned){var d=new Date().toDateString();if(G.dealDay!==d){G.dealDay=d;G.dealXPToday=0;}
   var x=Math.max(0,Math.min(Math.round(earned/50),Math.round(0.15*dayXP(G.level))-G.dealXPToday));G.dealXPToday+=x;return x;}
@@ -79,7 +79,7 @@ doBuyItem=function(id,qtyRaw){
   if(s.t.length>=BATCH){s.outs.push(n);s.until=n+Math.min(60,15*s.outs.length)*60000;s.t=[];
     say('soldout',{x:it.name,m:Math.ceil((s.until-n)/60000),s:s.outs.length>1?pick(VOICE.surge):''});}
   checkMissions();reprice();
-  if(total>1000000&&Math.random()<0.12*(typeof counselIrsMult==='function'?counselIrsMult():1)){save();updateBar();irsInteraction(total);return;}
+  if(total>dayCash()/4&&Math.random()<0.05*(typeof counselIrsMult==='function'?counselIrsMult():1)){save();updateBar();irsInteraction(total);return;}
   save();updateBar();render();};
 
 // Trading: no negative amounts, one shared market per country, 10% street cut on sales
@@ -87,12 +87,13 @@ var _buy=doBuy,_sell=doSell;
 function badQty(id){var e=document.getElementById('qty_'+id),v=Number(e?e.value:1);if(v>=1&&Math.floor(v)===v)return false;say(v<0?'negative':v>0?'half':'zero');return true;}
 doBuy=function(id,p){if(!badQty(id))_buy(id,G.cartel&&G.cartel.turf.indexOf(G.city)>=0?Math.round(p*0.95):p);};
 // Flooding: every unit sold in a country lowers what the next one pays there. Half recovers every 2 hours.
-function depth(){return 1500+50*G.level;}
+function depth(id){return (300+150*Math.pow(1.15,G.level))*(THIRST[id]||1);}
+var THIRST={weed:1.6,acid:1.5,speed:1.4,x:1.3,opium:1.1,cocaine:0.7}; // fewer people can afford the good stuff // units a country takes before the price halves: grows with your name
 function flood(id){G.sold=G.sold||{};var k=G.country+id,x=G.sold[k]||{u:0,t:Date.now()},n=Date.now();return G.sold[k]={u:x.u*Math.pow(0.5,(n-x.t)/(2*HOUR)),t:n};}
-function payShare(id,q){var u=flood(id).u,D=depth();return D/q*(1/(1+u/D)-1/(1+(u+q)/D));} // average share of list price for q more units
+function payShare(id,q){var u=flood(id).u,D=depth(id);return D/q*(1/(1+u/D)-1/(1+(u+q)/D));} // average share of list price for q more units
 function floodTag(id){var s=Math.round(100*payShare(id,1));return s<95?' <span style="font-size:9px;color:var(--red2)">FLOODED: pays '+s+'%</span>':'';}
 doSell=function(id,p){if(badQty(id))return;var e=document.getElementById('qty_'+id),q=Number(e?e.value:1),d=G.deals,s=payShare(id,q);
-  _sell(id,Math.max(1,Math.round(p*0.9*s)));if(G.deals>d){flood(id).u+=q;save();}};
+  _sell(id,Math.max(1,Math.round(p*(1-streetCut())*s)));if(G.deals>d){flood(id).u+=q;save();}};
 function hub(c){return COUNTRIES.find(function(x){return x.id===c;}).cities[0];}
 var _gp=getDemandPressure,_ap=applyDemandShift;
 getDemandPressure=function(c,city,d){return _gp(c,hub(c),d);};
@@ -153,7 +154,7 @@ function heatChance(j){if(j.honest||j.reward.item)return 0;             // then 
 // Getting caught hurts more each time in the same 24h: 1x, 2x, 3x. The first time is a warning, never jail.
 function timesCaught(j){var n=Date.now();G.jobCaught=G.jobCaught||{};return (G.jobCaught[j.id]=(G.jobCaught[j.id]||[]).filter(function(t){return n-t<24*HOUR;})).length;}
 function caughtCost(j){var k=Math.min(3,1+timesCaught(j));
-  return {cash:j.fallback?0:Math.min(Math.round(G.cash*0.5),k*(j.baseCash||j.reward.cash||0)), // always-open work is the safety net: it never takes your money
+  return {cash:j.fallback?0:Math.min(Math.round(purse()*0.5),k*(j.baseCash||j.reward.cash||0)), // always-open work is the safety net: it never takes your money
   
   crew:j.bustType==='law'?0:Math.min(G.crew,Math.ceil((j.reqCrew||0)*0.2*k)),inf:j.fallback?k:Math.round((2+(j.reward.inf||0))*k),jail:j.bustType==='law'&&j.lvl>=10&&k>1};}
 overreachInfHit=function(j){return caughtCost(j).inf;};

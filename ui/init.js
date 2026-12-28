@@ -61,6 +61,7 @@ function initGame() {
   save();
 
   enterGame('home');
+  if (!existing && window.TUTORIAL !== false) askTut();
 }
 
 /* Page-load boot. */

@@ -14,7 +14,7 @@ function rivalsTick(){
     var at=from+(n-from)*(k+1)/(tries+1); if(at<r.shield)continue;
     var i=Math.floor(Math.random()*RIVALS.length),s=rivalStats(i);
     if(Math.random()<odds(s.atk,totalDefense())){
-      var c=Math.round(G.cash*TAKE),units=0;G.cash-=c;cash+=c;
+      var c=Math.round(purse()*TAKE),units=0;G.cash-=c;cash+=c;
       Object.keys(G.dope).forEach(function(d){var u=Math.floor(G.dope[d]*TAKE);G.dope[d]-=u;units+=u;});
       r.grudge[i]=true;r.shield=at+SHIELD;
       lines.push(fill(pick(VOICE.awayhit),{n:s.name,x:fmt(c)+(units?' and '+units+' units':'')}));
@@ -35,7 +35,7 @@ function attackRival(i){
   r.hits[i].push(n);r.shield=0; // attacking drops your own shield
   var msg,won=false,loot=0,lost='';
   if(Math.random()<odds(totalPower(),s.def)){
-    won=true;loot=Math.round(s.stash*TAKE*(revenge?2:1));G.cash+=loot;delete r.grudge[i];r.safe[i]=n+HOUR;
+    won=true;loot=Math.round(s.stash*TAKE*(revenge?2:1)*(perk('strength',10)?1.1:1));G.cash+=loot;delete r.grudge[i];r.safe[i]=n+HOUR;
     grantBaseInfluence(3);gainXP(Math.round(0.02*dayXP(G.level)));trackFightWin();checkMissions();
     msg='You hit '+s.name+' and took '+fmt(loot)+'.';
   } else { var had=G.crew;if(had){loseCrewN(1);lost=' You lost 1 crew member.';}msg=s.name+' held you off.'+(had?' You lost 1 crew member.':''); }

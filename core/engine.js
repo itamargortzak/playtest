@@ -1570,11 +1570,11 @@ function irsPayBribe(bribeAmt, failChance) {
   if (Math.random() < failChance) {
     // Bribe backfires: full audit — lose 60%–90% of cash, devastating
     var losePct = 0.60 + Math.random() * 0.30;
-    var lost = Math.round(G.cash * losePct);
+    var lost = Math.round(purse() * losePct); // an audit reaches a day of income, not everything you ever made
     G.cash = Math.max(0, G.cash - lost);
-    addLog('IRS bribe backfired. Full audit. Lost ' + fmt(lost) + ' (' + Math.round(losePct*100) + '% of cash).');
+    addLog('IRS bribe backfired. Full audit. Lost ' + fmt(lost) + '.');
     showModal('💸 FULL AUDIT',
-      'The payment triggered a full federal audit. They froze your accounts and seized ' + fmt(lost) + ' — ' + Math.round(losePct*100) + '% of everything you had. The IRS does not negotiate twice.',
+      'The payment triggered a full federal audit. They froze your accounts and seized ' + fmt(lost) + '. The IRS does not negotiate twice.',
       [{label:'Absorb the Hit', cls:'d'}]);
   } else {
     clearConflict();
@@ -2088,7 +2088,7 @@ function resolveFight(enemy, gang, rivalPower, willWin, myDef, heatMult) {
     // Even a win bleeds crew sometimes — more exposure the bigger your crew.
     if (G.crew > 0) {
       var _famCM1 = (typeof familyCasualtyMult === 'function') ? familyCasualtyMult() : 1;
-      var winLossMax = Math.max(0, Math.floor(G.crew * 0.12 * (0.4 + sev) * _famCM1));
+      var winLossMax = Math.min(2, Math.floor(G.crew * 0.12 * (0.4 + sev) * _famCM1)) // winning costs two people at the very most;
       var winLoss = Math.floor(Math.random() * (winLossMax + 1));
       if (winLoss > 0) { loseCrewN(winLoss); msg += ' Lost ' + winLoss + ' crew member' + (winLoss > 1 ? 's' : '') + ' fending them off.'; }
     }
@@ -2101,19 +2101,19 @@ function resolveFight(enemy, gang, rivalPower, willWin, myDef, heatMult) {
     // LOSS = they beat you. Consequences scale HARD with your LEVEL (stature):
     // early losses sting a little, late losses are brutal. Hot streets bite
     // harder still — heatBite multiplies each loss percentage up to ×1.40.
-    var cashPct = (0.10 + sev * 0.35) * heatBite;   // 10% -> ~45% cold; ~63% hot at L60
-    var dopePct = (0.20 + sev * 0.55) * heatBite;   // 20% -> ~75% cold; ~94% hot at L60
+    var cashPct = (0.08 + sev * 0.17) * heatBite * (perk('toughness',10) ? 0.8 : 1);   // 10% -> ~45% cold; ~63% hot at L60
+    var dopePct = (0.20 + sev * 0.30) * heatBite;   // 20% -> ~75% cold; ~94% hot at L60
     var msg = 'The ' + enemy.name + ' put you down.';
-    var lost = Math.round(G.cash * cashPct);
+    var lost = Math.round(purse() * cashPct);
     if (lost > 0) { G.cash = Math.max(0, G.cash - lost); msg += ' Lost ' + fmt(lost) + '.'; }
     var dopeTaken = false;
     Object.keys(G.dope).forEach(function(k){ var rem=Math.ceil((G.dope[k]||0)*dopePct); if(rem>0){G.dope[k]=Math.max(0,(G.dope[k]||0)-rem); dopeTaken=true;} if(!G.dope[k])delete G.dope[k]; });
     if (dopeTaken) msg += ' They took ' + (dopePct >= 0.7 ? 'most of' : 'some of') + ' your product.';
     if (G.crew > 0) {
       var _famCM2 = (typeof familyCasualtyMult === 'function') ? familyCasualtyMult() : 1;
-      var crewPct = (0.15 + sev * 0.30) * _famCM2 * heatBite; // up to ~45% cold / ~63% hot
+      var crewPct = 0.15 * _famCM2; // up to ~45% cold / ~63% hot
       var maxLose = Math.max(1, Math.floor(G.crew * crewPct));
-      var crewLost = Math.min(Math.max(1, Math.floor(Math.random() * (maxLose + 1))), G.crew);
+      var crewLost = Math.min(Math.max(1, Math.round(maxLose * (0.67 + 0.33 * Math.random()))), G.crew); // 10 to 15%
       loseCrewN(crewLost);
       msg += ' Lost ' + crewLost + ' crew member' + (crewLost > 1 ? 's' : '') + '.';
     }
@@ -2125,7 +2125,7 @@ function resolveFight(enemy, gang, rivalPower, willWin, myDef, heatMult) {
 }
 
 function resolveAmbushRun(enemy) {
-  var cost = Math.round(G.cash * 0.10);
+  var cost = Math.round(purse() * 0.10);
   G.cash = Math.max(0, G.cash - cost);
   addLog('Ran from the ' + enemy.name + '. Lost ' + fmt(cost) + ' getting clear.');
   showModal('GOT AWAY', 'You slipped the ' + enemy.name + ' and disappeared into the crowd. Cost you ' + fmt(cost) + ' to vanish fast.', [{label:'Keep Moving', cls:''}]);
@@ -2227,7 +2227,7 @@ function resolveRivalFight(countryId, stageIdx) {
     // meeting the minimum is bloody; bringing overwhelming numbers is clean.
     if (G.crew > 0) {
       var crewRatio = stage.reqCrew / Math.max(1, G.crew);   // 1 = scraped by, ->0 = overwhelming
-      var maxLoss = Math.max(1, Math.floor(G.crew * 0.25 * crewRatio));
+      var maxLoss = Math.max(1, Math.floor(G.crew * 0.06 * crewRatio));
       var lost = Math.floor(Math.random() * (maxLoss + 1));
       if (lost > 0) { loseCrewN(lost); lossMsg = ' Lost ' + lost + ' crew in the assault.'; }
     }
@@ -2256,7 +2256,7 @@ function resolveRivalFight(countryId, stageIdx) {
     }
   } else {
     if (G.crew > 0) {
-      var maxL = Math.max(1, Math.floor(G.crew * 0.40));
+      var maxL = Math.max(1, Math.floor(G.crew * 0.20));
       var crewLost = Math.max(1, Math.floor(Math.random() * (maxL + 1)));
       loseCrewN(crewLost);
       lossMsg = ' Lost ' + crewLost + ' crew.';
@@ -2291,7 +2291,7 @@ function loseCrewN(n) {
 }
 
 function resolveRun(evt) {
-  var cost=Math.round(G.cash*0.10);
+  var cost=Math.round(purse()*0.10);
   G.cash=Math.max(0,G.cash-cost);
   addLog('Ran from: '+evt.title+'. Lost '+fmt(cost)+' escaping.');
   showModal('GOT AWAY','You slipped away. Cost you '+fmt(cost)+' to disappear fast.',[{label:'Keep Moving',cls:''}]);
@@ -2457,7 +2457,7 @@ function triggerHeatEncounter(countryId, heat) {
 function resolveHeatFight(countryId, rivalPower, winChance, penalty, faction) {
   var won = Math.random() < winChance;
   if (won) {
-    var earn = Math.round(G.cash * 0.05);
+    var earn = Math.round(purse() * 0.05);
     G.cash += earn;
     gainXP(60 + G.level * 8);
     // Win reduces heat a bit
@@ -2467,11 +2467,11 @@ function resolveHeatFight(countryId, rivalPower, winChance, penalty, faction) {
     addLog('Heat encounter won vs ' + faction.name + ' in ' + countryId);
     showModal('⚡ HELD THEM OFF', msg, [{label:'Stay Sharp', cls:'p'}]);
   } else {
-    var lost = Math.round(G.cash * penalty.cashPct);
+    var lost = Math.round(purse() * penalty.cashPct);
     G.cash = Math.max(0, G.cash - lost);
     if (penalty.dopePct) { Object.keys(G.dope).forEach(function(k){ var r=Math.ceil((G.dope[k]||0)*penalty.dopePct); G.dope[k]=Math.max(0,(G.dope[k]||0)-r); if(!G.dope[k])delete G.dope[k]; }); }
     if (G.crew > 0) {
-      var maxHeatCrew = Math.max(1, Math.floor(G.crew * 0.35));
+      var maxHeatCrew = Math.max(1, Math.floor(G.crew * 0.15));
       var heatCrewLost = Math.min(Math.max(1, Math.floor(Math.random() * (maxHeatCrew + 1))), G.crew);
       loseCrewN(heatCrewLost);
     }
@@ -2483,7 +2483,7 @@ function resolveHeatFight(countryId, rivalPower, winChance, penalty, faction) {
 }
 
 function resolveHeatRun(countryId, penalty) {
-  var cost = Math.round(G.cash * 0.15);
+  var cost = Math.round(purse() * 0.15);
   G.cash = Math.max(0, G.cash - cost);
   addHeat(countryId, 5); // running emboldens them slightly
   addLog('Ran from heat encounter. Lost ' + fmt(cost));
@@ -2554,7 +2554,7 @@ function resolveInterpolFight(winChance) {
 }
 
 function resolveInterpolJail() {
-  var fine = Math.round(G.cash * 0.5 + (G.bank||0) * 0.3);
+  var fine = Math.round(purse() * 0.5);
   G.dope = {};
   wipeInv();
   loseCrewN(G.crew);
@@ -2637,8 +2637,8 @@ var BORDER_EVENTS = [
         ? fmtN(lost) + ' units of product confiscated at the border.'
         : 'Officers found traces but nothing seized — you got lucky on quantity.';
     },
-    bribeLabel: function(co) { var pct = 0.08 * bribeScale(); return 'Tip the Handler — ' + fmt(Math.round(G.cash * pct)); },
-    bribeAmt: function() { return Math.round(G.cash * 0.08 * bribeScale()); },
+    bribeLabel: function(co) { var pct = 0.08 * bribeScale(); return 'Tip the Handler — ' + fmt(Math.round(purse() * pct)); },
+    bribeAmt: function() { return Math.round(purse() * 0.08 * bribeScale()); },
     noCanAfford: function() { return G.cash < Math.round(G.cash * 0.08) || dopeHeld() === 0; }
   },
   // — UNDECLARED FUNDS —
@@ -2656,12 +2656,12 @@ var BORDER_EVENTS = [
     },
     penalty: function() {
       var pct = 0.25 + Math.random() * 0.25;
-      var lost = Math.round(G.cash * pct);
+      var lost = Math.round(purse() * pct);
       G.cash = Math.max(0, G.cash - lost);
       return fmt(lost) + ' seized as undeclared funds. No charges filed — this time.';
     },
-    bribeLabel: function(co) { var pct = 0.12 * bribeScale(); return 'Pay Off the Inspector — ' + fmt(Math.round(G.cash * pct)); },
-    bribeAmt: function() { return Math.round(G.cash * 0.12 * bribeScale()); },
+    bribeLabel: function(co) { var pct = 0.12 * bribeScale(); return 'Pay Off the Inspector — ' + fmt(Math.round(purse() * pct)); },
+    bribeAmt: function() { return Math.round(purse() * 0.12 * bribeScale()); },
     noCanAfford: function() { return false; }
   },
   // — ARMS / CONTRABAND CHECK —
@@ -2688,13 +2688,13 @@ var BORDER_EVENTS = [
         if (!G.inv[target.id]) delete G.inv[target.id];
         return target.name + ' confiscated at the border. No arrest — not this time.';
       } else {
-        var fine = Math.round(G.cash * 0.10);
+        var fine = Math.round(purse() * 0.10);
         G.cash = Math.max(0, G.cash - fine);
         return 'Nothing found but they hit you with a processing fine of ' + fmt(fine) + '.';
       }
     },
-    bribeLabel: function(co) { var pct = 0.10 * bribeScale(); return 'Grease the Officer — ' + fmt(Math.round(G.cash * pct)); },
-    bribeAmt: function() { return Math.round(G.cash * 0.10 * bribeScale()); },
+    bribeLabel: function(co) { var pct = 0.10 * bribeScale(); return 'Grease the Officer — ' + fmt(Math.round(purse() * pct)); },
+    bribeAmt: function() { return Math.round(purse() * 0.10 * bribeScale()); },
     noCanAfford: function() { return false; }
   }
 ];
@@ -2768,7 +2768,7 @@ function triggerBorderEncounter(destCountryId) {
 
 function borderJail(co, reason) {
   // Jail at border: lose all dope & regular inv, 50% cash fine, keep level/crew/xp + special items
-  var fine = Math.round(G.cash * 0.50);
+  var fine = Math.round(purse() * 0.50);
   G.dope = {};
   wipeInv();
   G.cash = Math.max(0, G.cash - fine);

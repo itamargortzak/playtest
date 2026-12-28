@@ -1,6 +1,6 @@
 /* ONLINE: scoreboard and fights between real players. The server (server/setup.sql) rolls every fight and enforces the limits.
    With online-config.js empty, or no internet, the game simply plays on its own. */
-var VERSION=13;
+var VERSION=14;
 var NET={on:!!(typeof ONLINE!=='undefined'&&ONLINE.url&&ONLINE.key),state:'',me:null,board:null,targets:[],owed:[],shown:[],ack:[],busy:false,again:false,fighting:false};
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return [].slice.call(a);}
 function hex(n){return rnd(n).map(function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
@@ -68,7 +68,7 @@ function netApply(fs){
   fs.forEach(function(f){
     NET.ack.push(f.id);if(G.pvpSeen.indexOf(f.id)>=0)return;G.pvpSeen.push(f.id);
     if(f.mine){mine.push(f);return;}
-    if(f.won){hit=true;var c=Math.min(f.loot,Math.floor(G.cash*0.25));G.cash-=c;
+    if(f.won){hit=true;var c=Math.min(f.loot,Math.floor(purse()*0.25));G.cash-=c;
       lines.push(fill(pick(VOICE.awayhit),{n:f.who,x:fmt(c)}));addLog(f.who+' robbed you of '+fmt(c)+'.');}
     else{grantBaseInfluence(2);lines.push(fill(pick(VOICE.awayheld),{n:f.who})+' (+2 inf)');addLog(f.who+' attacked you and lost. (+2 inf)');}
   });
