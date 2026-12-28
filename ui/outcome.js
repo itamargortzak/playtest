@@ -123,7 +123,7 @@ var _jobO=doRunJob;doRunJob=function(id){
   var j=JOBS.find(function(x){return x.id===id;});if(!j)return;
   var item=!!j.reward.item,opt={quiet:true,job:j.name,btns:function(){
     if(item||tutShow())return [];if(G.crew<j.reqCrew||Object.keys(j.reqItems).some(function(i){return (G.inv[i]||0)<j.reqItems[i];}))return [];
-    var h=Math.round(100*heatChance(j));return [{label:'Run it again'+(j.honest?'':'\n'+(h?waitWord(h/100)+'.':'Still quiet.')),cls:h>=30?'d':'',cb:function(){doRunJob(id);}}];}};
+    var h=Math.round(100*heatChance(j));return [{label:'Run it again'+(j.honest?'':'\n'+spotWord(j)+'.'),cls:h>=30?'d':'',cb:function(){doRunJob(id);}}];}};
   var had=(G.jobsDone||[]).length;
   resolve({art:jobArt(j),name:j.name},function(){_jobO(id);if(item&&(G.jobsDone||[]).length>had)opt.key='trophy';},opt);};
 var _arO=attackRival;attackRival=function(i){resolve({art:stand([RIVAL_FACES[i]],RIVALS[i][0]),name:RIVALS[i][0]},function(){_arO(i);},{quiet:true});};

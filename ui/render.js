@@ -863,7 +863,7 @@ function renderJobs(el) {
   G.jobsDone = G.jobsDone || [];
   el.innerHTML = '';
   var hdr = document.createElement('div');
-  hdr.innerHTML = '<div class="stitle">Jobs</div><div class="note" style="margin-bottom:10px">Complete jobs to earn cash, XP, and rare exclusive items. Run the same job as often as you like, but keep showing your face and somebody will be waiting. Armor makes jobs safer and buys you more quiet runs. Word dies down after 24h. Rare-item jobs can only be done once.</div>';
+  hdr.innerHTML = '<div class="stitle">Jobs</div><div class="note" style="margin-bottom:10px">Run a job as often as you like, but show your face too much and somebody will be waiting. Armor keeps it safer. Rare-item jobs can only be done once.</div>';
   while (hdr.firstChild) el.appendChild(hdr.firstChild);
 
   // Display jobs ordered by required level, lowest first. Sort a shallow copy
@@ -916,11 +916,9 @@ function renderJobs(el) {
     if (j.honest) tags += '<span class="tag ts">SAFE</span>';
     if (j.fallback) tags += '<span class="tag ts">ALWAYS OPEN</span>';
     if (j.reward.item) tags += '<span class="tag '+(doneOnce?'ts':'tw')+'">'+(doneOnce?'\u2605 CLAIMED':'\u2605 RARE')+'</span>';
-    if (j.risk > 0) tags += '<span class="tag '+riskCls+'">'+riskWord(jr)+'</span>';
+    if (j.risk > 0) tags += '<span class="tag '+riskCls+'">'+riskWord(jr,j)+'</span>';
     if (overLimit) tags += '<span class="tag tr">\u26A0 TOO HOT, LAY LOW 24H</span>';
-    else if (overreachable && !locked && recentRuns(j) > 0) tags += free > 0
-      ? '<span class="tag tw">Quiet for '+free+' more</span>'
-      : '<span class="tag tr">'+waitWord(heat)+'</span>';
+    else if (overreachable && !locked) tags += '<span class="tag '+(heat>0?'tr':'tw')+'">'+spotWord(j)+'</span>';
     var inner = jobBanner(j, tags, locked) + '<div class="jdesc">'+j.desc+'</div>' + reqChips(j) + rewardIcons(j.reward);
     mc.innerHTML = inner;
 
