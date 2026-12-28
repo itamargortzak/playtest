@@ -787,6 +787,8 @@ function renderMissions(el) {
     var progVal = 0, progMax = m.target || 1, progLabel = '';
     if (m.type==='deals'||m.type==='drug'||m.type==='countryDeals'||m.type==='streak') {
       progVal=p; progLabel=p+'/'+m.target;
+    } else if (m.type==='goal') {
+      var gp=m.prog(); progVal=Math.min(gp[0],gp[1]); progMax=gp[1]; progLabel=progVal+'/'+gp[1];
     } else if (m.type==='fights') {
       progVal=G.wins||0; progLabel=(G.wins||0)+'/'+m.target;
     } else if (m.type==='crew') {

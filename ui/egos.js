@@ -10,7 +10,7 @@ function egoArt(id){ // fills whatever box it sits in
   if(e.stand){var s=ICON_DATA[e.stand]||ICON_PNGS[e.stand];if(s)return '<img class="ego" src="'+s+'" alt="">';}
   return '<svg class="ego" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c-8 0-12 6-12 13 0 5 2 9 5 12-1 4-15 6-17 27h48c-2-21-16-23-17-27 3-3 5-7 5-12 0-7-4-13-12-13z" fill="#0c0d12" stroke="#4ade80" stroke-width="1" stroke-opacity=".65"/></svg>';}
 function howTo(e){var h=e.how;return h.cost?fmt(h.cost)+(G.level<h.lvl?', from level '+h.lvl:''):h.boss?'Beat '+RIVAL_FIGHTS[h.boss].stages[2].name:h.need||'';}
-function checkEgos(){if(!G||RUN||modalOpen())return;G.egos=G.egos||{};
+function checkEgos(){if(!G||RUN||modalOpen())return;checkMissions();G.egos=G.egos||{};
   var got=EGOS.filter(function(e){var h=e.how;return !G.egos[e.id]&&(h.boss?(G.fightProgress||{})[h.boss]>=3:h.test&&h.test());});if(!got.length)return;
   got.forEach(function(e){G.egos[e.id]=1;addLog('New Alter Ego: '+e.name+'.');});save();
   var e=got[got.length-1],l=pick(VOICE.egonew),more=got.length>1?' You also earned '+got.slice(0,-1).map(function(x){return x.name;}).join(', ')+'.':'';
@@ -36,7 +36,7 @@ function renderEgos(el){
 function gearNow(){var o={};Object.keys(G.inv).forEach(function(k){if(G.inv[k]>0)o[k]=G.inv[k];});return o;}
 function wall(gear){
   var grid=function(t,ids,sp){return ids.length?'<div class="ptl">'+t+'</div><div class="pgrid">'+ids.map(function(i){return '<div class="pit'+(sp?' sp':'')+'" data-tip="'+itemTooltip(i,gear[i])+'">'+getSprite(i,44).replace(/ data-tip="[^"]*"/g,'')+(gear[i]>1?'<em>'+fmtShort(gear[i]).replace('$','')+'</em>':'')+'</div>';}).join('')+'</div>':'';};
-  var of=function(c){return ITEMS.filter(function(i){return c.indexOf(i.cat)>=0&&gear[i.id]>0;}).reverse().map(function(i){return i.id;});},all=Object.keys(SPECIAL_ITEMS).filter(function(k){return !/^pt_/.test(k);}),tr=Object.keys(SPECIAL_ITEMS).filter(function(k){return gear[k]>0;});
+  var of=function(c){return ITEMS.filter(function(i){return c.indexOf(i.cat)>=0&&gear[i.id]>0;}).reverse().map(function(i){return i.id;});},all=Object.keys(SPECIAL_ITEMS),tr=Object.keys(SPECIAL_ITEMS).filter(function(k){return gear[k]>0;});
   return (tr.length?grid('Trophies, '+tr.length+' of '+all.length,tr,true):'<div class="ptl">No trophies yet</div>')+grid('Rides',of(['vehicle']))+grid('Guns and armor',of(['weapon','armor']))+grid('Property',of(['asset','storage','special']));}
 function profileBody(p,gear,extra){
   var s=function(l,v){return '<div><span>'+l+'</span><b>'+v+'</b></div>';};

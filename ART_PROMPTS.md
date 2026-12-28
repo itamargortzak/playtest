@@ -1,16 +1,6 @@
 # Art prompts
 Every prompt is 400 characters or less. Attach the matching picture from `tools/refs/` each time: the prompt relies on it for the style. Send sheets back whole, no cutting needed.
 
-## Jobs 1: Garbage Truck Shift, Corner Lookout, Package Run
-Attach: jobs.jpg
-```
-1024x1024, 3 stacked panels, thin green dividers. Match attached style: near-black, 3/4 isometric, neon-green rim light, painterly. Subject right, left third black. No people, no text.
-TOP: Rusty garbage truck, burst bin bags, orange vest on the door
-MIDDLE: Street corner, buzzing lamp, whistle on a hydrant, lawn chair
-BOTTOM: Old scooter, black duffel bag strapped on, crumpled map
-```
-`python3 tools/cut_sheet.py SHEET banners job_j0 job_j50 job_j51`
-
 ## Jobs 2: Solo Mugging, Pickpocket Hustle, Liquor Store Stickup
 Attach: jobs.jpg
 ```
@@ -220,22 +210,6 @@ MIDDLE: Command bunker, dark continent on screens, red button
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j73 job_j74`
 
-## Alter Egos 1
-Attach: alter_egos.jpg
-```
-Match attached style. 1024x1024: 3x3 grid, thin green dividers. Adult crime-boss portraits, chest-up, near-black, green rim light, no text.
-1. bruised guy, grey hoodie
-2. woman, hoops, puffer
-3. big man, deli apron
-4. racing jacket driver
-5. granny, fur, shades
-6. DJ, mirrored visor
-7. white suit, rosary
-8. lady in black veil
-9. shady surgeon
-```
-`python3 tools/cut_sheet.py SHEET grid ego_rookie ego_corner_queen ego_deli_guy ego_night_driver ego_nana ego_dj_blackout ego_saint ego_madame_v ego_doctor`
-
 ## Alter Egos 2
 Attach: alter_egos.jpg
 ```
@@ -265,22 +239,6 @@ Match attached style. 1024x1024: 3x3 grid, thin green dividers. Adult crime-boss
 ```
 `python3 tools/cut_sheet.py SHEET grid ego_boss_india ego_boss_venezuela ego_chemist ego_repo_man ego_curator ego_kingmaker`
 
-## Icons 1
-Attach: icons.jpg
-```
-Match attached style. 1024x1024: 3x3 grid, thin green dividers. One bold object per cell, near-black, green rim light, no text.
-1. lit front stoop
-2. target list, knife
-3. fist made of chains
-4. podium of banknotes
-5. half bandana mask
-6. suitcase of green bags
-7. ski mask on blueprint
-8. roulette wheel
-9. smoking mini factory
-```
-`python3 tools/cut_sheet.py SHEET grid ico_home ico_missions ico_skills ico_board ico_ego ico_deal ico_jobs ico_vegas ico_facilities`
-
 ## Icons 2
 Attach: icons.jpg
 ```
@@ -300,7 +258,7 @@ Match attached style. 1024x1024: 3x3 grid, thin green dividers. One bold object 
 ## Icons 3
 Attach: icons.jpg
 ```
-Match attached style. 1024x1024: 3x3 grid, thin green dividers. One bold object per cell, near-black, green rim light, no text. Last cell empty.
+Match attached style. 1024x1024: 3x3 grid, thin green dividers. One bold object per cell, near-black, green rim light, no text.
 1. giant mirrored sunglasses
 2. upright giant bullet
 3. scratched steel riot door
@@ -309,17 +267,9 @@ Match attached style. 1024x1024: 3x3 grid, thin green dividers. One bold object 
 6. police siren in fog
 7. battered first aid box
 8. rocking chair with shotgun
+9. snub steel revolver, wood grip
 ```
-`python3 tools/cut_sheet.py SHEET grid ico_swag ico_power ico_defense ico_attack ico_dope ico_heat ico_clinic ico_shield`
-
-## Outcomes 1
-Attach: outcomes.jpg
-```
-Match attached style. 1024x1024: 2 stacked 2:1 banners, thin green divider. Near-black, neon-green rim light, photoreal, no text, no gore. Top-right corner dark.
-1. Suited man dusting off his jacket, beaten attackers and bats on the alley floor
-2. Man slumped on a wet brick wall, tie ripped, pockets inside out, one shoe missing
-```
-`python3 tools/cut_sheet.py SHEET scenes out_held out_beaten`
+`python3 tools/cut_sheet.py SHEET grid ico_swag ico_power ico_defense ico_attack ico_dope ico_heat ico_clinic ico_shield item_revolver`
 
 ## Outcomes 2
 Attach: outcomes.jpg

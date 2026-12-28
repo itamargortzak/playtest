@@ -572,3 +572,9 @@ body:has(#coach) #main{padding-bottom:150px}
 #fine{font-size:12px;line-height:1.45;color:var(--ink2);margin-top:22px}#about{margin-bottom:12px}#about summary{font-size:14px;color:var(--ink2);cursor:pointer;padding:6px 0}#about p{font-size:13px!important;line-height:1.5}
 .oart>img.own{filter:none!important}
 img.ico{object-fit:cover;vertical-align:middle;margin-right:6px}#tabs img.ico,.sk img.ico{margin-right:0}
+/* finished job art already fades to black on the left, so it needs less help */
+.jban:not(.tmp)::after{background:linear-gradient(90deg,rgba(3,10,3,.75) 0,rgba(3,10,3,.35) 38%,rgba(3,10,3,0) 60%),linear-gradient(0deg,#0f0f18 0,rgba(15,15,24,0) 18%)}
+.oart img.own{object-position:50% 22%}
+.oart:has(img.own) .tagw{left:14px;right:auto;top:12px;transform-origin:left top}
+#tabs .tab>span:not(.ico){white-space:nowrap;flex:none}
+#tabs img.ico{filter:brightness(1.3) contrast(1.05)}

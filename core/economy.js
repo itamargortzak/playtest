@@ -107,11 +107,11 @@ policeInteraction=function(deal){
   if(G.inv.fixer)b.push({label:'Call the Fixer (70%)',cls:'p',cb:function(){if(!--G.inv.fixer)delete G.inv.fixer;if(Math.random()<0.7)free('Fixer came through. Walking free.');else{addLog('Fixer failed.');goToJail();}}});
   b.push({label:'Bribe him: '+fmt(pay)+' ('+(100-fail)+'%)',cls:'',cb:function(){bribeCop(pay,co);save();updateBar();render();}});
   b.push({label:'Talk your way out ('+Math.round(talk*100)+'%)',cls:'',cb:function(){
-    if(Math.random()<talk){free('Talked your way out of a bust in '+G.city+'.');say('talkwin',{},'p');return;}
+    if(Math.random()<talk){G.talked=(G.talked||0)+1;free('Talked your way out of a bust in '+G.city+'.');say('talkwin',{},'p');return;}
     var more=Math.round(pay*1.6);setConflict('police_bust');
     var l=pick(VOICE.talkfail);showModal(l[0],l[1],[{label:'Bribe him anyway: '+fmt(more),cls:'',cb:function(){bribeCop(more,co);save();updateBar();render();}},{label:'Go to Jail',cls:'d',cb:goToJail}]);}});
   b.push({label:'Run for it ('+Math.round(run*100)+'%)',cls:'',cb:function(){
-    if(Math.random()<run){var lost;if(held){Object.keys(G.dope).forEach(function(k){G.dope[k]=Math.floor(G.dope[k]/2);if(!G.dope[k])delete G.dope[k];});lost='half your dope';}else{G.cash=Math.max(0,G.cash-bag);lost=fmt(bag);}
+    if(Math.random()<run){G.outran=(G.outran||0)+1;var lost;if(held){Object.keys(G.dope).forEach(function(k){G.dope[k]=Math.floor(G.dope[k]/2);if(!G.dope[k])delete G.dope[k];});lost='half your dope';}else{G.cash=Math.max(0,G.cash-bag);lost=fmt(bag);}
       free('Outran the police in '+G.city+', dropped '+lost+'.');say(ride?'runride':'runwin',{x:lost,r:ride?ride.name:''},'p');}
     else{addLog('Tripped running from the police.');goToJail();}}});
   b.push({label:'Go to Jail',cls:'d',cb:goToJail});

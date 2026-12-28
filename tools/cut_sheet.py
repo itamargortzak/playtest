@@ -22,6 +22,13 @@ def trim(c):
             if np.abs(r[i].mean(0)-r[i+1].mean(0)).max()>5 and r[i].std(0).max()<14:last=i+1
         c=np.rot90(r[last+(1 if last else 0):],-side)
     return c
+def tight(c):
+    """menu icons are shown tiny, so zoom in until the object nearly fills the square"""
+    from scipy import ndimage as nd
+    l=nd.gaussian_filter(c.max(2),2);m=l>np.median(l[:8])+38;ys,xs=np.where(m)
+    if len(ys)<200:return c
+    h,w=c.shape[:2];y0,y1=np.percentile(ys,[.5,99.5]);x0,x1=np.percentile(xs,[.5,99.5]);n=int(min(min(h,w),max(y1-y0,x1-x0)*1.08));cy,cx=(y0+y1)/2,(x0+x1)/2
+    y=int(min(max(0,cy-n/2),h-n));x=int(min(max(0,cx-n/2),w-n));return c[y:y+n,x:x+n]
 def cut(path,kind,names,out=None,quality=86):
     cols,rows,ratio,size=KIND[kind];im=Image.open(path).convert('RGB');a=np.asarray(im,float);ys,xs=cuts(a,rows,0),cuts(a,cols,1);res=[]
     for i,name in enumerate(names):
@@ -29,6 +36,7 @@ def cut(path,kind,names,out=None,quality=86):
         y,x=divmod(i,cols);c=trim(a[ys[y]:ys[y+1],xs[x]:xs[x+1]]);h,w=c.shape[:2]
         if w/h>ratio:n=int(h*ratio);o=(w-n)//2 if kind!='banners' else w-n;c=c[:,o:o+n]   # banners keep the right side, where the subject is
         else:n=int(w/ratio);o=(h-n)//2;c=c[o:o+n]
+        if name.startswith('ico_'):c=tight(c)
         p=Image.fromarray(c.astype('uint8')).resize(size,Image.LANCZOS);f=os.path.join(out or os.path.join(ROOT,'art'),name+'.jpg');p.save(f,quality=quality,optimize=True);res.append((name,(w,h),os.path.getsize(f)//1024))
     return res
 if __name__=='__main__':

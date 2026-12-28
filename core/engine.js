@@ -1746,6 +1746,7 @@ function checkMissions() {
     if (m.type==='ownItem'  && (G.inv[m.item]||0) >= m.target) done = true;
     if (m.type==='ownEach'  && m.items.every(function(id){return (G.inv[id]||0)>0;})) done = true;
     if (m.type==='crewAndItem' && G.crew >= m.crew && (G.inv[m.item]||0) >= m.itemQty) done = true;
+    if (m.type==='goal') { var g = m.prog(); if (g[0] >= g[1]) done = true; }
     if (m.type==='worldDom') {
       var cnt = G.mp.m17 instanceof Set ? G.mp.m17 : new Set(G.mp.m17||[]);
       if (cnt.size >= 6 && (G.inv['island']||0) >= 1) done = true;
@@ -1802,7 +1803,7 @@ function claimMission(mid) {
   // project-tier mission rewards (m100-m114).
   if (m.reward.protInf) { G.projectInfBank = (G.projectInfBank || 0) + m.reward.protInf; }
   if (m.reward.item) {
-    G.inv[m.reward.item] = (G.inv[m.reward.item]||0) + 1;
+    G.inv[m.reward.item] = SPECIAL_ITEMS[m.reward.item] ? 1 : (G.inv[m.reward.item]||0) + 1; // trophies are one of a kind
     var si = getSpecialItem(m.reward.item);
     var iname = si ? si.name : m.reward.item;
     addLog('Mission reward claimed: ' + m.name + '. Got ' + iname + '!');
@@ -2315,6 +2316,7 @@ function setCasinoBan(amountWon) {
   minutes = Math.max(2, Math.min(minutes, 360));
   var until = Date.now() + minutes * 60000;
   var info = {until: until, minutes: minutes, won: amountWon};
+  G.bounced = 1;
   try { localStorage.setItem('dw3_casino_ban', JSON.stringify(info)); } catch(e){}
   return info;
 }

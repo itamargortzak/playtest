@@ -78,19 +78,22 @@ E=[('rookie','bruised guy, grey hoodie'),('corner_queen','woman, hoops, puffer')
 ('boss_india','moustache, cream suit'),('boss_venezuela','scarred commander, beret'),('chemist','woman, goggles, blue flask'),('repo_man','huge man, crowbar'),('curator','velvet blazer, monocle, marble bust'),('kingmaker','silver-haired woman behind an empty throne')]
 I=[('home','lit front stoop'),('missions','target list, knife'),('skills','fist made of chains'),('board','podium of banknotes'),('ego','half bandana mask'),('deal','suitcase of green bags'),('jobs','ski mask on blueprint'),('vegas','roulette wheel'),('facilities','smoking mini factory'),
 ('inv','car trunk full of gear'),('crew','three men in coats'),('fights','bats and boxing glove'),('cartel','round table, six chairs'),('projects','tower with gold crane'),('settings','three oily gears'),('strength','dumbbell of safes'),('toughness','brick wall, flat bullet'),('charisma','silver mic with rose'),
-('swag','giant mirrored sunglasses'),('power','upright giant bullet'),('defense','scratched steel riot door'),('attack','slingshot, grenade pin'),('dope','taped brick on a scale'),('heat','police siren in fog'),('clinic','battered first aid box'),('shield','rocking chair with shotgun')]
+('swag','giant mirrored sunglasses'),('power','upright giant bullet'),('defense','scratched steel riot door'),('attack','slingshot, grenade pin'),('dope','taped brick on a scale'),('heat','police siren in fog'),('clinic','battered first aid box'),('shield','rocking chair with shotgun'),('item_revolver','snub steel revolver, wood grip')]
 O=[('held','Suited man dusting off his jacket, beaten attackers and bats on the alley floor'),('beaten','Man slumped on a wet brick wall, tie ripped, pockets inside out, one shoe missing'),('ran','Man vaulting a backyard fence, startled dog, banknotes flying from his pockets'),('boss','Coat laid over an empty leather throne in a wrecked luxury office'),
 ('paid','Fat envelope sliding to a police officer\'s hand under a cafe table'),('walked','Man in a good coat strolling out of a police station at dawn'),('jail','Bare cell, orange uniform on a bunk, a hand on the bars'),('search','Suitcase emptied on a steel table, gloved hands holding up a sock, proud sniffer dog'),
 ('audit','Agents in grey carrying out the safe, only a calculator left on the floor'),('raid','Empty raided warehouse, doors blown off, evidence tape, one lonely shelf'),('robbed','Ransacked apartment, kicked-in door, empty safe, boot print on the sofa'),('defended','Dented front door still shut, dropped crowbars and one sneaker on the mat')]
 def chunk(l,n):return [l[i:i+n] for i in range(0,len(l),n)]
 F=['j0','j50','j51','j100','j101','j102'];J.sort(key=lambda j:(j[1],F.index(j[0]) if j[0] in F else 9));assert not [j for j in J if j[0] not in S]
+DONE=set(__import__('re').findall(r"'(\w+)'",open(os.path.join(R,'art','list.js')).read().split('var ART=')[1]));left=[0]
 out=['# Art prompts','Every prompt is 400 characters or less. Attach the matching picture from `tools/refs/` each time: the prompt relies on it for the style. Send sheets back whole, no cutting needed.\n'];longest=0
 def sheet(t,ref,head,rows,kind,ids,lab=None):
     global longest
+    if all(i in DONE for i in ids):return
+    left[0]+=1
     p=head+'\n'+'\n'.join((lab[k]+': ' if lab else f'{k+1}. ')+r for k,r in enumerate(rows));assert len(p)<=MAX,(t,len(p),p);longest=max(longest,len(p))
     out.append(f'## {t}\nAttach: {ref}.jpg\n```\n{p}\n```\n`python3 tools/cut_sheet.py SHEET {kind} {" ".join(ids)}`\n')
 for i,c in enumerate(chunk(J,3)):sheet(f'Jobs {i+1}: '+', '.join(j[2] for j in c),'jobs',B,[S[j[0]] for j in c],'banners',['job_'+j[0] for j in c],['TOP','MIDDLE','BOTTOM'])
 for i,c in enumerate(chunk(E,9)):sheet(f'Alter Egos {i+1}','alter_egos',P+(f' Last {9-len(c)} cells empty.' if len(c)<9 else ''),[x[1] for x in c],'grid',['ego_'+x[0] for x in c])
-for i,c in enumerate(chunk(I,9)):sheet(f'Icons {i+1}','icons',G+(' Last cell empty.' if len(c)==8 else ''),[x[1] for x in c],'grid',['ico_'+x[0] for x in c])
+for i,c in enumerate(chunk(I,9)):sheet(f'Icons {i+1}','icons',G+(' Last cell empty.' if len(c)==8 else ''),[x[1] for x in c],'grid',[x[0] if x[0].startswith('item_') else 'ico_'+x[0] for x in c])
 for i,c in enumerate(chunk(O,2)):sheet(f'Outcomes {i+1}','outcomes',C,[x[1] for x in c],'scenes',['out_'+x[0] for x in c])
-open(os.path.join(R,'ART_PROMPTS.md'),'w').write('\n'.join(out));print(len(J),'jobs',sum(o.startswith('## ') for o in out),'sheets, longest',longest)
+open(os.path.join(R,'ART_PROMPTS.md'),'w').write('\n'.join(out));print(len(J),'jobs',sum(o.startswith('## ') for o in out),'sheets left, longest',longest)
