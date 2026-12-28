@@ -571,3 +571,4 @@ body:has(#coach) #main{padding-bottom:150px}
 .who{position:relative}#whoEgo{position:absolute;right:14px;top:4px;width:52px;height:52px;padding:0;border:0;border-radius:5px;overflow:hidden;background:#08120b;cursor:pointer}
 #fine{font-size:12px;line-height:1.45;color:var(--ink2);margin-top:22px}#about{margin-bottom:12px}#about summary{font-size:14px;color:var(--ink2);cursor:pointer;padding:6px 0}#about p{font-size:13px!important;line-height:1.5}
 .oart>img.own{filter:none!important}
+img.ico{object-fit:cover;vertical-align:middle;margin-right:6px}#tabs img.ico,.sk img.ico{margin-right:0}

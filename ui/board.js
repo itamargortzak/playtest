@@ -40,7 +40,7 @@ function playersBlock(){
   if(!NET.on||!NET.board)return h+netNote();
   if(G.level<UNLOCK)return h+'<div class="note">Real players leave you alone until level '+UNLOCK+', and you leave them alone too.</div>';
   var list=NET.owed.filter(function(p){return !p.block;}).concat(NET.shown.map(findPlayer).filter(function(p){return p&&!p.block&&!p.owes;})),sh=NET.me.shield;
-  h+=netNote()+'<div class="note">'+(sh>0?'You got robbed, so nobody can touch you for '+(sh>3600?Math.ceil(sh/3600)+'h':Math.ceil(sh/60)+' min')+'. Swing first and that\'s over.':'These are real people. They can hit you while you sleep, and take a tenth of the cash in your pocket.')+'</div>';
+  h+=netNote()+'<div class="note">'+(sh>0?own('shield',26)+'You got robbed, so nobody can touch you for '+(sh>3600?Math.ceil(sh/3600)+'h':Math.ceil(sh/60)+' min')+'. Swing first and that\'s over.':'These are real people. They can hit you while you sleep, and take a tenth of the cash in your pocket.')+'</div>';
   if(!list.length)h+='<div class="note">Nobody worth robbing right now. Everybody is either too small, too fresh or already cleaned out.</div>';
   h+='<div class="rivals">'+list.map(function(p){
     return '<div class="rival'+(p.owes?' rev':'')+'" id="p-'+p.id+'"><div class="face" onclick="openProfile(\''+p.id+'\')"><div class="egof">'+egoArt(faceOf(p))+'</div></div><div class="rvb"><b class="rn">'+p.name+'</b><div class="pl">Level '+p.level+', '+p.title+'</div>'+

@@ -18,7 +18,7 @@ renderFights=function(el){
   var h='<div class="stitle">Local crews</div>',r=rv(),n=Date.now(),me=totalPower();
   if(G.level<UNLOCK)h+='<div class="note">Nobody knows your name yet. Hit level '+UNLOCK+' and they\'ll come find you.</div>';
   else{
-    h+='<div class="note">'+(n<r.shield?'They just hit you, so the streets are giving you '+Math.ceil((r.shield-n)/60000)+' min of peace. Swing first and that\'s over.':'Anybody can run up on you while you sleep. Sleep in armor.')+'</div><div class="rivals">';
+    h+='<div class="note">'+(n<r.shield?own('shield',26)+'They just hit you, so the streets are giving you '+Math.ceil((r.shield-n)/60000)+' min of peace. Swing first and that\'s over.':'Anybody can run up on you while you sleep. Sleep in armor.')+'</div><div class="rivals">';
     RIVALS.map(function(x,i){return i;}).sort(function(a,b){return (r.grudge[b]?1:0)-(r.grudge[a]?1:0)||a-b;}).forEach(function(i){
       var s=rivalStats(i),rev=!!r.grudge[i],p=Math.round(100*odds(me,s.def)),loot=Math.round(s.stash*TAKE*(rev?2:1));
       h+='<div class="rival'+(rev?' rev':'')+'" id="rival-'+i+'"><div class="face">'+getSprite(RIVAL_FACES[i],84)+'</div><div class="rvb"><b class="rn">'+s.name+'</b>'+

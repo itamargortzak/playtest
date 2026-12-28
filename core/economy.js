@@ -90,7 +90,7 @@ var _smE=showModal;showModal=function(t,b,n,o){if(_hurtNow&&/crew/i.test(b||''))
 var _hire=doHireCrew;doHireCrew=function(id,c,p){return _hire(id,Math.round(c*(perk('swag',25)?0.9:1)),p);};
 var _rcE=renderCrew;renderCrew=function(el){_rcE(el);var h=G.hurt||[];if(!h.length)return;
   var m=Math.min.apply(null,h.map(function(x){return x[1];}))-Date.now();
-  el.querySelector('.note').insertAdjacentHTML('afterend','<div class="note"><b class="mid">'+h.length+' in the clinic.</b> The first is back in '+(m>HOUR?Math.ceil(m/HOUR)+'h':Math.max(1,Math.ceil(m/60000))+' min')+'.</div>');};
+  el.querySelector('.note').insertAdjacentHTML('afterend','<div class="note">'+own('clinic',26)+'<b class="mid">'+h.length+' in the clinic.</b> The first is back in '+(m>HOUR?Math.ceil(m/HOUR)+'h':Math.max(1,Math.ceil(m/60000))+' min')+'.</div>');};
 // A better man can do a smaller man's work at the grow house
 hasCrewFor=function(req){return !!pickCrew(req);};
 function pickCrew(req){var r=Object.assign({},G.crewRoster),use={},ids=CREW_TYPES.map(function(c){return c.id;});

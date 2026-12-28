@@ -61,7 +61,7 @@ function initGame() {
   save();
 
   enterGame('home');
-  askAdult(function(){ if (!existing && window.TUTORIAL !== false) askTut(); });
+  showNotice(function(){ if (!existing && window.TUTORIAL !== false) askTut(); });
 }
 
 /* Page-load boot. */

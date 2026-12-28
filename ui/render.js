@@ -12,7 +12,7 @@ function renderHome(el) {
   var co = COUNTRIES.find(function(c){return c.id===G.country;}), R=G.crewRoster||{};
   var line = CREW_TYPES.slice().reverse().filter(function(c){return R[c.id]>0;}).map(function(c){
     return '<div class="mem">'+getSprite(c.id,76)+'<em>'+R[c.id]+'</em></div>';}).join('');
-  var tile = function(l,v,tab){return '<button class="tile" onclick="navTo(\''+tab+'\')"><span>'+l+'</span><b>'+v+'</b></button>';};
+  var tile = function(l,v,tab){return '<button class="tile" onclick="navTo(\''+tab+'\')"><span>'+own({Crew:'crew',Attack:'attack',Dope:'dope'}[l]||'none',22)+l+'</span><b>'+v+'</b></button>';};
   var shelf = function(title,ids,special){
     var h=ids.filter(function(id){return (G.inv[id]||0)>0;}).map(function(id){return '<div class="trophy-item'+(special?' special':'')+'" data-tip="'+itemTooltip(id,G.inv[id])+'"><div class="ti">'+getSprite(id,56)+(G.inv[id]>1?'<span class="trophy-badge">x'+G.inv[id]+'</span>':'')+'</div></div>';}).join('');
     return h?'<div class="stitle">'+title+'</div><div class="trophy-grid">'+h+'</div>':'';};
@@ -116,7 +116,7 @@ function renderDeal(el) {
         '<div style="position:relative;z-index:2">' + countryHint(co.id) + '</div>' +
         '<div style="position:relative;z-index:2;font-size:10px;color:var(--ink3);margin-bottom:5px;">Police risk '+Math.round(co.risk*100)+'% &middot; Bribe backfire '+Math.round(co.failRate*100)+'%</div>' +
         '<div style="position:relative;z-index:2;display:flex;align-items:center;gap:8px;background:none">' +
-          '<span style="font-size:9px;color:var(--ink3);letter-spacing:1px;min-width:28px">HEAT</span>' +
+          '<span style="font-size:9px;color:var(--ink3);letter-spacing:1px;min-width:28px">'+own('heat',20)+'HEAT</span>' +
           '<div style="flex:1;height:6px;background:var(--bg4);border-radius:3px;overflow:hidden">' +
             '<div style="height:100%;width:'+Math.min(100,Math.round(getHeat(co.id)))+'%;background:'+(getHeat(co.id)<30?'var(--green2)':getHeat(co.id)<60?'var(--gold3)':'var(--red2)')+';border-radius:3px"></div>' +
           '</div>' +

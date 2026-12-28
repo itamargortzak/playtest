@@ -292,8 +292,8 @@ Cells 1-9:
 5. elegant man in a black tuxedo wearing a polished gold cat mask
 6. man, 70s, aging mafia don, camel coat, cigar smoke, heavy eyelids
 7. man, 70s, austere elder in black formal kimono, tattoo edge at the collar, katana hilt in frame
-8. man, 30s, hard-faced kingpin, black tracksuit, diamond crown pendant, city lights behind
-9. man, 50s, severe thin face, round glasses, dark galabeyya, gold scarab ring, ledger under the arm
+8. man, 30s, hard-faced kingpin, black tracksuit, thick silver chain, city lights behind
+9. man, 50s, severe thin face, round glasses, dark galabeyya, plain black onyx ring, abacus under the arm
 ```
 `python3 tools/cut_sheet.py SHEET grid ego_counselor ego_ghost ego_tiger_lady ego_oligarch ego_el_gato ego_boss_usa ego_boss_japan ego_boss_netherlands ego_boss_egypt`
 
@@ -306,10 +306,60 @@ Cells 1-6:
 2. man, 40s, granite-faced ex-commander, black tactical kit, scar through the eyebrow, beret
 3. woman, 40s, cracked goggles on her forehead, stained lab coat, glowing blue flask
 4. huge man, 40s, sleeveless denim jacket, crowbar on the shoulder, someone else's car keys on his finger
-5. thin man, 60s, burgundy velvet blazer, monocle, white gloves holding a jewelled egg
+5. thin man, 60s, burgundy velvet blazer, monocle, white gloves holding a tiny marble bust
 6. woman, 60s, silver hair, black military-cut coat, hands resting on the back of an empty gold throne
 ```
 `python3 tools/cut_sheet.py SHEET grid ego_boss_india ego_boss_venezuela ego_chemist ego_repo_man ego_curator ego_kingmaker`
+
+## Icons 1
+```
+1024x1024 sheet, 3x3 grid of 341x341 square cells, thin 2px dark green dividers. Crime-game menu icons: near-black (#030a03), 3/4 isometric, neon-green rim light upper-left, photoreal-painterly Diablo 2 / Cyberpunk. ONE bold object per cell, centered, filling about 75% of it, simple strong silhouette that still reads at 26 pixels, subtle shadow. Slightly absurd but sharply rendered. No text, no numbers, no faces. Make them POP.
+
+Cells 1-9:
+1. A small brownstone front stoop with one lit window
+2. A wanted-style poster pinned to a board by a switchblade, blank paper with a red circle
+3. A clenched fist made of lifting chains and gold links
+4. A three-step winners podium built from stacked banknotes
+5. A theater mask split in half: one side street bandana, one side polished chrome
+6. An open leather suitcase packed with small sealed bags, glowing green from inside
+7. A black ski mask resting on a rolled-up blueprint
+8. A miniature roulette wheel spinning, ball in mid air, one tall stack of chips
+9. A tiny factory with three chimneys puffing green smoke, on a slab of concrete
+```
+`python3 tools/cut_sheet.py SHEET grid ico_home ico_missions ico_skills ico_board ico_ego ico_deal ico_jobs ico_vegas ico_facilities`
+
+## Icons 2
+```
+1024x1024 sheet, 3x3 grid of 341x341 square cells, thin 2px dark green dividers. Crime-game menu icons: near-black (#030a03), 3/4 isometric, neon-green rim light upper-left, photoreal-painterly Diablo 2 / Cyberpunk. ONE bold object per cell, centered, filling about 75% of it, simple strong silhouette that still reads at 26 pixels, subtle shadow. Slightly absurd but sharply rendered. No text, no numbers, no faces. Make them POP.
+
+Cells 1-9:
+1. A black market stall: a car trunk open and lined with velvet, gear neatly arranged inside, lit from within
+2. Three small figures in coats standing back to back on a manhole cover
+3. Two crossed baseball bats behind a cracked boxing glove
+4. A round table with six empty chairs and one hanging lamp, seen from above at an angle
+5. A scale model of a tower under construction with a tiny gold crane
+6. An oily gearbox of three interlocking gears with a wrench stuck in it
+7. A dumbbell with safes as weights, bar slightly bent
+8. A brick wall with a flattened bullet stuck in it
+9. An old silver microphone with a single rose taped to it
+```
+`python3 tools/cut_sheet.py SHEET grid ico_inv ico_crew ico_fights ico_cartel ico_projects ico_settings ico_strength ico_toughness ico_charisma`
+
+## Icons 3
+```
+1024x1024 sheet, 3x3 grid of 341x341 square cells, thin 2px dark green dividers. Crime-game menu icons: near-black (#030a03), 3/4 isometric, neon-green rim light upper-left, photoreal-painterly Diablo 2 / Cyberpunk. ONE bold object per cell, centered, filling about 75% of it, simple strong silhouette that still reads at 26 pixels, subtle shadow. Slightly absurd but sharply rendered. No text, no numbers, no faces. Make them POP. Leave the last cell empty.
+
+Cells 1-8:
+1. A pair of oversized mirrored sunglasses with palm trees in the reflection
+2. A single oversized bullet standing upright, green sparks around its tip
+3. A scratched steel riot door, folded like a shield, with one peephole
+4. A slingshot loaded with a grenade pin, stretched tight
+5. A taped brick parcel on a tiny postal scale
+6. A police siren light bubble spinning red and blue in fog
+7. A battered first aid box with a cartoon plaster and a get-well flower
+8. A rocking chair with a crocheted blanket and a shotgun across it on a porch
+```
+`python3 tools/cut_sheet.py SHEET grid ico_swag ico_power ico_defense ico_attack ico_dope ico_heat ico_clinic ico_shield`
 
 ## Outcomes 1
 ```

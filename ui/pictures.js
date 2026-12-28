@@ -9,7 +9,10 @@ function jobBanner(j,tags,locked){
 var SAME={waved:'paid',settled:'paid',border:'jail',interpol:'jail',caughtlaw:'jail',stage:'held',ladder:'beaten',caughtbiz:'beaten',slipped:'ran',caughtwin:'ran',runwin:'ran',runride:'ran',talkwin:'walked'}; // endings that can share a picture
 function sceneFile(k){return pic('out_'+k)||SAME[k]&&pic('out_'+SAME[k])||'';}
 
+// STAND-INS ONLY. Trophies are one of a kind and must never be used as decoration: each of these disappears when its own ico_ picture arrives.
 var ICONS={home:'mansion',missions:'war_medallion',skills:'xp',board:'crown_of_vice',ego:'captain',deal:'weed',jobs:'pistol',vegas:'x_die',facilities:'speed_bowl',inv:'money',crew:'thug',fights:'brass_knuckles',cartel:'cartel_signet',projects:'proj_logistics_ring',settings:'proj_fleet_watch',
   strength:'golden_knuckles',toughness:'kevlar',charisma:'cocaine_card',swag:'narco_grill'};
+function own(k,px){return pic('ico_'+k)?icon(k,px):'';} // only when it has its own picture, never a stand-in
 function icon(k,px){var p=pic('ico_'+k);return p?'<img class="ico" src="'+p+'" alt="" style="width:'+px+'px;height:'+px+'px">':'<span class="ico">'+getSprite(ICONS[k]||'xp',px).replace(/ data-tip="[^"]*"/g,'')+'</span>';}
+[['qP','power'],['qDef','defense']].forEach(function(x){var e=document.getElementById(x[0]);if(e)e.parentNode.insertAdjacentHTML('afterbegin',own(x[1],18));});
 document.querySelectorAll('#tabs .tab').forEach(function(t){t.insertAdjacentHTML('afterbegin',icon(t.getAttribute('data-tab'),26));});
