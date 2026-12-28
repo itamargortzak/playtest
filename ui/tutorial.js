@@ -10,7 +10,7 @@ var TUT=[null,
  {text:'Fly it to India',why:'Every country pays differently. The green number is your profit per bag.',free:' This flight is on the house.',done:function(){return G.country==='india';},tab:'deal',find:'.cbtn[onclick*="india"]',pre:function(){dealStep='country';}},
  {text:'Sell all of it',why:'Buy where it grows, sell where it doesn\'t. That\'s the whole business.',done:function(){return !(G.dope.weed>0);},tab:'deal',find:'[onclick*="doSell(\'weed\'"]',
   pre:function(){dealCountry='india';doSelectCity(hub('india'));setTimeout(function(){var e=document.getElementById('qty_weed');if(e)e.value=G.dope.weed||1;},60);}},
- {text:'Build a grow house',why:'Weed that grows while you sleep. It costs $2,000 and one man.',done:function(b){return !!(G.facilities||{}).fac_weed||(!b&&(G.cash<2000||!G.crew));},tab:'facilities',find:'#fac-fac_weed .btn.p'},
+ {text:'Build a grow house',why:'Weed that grows while you sleep. It costs $2,000 and one man.',done:function(b){return !!(G.facilities||{}).fac_weed||(!b&&(G.cash<2000||!G.crew));},tab:'facilities',find:'#fac-fac_weed .btn.p',post:function(){enter('facilities','fac_weed');}},
  {text:'See the long game: projects',why:'A stash no cop can touch, an army, a senator. The first opens at level 3. Save up.',next:'Got it',done:function(){return false;},tab:'projects',find:'#proj-p1 .plc'}
 ];
 function tutStep(){var t=TUT[G.tut];return G.tutB&&t.away&&G.country!==t.away?{text:'Fly to the USA first',why:'Weed is cheapest where it grows. Same goes for everything else you sell.',tab:'deal',find:'.cbtn[onclick*="usa"]',pre:function(){dealStep='country';}}:t;}
@@ -19,7 +19,7 @@ var _gT=guides;guides=function(){
   if(!tutShow())return _gT();
   while(G.tut<TUT.length&&TUT[G.tut].done(G.tutB))G.tut++;
   if(G.tut>=TUT.length){G.tut=-1;delete G.tutB;save();setTimeout(endTut,350);return _gT();}
-  var t=tutStep();return [{tab:t.tab,text:t.text,loud:true,pre:t.pre,find:function(){return document.querySelector(t.find);}}];};
+  var t=tutStep();return [{tab:t.tab,text:t.text,loud:true,pre:t.pre,post:t.post,find:function(){return document.querySelector(t.find);}}];};
 var _dgT=drawGuide;drawGuide=function(){_dgT();var e=document.getElementById('coach');
   if(!tutShow()){if(e)e.remove();return;}
   if(!e){e=document.createElement('div');e.id='coach';document.getElementById('dock').insertAdjacentElement('beforebegin',e);}

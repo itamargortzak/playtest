@@ -18,7 +18,7 @@ function guides(){
   var g=G.rivals&&G.level>=UNLOCK?Object.keys(G.rivals.grudge||{})[0]:null;
   if(g!=null)add('fights',RIVALS[g][0]+' robbed you. Time for payback',q('#rival-'+g+' button'),1);
   FACILITIES.forEach(function(f){var s=G.facilities&&G.facilities[f.id];if(!s)return;var c=facilityCap(f,s);
-    if(c&&(s.pending||0)>=0.5*c)add('facilities',f.name+' has '+fmtN(Math.floor(s.pending))+' units waiting',q('#fac-'+f.id+' .btn'),1);});
+    if(c&&(s.pending||0)>=0.5*c)add('facilities',f.name+' has '+fmtN(Math.floor(s.pending))+' units waiting',q('.emp .btn.s'),1);});
   var best=null;
   Object.keys(RIVAL_FIGHTS).forEach(function(c){RIVAL_FIGHTS[c].stages.forEach(function(s,i){
     if(rivalStageState(c,i)==='available'&&i===((G.fightProgress||{})[c]||0)&&(!best||s.def<best.s.def))best={s:s,c:c,i:i};});});

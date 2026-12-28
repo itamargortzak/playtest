@@ -663,6 +663,7 @@ function tickProjects() {
     if (dh2 > 0) {
       var perHour = 80;                       // units of dope sold per hour at full crew
       var unitsBudget = Math.floor(perHour * dh2);
+      if (unitsBudget < 60 && bunkerCrewTotal() > 0 && vaultHeld() > 0) return; // wait for a full batch
       var crewAvail = bunkerCrewTotal();
       var unitsPerCrew = 60;                  // each crew consumed sells ~60 units before tiring
       var maxByCrew = crewAvail * unitsPerCrew;
