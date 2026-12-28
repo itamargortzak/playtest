@@ -41,7 +41,7 @@ function countryHint(c){
     o.push('Your '+d.name+': <b class="'+(g>=0?'good">+':'bad">\u2212')+fmt(Math.abs(g))+' each</b>');});
   if(!o.length)return '';
   return o.length?'<div class="hint">'+o.join('<br>')+'</div>':'';}
-var _stE=totalStorage;totalStorage=function(){return _stE()+10*(G.level-1);}; // pockets get deeper as you grow
+var _stE=totalStorage;totalStorage=function(){return Math.round((_stE()+10*(G.level-1))*[1,1.25,1.5,2][projectTier('p3')]);}; // drivers carry too. // pockets get deeper as you grow
 dealXP=function(earned){var d=new Date().toDateString();if(G.dealDay!==d){G.dealDay=d;G.dealXPToday=0;}
   var cap=0.3*dayXP(G.level),x=Math.max(0,Math.min(Math.round(earned/12),Math.round(cap)-G.dealXPToday));G.dealXPToday+=x;return x;};
 
@@ -138,7 +138,17 @@ function reqChips(j){
 var _ue=updateBar;updateBar=function(){if(G&&G.econ!==14){G.econ=14;G.prices=buildPrices();G.paid={};save();}healCrew();return _ue.apply(this,arguments);};
 
 /* ── PROJECTS ── the first tier is for beginners, the last one is for legends. [level, cash, items, crew, dope] and what claiming it pays */
-var PROJ={p1:[[3,6000,{pistol:1,vest:1,helmet:1},{thug:1},{}],15,40],p2:[[5,20000,{pistol:2,vest:2,bat:2},{thug:2},{}],18,45],p3:[[7,45000,{car:1,motorbike:1,vest:2},{thug:1,dealer:1},{}],21,48],
+var PROJ={p1:[[3,6000,{pistol:1,vest:1,helmet:1},{thug:1},{}],15,40],p2:[[6,20000,{pistol:2,vest:2,bat:2},{thug:2},{}],18,45],p3:[[4,9000,{car:1,helmet:1},{thug:1},{}],21,48],
   p4:[[9,90000,{brass_knuckles:5,helmet:5},{thug:4,dealer:1},{weed:40}],24,55],p5:[[12,180000,{sculpture:1,painting:1,pistol:2,vest:2},{dealer:2},{}],27,58]};
 Object.keys(PROJ).forEach(function(k){var t=projectDef(k).tiers,a=PROJ[k][0];t[0].unlockLvl=a[0];t[0].cost={cash:a[1],items:a[2],crew:a[3],dope:a[4]};t[1].unlockLvl=PROJ[k][1];t[2].unlockLvl=PROJ[k][2];});
-[['m100',2000,1200],['m101',6000,2500],['m102',12000,6000],['m103',25000,12000],['m104',45000,25000]].forEach(function(a){var m=MISSIONS.find(function(x){return x.id===a[0];});m.reward.cash=a[1];m.reward.xp=m.baseXP=a[2];});
+[['m100',2000,1200],['m102',6000,2500],['m101',12000,6000],['m103',25000,12000],['m104',45000,25000]].forEach(function(a){var m=MISSIONS.find(function(x){return x.id===a[0];});m.reward.cash=a[1];m.reward.xp=m.baseXP=a[2];});
+
+/* Drivers come second: the Vault is only half the idea until somebody drives to it. Later stages keep the old order. */
+var PFIRST=['p1','p3','p2','p4','p5'];
+function tierOrder(t){return t?PROJECTS:PFIRST.map(projectDef);}
+projectNextSlot=function(){if(!G||!G.projects)return null;for(var t=0;t<3;t++){var o=tierOrder(t);for(var i=0;i<5;i++)if((G.projects[o[i].id]||0)<=t)return {pid:o[i].id,tierIdx:t};}return null;};
+
+/* Mountain Bunker: every person up there sells more, everybody takes a cut, and they wear out slowly */
+var BUNK_TIRED=600,BUNK_CUT=0.5;
+function bunkerRate(){return bunkerCrewTotal()?80+15*bunkerCrewTotal():0;}
+function growRate(){return FACILITIES.reduce(function(a,f){var s=(G.facilities||{})[f.id];return a+(s?facilityRate(f,s):0);},0);}

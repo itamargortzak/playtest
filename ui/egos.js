@@ -43,7 +43,7 @@ function profileBody(p,gear,extra){
 function showMe(){var p=NET.on&&NET.board&&findPlayer(netId().id),x=Object.assign({},p||{},netStats());delete x.ago;showModal(G.name,'',[{label:'Looking Good',cls:'p'}],{stats:profileBody(x,gearNow()),out:'win'});}
 openProfile=function(id){
   var p=findPlayer(id);if(!p)return;if(id===netId().id)return showMe();
-  var x=(p.block?'<div class="note" style="text-align:center">'+WHY[p.block]+'</div>':(p.owes?'<div class="owes" style="text-align:center">Robbed you. Payback is double</div>':'')+oddsBar(Math.round(100*odds(totalPower(),p.defense)))),b=[];
+  var x=(p.block?'<div class="note" style="text-align:center">'+WHY[p.block]+'</div>':(p.owes?'<div class="owes" style="text-align:center">Robbed you. Payback is double</div>':'')+versus('power',totalPower(),'defense',p.defense,p.name)),b=[];
   if(!p.block)b.push({label:p.owes?'Revenge':'Attack',cls:p.owes?'d':'s',cb:function(){attackPlayer(id);}});palButtons(p).forEach(function(z){b.push(z);});b.push({label:'Leave It'});
   showModal(p.name,'',b,{stats:profileBody(p,null,x),out:'win'});
   var put=function(h){var e=document.getElementById('pwall');if(e&&modalOpen()&&document.getElementById('mT').textContent===p.name)e.innerHTML=h;};

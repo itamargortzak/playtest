@@ -661,11 +661,11 @@ function tickProjects() {
   if (projectHas('p1', 3) && projectHas('p3', 1)) {
     var dh2 = (now - (G.lastAutoSellAt || now)) / 3600000;
     if (dh2 > 0) {
-      var perHour = 80;                       // units of dope sold per hour at full crew
+      var perHour = bunkerRate();             // more people on the mountain, more sold
       var unitsBudget = Math.floor(perHour * dh2);
       if (unitsBudget < 60 && bunkerCrewTotal() > 0 && vaultHeld() > 0) return; // wait for a full batch
       var crewAvail = bunkerCrewTotal();
-      var unitsPerCrew = 60;                  // each crew consumed sells ~60 units before tiring
+      var unitsPerCrew = BUNK_TIRED;
       var maxByCrew = crewAvail * unitsPerCrew;
       if (unitsBudget > maxByCrew) unitsBudget = maxByCrew;
       if (unitsBudget > 0) {
@@ -678,13 +678,15 @@ function tickProjects() {
           var price = priceWithDemand ? priceWithDemand(d.id, G.country, G.city) : ((G.prices[G.country] && G.prices[G.country][G.city] && G.prices[G.country][G.city][d.id]) || d.base);
           G.vault[d.id] = have - sell;
           if (G.vault[d.id] <= 0) delete G.vault[d.id];
-          totalProceeds += sell * price;
+          totalProceeds += Math.round(sell * price * BUNK_CUT);
           totalSold += sell;
           unitsBudget -= sell;
         });
         if (totalSold > 0) {
           // Consume bunker crew (cheapest tier first, mirroring loseCrewN style).
-          var crewToBurn = Math.ceil(totalSold / unitsPerCrew);
+          G.bunkerWear = (G.bunkerWear || 0) + totalSold / unitsPerCrew;
+          var crewToBurn = Math.floor(G.bunkerWear);
+          G.bunkerWear -= crewToBurn;
           CREW_TYPES.slice().forEach(function(ct){
             if (crewToBurn <= 0) return;
             var h = G.bunkerCrew[ct.id] || 0;
@@ -2033,10 +2035,7 @@ function triggerAmbush() {
   var powCls = willWin ? 'var(--gold3)' : 'var(--red2)';
   // Tint enemy lvl green when below player, red when above (heat skewed up).
   var lvlCls = rivalLvl > G.level ? 'var(--red2)' : rivalLvl < G.level ? 'var(--green2)' : 'var(--ink2)';
-  var statsHtml = '<span style="color:var(--ink3)">Your Defense:</span> <strong style="color:'+defCls+'">'+fmtN(myDef)+'</strong>'
-                + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Enemy Lvl:</span> <strong style="color:'+lvlCls+'">'+rivalLvl+'</strong>'
-                + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Enemy Power:</span> <strong style="color:'+powCls+'">'+fmtN(rivalPower)+'</strong>'
-                + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Your Power:</span> <strong style="color:var(--ink2)">'+fmtN(myPower)+'</strong>';
+  var statsHtml = versus('defense', myDef, 'power', rivalPower, enemy.name, 'Level ' + rivalLvl);
 
   var title = 'JUMPED \u2014 ' + enemy.name;
   var story = enemy.flavor + ' [' + gang.faction + ' turf]';
@@ -2434,7 +2433,7 @@ function triggerHeatEncounter(countryId, heat) {
               : heat < 70 ? {cashPct:0.2, dopePct:0.4, crewLoss:2}
               :              {cashPct:0.35, dopePct:0.6, crewLoss:3};
   var pcls = myPower >= rivalPower ? 'var(--green2)' : 'var(--red2)';
-  var statsHtml2 = '<span style="color:var(--ink3)">Your Power:</span> <strong style="color:'+pcls+'">'+fmtN(myPower)+'</strong>' + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Enemy Power:</span> <strong style="color:var(--red2)">'+fmtN(rivalPower)+'</strong>' + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Your Defense:</span> <strong style="color:var(--gold3)">'+fmtN(myDef)+'</strong>';
+  var statsHtml2 = versus('power', myPower, 'power', rivalPower, faction.name);
   setConflict('heat_fight');
   showModal(
     faction.name + ' — ' + ev.title,
@@ -2536,7 +2535,7 @@ function triggerInterpolEncounter() {
       {label:'Surrender\nJail, and a fine to remember.', cls:'', cb:function(){ clearConflict(); resolveInterpolJail(); }}
     ],
     {art: getFightArt('interpol_facility'), story: 'International authorities have been tracking your global operation. An Interpol task force has moved in.',
-     stats: '<span style="color:var(--ink3)">Your Defense:</span> <strong>' + fmtN(myDef) + '</strong> &nbsp;|&nbsp; <span style="color:var(--ink3)">Task force:</span> <strong style="color:var(--red2)">' + fmtN(rivalPower) + '</strong>'}
+     stats: versus('defense', myDef, 'power', rivalPower, 'Task force')}
   );
 }
 

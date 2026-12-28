@@ -22,7 +22,7 @@ renderFights=function(el){
     RIVALS.map(function(x,i){return i;}).sort(function(a,b){return (r.grudge[b]?1:0)-(r.grudge[a]?1:0)||a-b;}).forEach(function(i){
       var s=rivalStats(i),rev=!!r.grudge[i],p=Math.round(100*odds(me,s.def)),loot=Math.round(s.stash*TAKE*(rev?2:1));
       h+='<div class="rival'+(rev?' rev':'')+'" id="rival-'+i+'"><div class="face">'+getSprite(RIVAL_FACES[i],84)+'</div><div class="rvb"><b class="rn">'+s.name+'</b>'+
-        (rev?'<div class="owes">Robbed you. Payback is double</div>':'')+oddsBar(p)+'<div class="loot">Carrying '+fmt(loot)+'</div></div>'+
+        (rev?'<div class="owes">Robbed you. Payback is double</div>':'')+versus('power',me,'defense',s.def,'Them','',1)+'<div class="oddsT">'+oddsWord(p/100)+'</div>'+'<div class="loot">Carrying '+fmt(loot)+'</div></div>'+
         '<button class="btn '+(rev?'d':'s')+'" onclick="attackRival('+i+')">'+(rev?'Revenge':'Attack')+'</button></div>';});
     h+='</div>';
   }
@@ -40,8 +40,8 @@ renderFights=function(el){
     var b=done?'Conquered':st==='cooldown'?'Back in '+Math.ceil(rivalCooldownLeftMins(c,i)/60)+'h':st==='locked'?'Clear the last stage first':crewOK?'Attack':'Need '+(s.reqCrew-G.crew)+' more crew';
     var d=document.createElement('div');d.className='ladder'+(done?' won':'');d.id='ladder-'+c;
     d.innerHTML='<div class="pic" '+(img?'style="background-image:url('+img+')"':'')+'><div class="pt"><span>'+co.flag+' '+P.faction+'</span><b>'+s.name+'</b></div></div>'+
-      '<div class="steps">'+steps+'</div><div class="lb"><p class="st">'+s.story+'</p>'+(done?'':oddsBar(p)+
-      needs([need('crew','Crew',G.crew,s.reqCrew,'getMan()'),need('power','Your power against theirs',me,s.def,'')])+chips(reward))+
+      '<div class="steps">'+steps+'</div><div class="lb"><p class="st">'+s.story+'</p>'+(done?'':versus('power',me,'defense',s.def,s.name)+'<div class="oddsT">'+oddsWord(p/100)+'</div>'+
+      needs([need('crew','Crew',G.crew,s.reqCrew,'getMan()')])+chips(reward))+
       '<button class="btn go '+(crewOK&&p>=50?'s':'d')+'" '+(done||st!=='available'?'disabled':'')+' onclick="triggerRivalFight(\''+c+'\','+i+')">'+b+'</button></div>';
     el.appendChild(d);
   });

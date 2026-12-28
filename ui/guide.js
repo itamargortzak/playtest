@@ -10,7 +10,7 @@ function guides(){
   var n=(G.pending||[]).length;
   if(n){var m=MISSIONS.find(function(x){return G.pending.indexOf(x.id)>=0;});
     if(m)add('missions',n>1?n+' rewards ready to claim':m.name+': claim your reward',q('#mission-'+m.id+' button'),1);}
-  if((G.skillPoints||0)>0)add('skills',G.skillPoints+' skill points to spend',q('.skill-banner button'),1);
+  if((G.skillPoints||0)>0)add('skills',G.skillPoints+(G.skillPoints===1?' skill point':' skill points')+' to spend',q('.skill-banner button'),1);
   if(G.level>=3&&G.cash+(G.bank||0)<50*G.level*G.level&&G.crew<=0.25*cap)
     add('jobs','Down bad? This work is always open',q('[data-jid=j51]'),1);
   var pv=NET.owed.find(function(p){return !p.block;});

@@ -52,7 +52,7 @@ var OUT_BY_TITLE=[[/HELD THE LINE|HELD THEM OFF/,'held'],[/BEATEN|PUSHED BACK/,'
   [/FULL AUDIT/,'audit'],[/^CLEARED/,'settled'],[/FACILITY SEIZED/,'raid'],[/SEARCHED|FIXER FAILED/,'search'],[/WAVED THROUGH/,'waved'],[/DETAINED/,'border'],[/INTERPOL ARREST/,'interpol'],[/^ESCAPED/,'slipped'],
   [/^JOB DONE/,'jobwin'],[/^JOB FAILED/,'jobfail'],[/^SHIFT DONE/,'shift']];
 // voice lines that already describe an ending: [word, mood]
-var OUT_SAY={booksok:['WALKED','win'],tourist:['WALKED','win'],flushed:['PAID','away'],talkwin:['TALKED','win'],runwin:['GONE','away'],runride:['GONE','away'],rivalwin:['WON','win'],rivalloss:['LOST','loss'],turfwin:['YOURS','win'],turfheld:['HELD','win'],turfloss:['LOST','loss'],turflost:['LOST','loss']};
+var OUT_SAY={facpaid:['PAID','away'],facmoved:['GONE','win'],facdrop:['RAIDED','loss'],faclaw:['STALLED','away'],faclost:['RAIDED','loss'],booksok:['WALKED','win'],tourist:['WALKED','win'],flushed:['PAID','away'],talkwin:['TALKED','win'],runwin:['GONE','away'],runride:['GONE','away'],rivalwin:['WON','win'],rivalloss:['LOST','loss'],turfwin:['YOURS','win'],turfheld:['HELD','win'],turfloss:['LOST','loss'],turflost:['LOST','loss']};
 
 /* ── what changed ── */
 function snap(){return {cash:G.cash+(G.bank||0),lvl:G.level,xp:G.xp,inf:totalInfluence(),crew:G.crew,hurt:(G.hurt||[]).length,dope:Object.assign({},G.dope),inv:Object.assign({},G.inv)};}
@@ -63,6 +63,7 @@ function ledger(b){
   row(xp>0?xp:0,'xp',fmtN(xp)+' XP');
   row(n.inf-b.inf,'inf',fmtN(Math.abs(n.inf-b.inf))+' inf');
   var c=n.crew-b.crew,h=n.hurt-b.hurt;row(c,'thug',Math.abs(c)+' crew'+(c<0&&h>0?'<i>'+h+' only hurt, back soon</i>':''));
+  if(_facLost){dn.push('<div class="lg dn">'+getSprite(_facLost[0].id,28)+'<b>\u2212'+fmtN(_facLost[1])+' '+_facLost[0].name+'</b></div>');_facLost=null;}
   DRUGS.forEach(function(d){var x=(n.dope[d.id]||0)-(b.dope[d.id]||0);row(x,d.id,fmtN(Math.abs(x))+' '+d.name);});
   var it=[];Object.keys(Object.assign({},b.inv,n.inv)).forEach(function(k){var x=(n.inv[k]||0)-(b.inv[k]||0);if(!x)return;var i=ITEMS.find(function(z){return z.id===k;}),s=i||getSpecialItem(k);if(s)it.push([x,k,s.name,i?i.base||i.cost:1e15]);});
   it.sort(function(a,z){return z[3]-a[3];});var more=0;

@@ -28,7 +28,7 @@ function openProfile(id){
   var row=function(l,v){return '<div class="row"><span class="rk">'+l+'</span><span class="rv">'+v+'</span></div>';};
   var h='<div class="prof">'+row('Power',fmtN(p.power))+row('Defense',fmtN(p.defense))+row('Influence',fmtN(p.influence))+row('Crew',fmtN(p.crew))+row('Bosses beaten',p.bosses+' of 6')+
     (p.cartel?row('Cartel',p.cartel):'')+row('Robberies',p.wins+' won, '+p.losses+' lost')+row('Times robbed',p.robbed)+row('Score',fmtN(p.score))+row('Last seen',ago(p.ago))+'</div>'+
-    (me?'':p.block?'<div class="note" style="text-align:center">'+WHY[p.block]+'</div>':(p.owes?'<div class="owes" style="text-align:center">Robbed you. Payback is double</div>':'')+oddsBar(Math.round(100*odds(totalPower(),p.defense))));
+    (me?'':p.block?'<div class="note" style="text-align:center">'+WHY[p.block]+'</div>':(p.owes?'<div class="owes" style="text-align:center">Robbed you. Payback is double</div>':'')+versus('power',totalPower(),'defense',p.defense,p.name));
   var b=[];if(!me&&!p.block)b.push({label:p.owes?'Revenge':'Attack',cls:p.owes?'d':'s',cb:function(){attackPlayer(id);}});
   b.push({label:me?'Looking Good':'Leave It',cls:''});
   showModal(p.name,p.title+', level '+p.level,b,{stats:h});
@@ -47,7 +47,7 @@ function playersBlock(){
   if(!list.length)h+='<div class="note">Nobody worth robbing right now. Everybody is either too small, too fresh or already cleaned out.</div>';
   h+='<div class="rivals">'+list.map(function(p){
     return '<div class="rival'+(p.owes?' rev':'')+'" id="p-'+p.id+'"><div class="face" onclick="openProfile(\''+p.id+'\')"><div class="egof">'+egoArt(faceOf(p))+'</div></div><div class="rvb"><b class="rn">'+p.name+'</b><div class="pl">Level '+p.level+', '+p.title+'</div>'+
-      (p.owes?'<div class="owes">Robbed you. Payback is double</div>':'')+oddsBar(Math.round(100*odds(totalPower(),p.defense)))+'<div class="loot">Take about '+fmt(p.loot)+'</div></div>'+
+      (p.owes?'<div class="owes">Robbed you. Payback is double</div>':'')+versus('power',totalPower(),'defense',p.defense,'Them','',1)+'<div class="oddsT">'+oddsWord(odds(totalPower(),p.defense))+'</div>'+'<div class="loot">Take about '+fmt(p.loot)+'</div></div>'+
       '<button class="btn '+(p.owes?'d':'s')+'" onclick="attackPlayer(\''+p.id+'\')">'+(p.owes?'Revenge':'Attack')+'</button></div>';}).join('')+'</div>';
   if(NET.targets.length>3)h+='<button class="btn" style="width:100%;margin-top:8px" onclick="moreTargets()">Look for others</button>';
   return h;

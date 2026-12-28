@@ -21,12 +21,12 @@ function missionNeeds(m){if(m.type==='ownItem')return needs([needItem(m.item,m.t
 /* pockets */
 function pockets(){var h=dopeHeld(),c=totalStorage(),p=Math.min(100,100*h/c),k=p>=95?'bad':p>=70?'mid':'good';
   return '<div class="pock '+k+'"><div class="pt1"><span>Pockets</span><b>'+fmtN(h)+' <i>of '+fmtN(c)+'</i></b></div><div class="pbar"><i style="width:'+p+'%"></i></div><div class="pt2"><span>'+(c>h?'Room for '+fmtN(c-h)+' more':'Full. Sell something first')+'</span><button onclick="moreRoom()">Get more room</button></div></div>';}
-function moreRoom(){var it=ITEMS.filter(function(i){return i.cat==='storage'&&i.lvl<=G.level;}).pop();if(!it){var f=ITEMS.filter(function(i){return i.cat==='storage';})[0];showModal('Bigger Pockets','You get 10 more slots every level. The first real storage, a '+f.name+', opens at level '+f.lvl+'.',[{label:'Got It',cls:'p'}]);return;}getIt(it.id);}
+function moreRoom(){if(G.level>=4&&projectTier('p1')&&!projectTier('p3')){document.getElementById('mwrap').classList.remove('open');enter('projects','p3');return;}var it=ITEMS.filter(function(i){return i.cat==='storage'&&i.lvl<=G.level;}).pop();if(!it){var f=ITEMS.filter(function(i){return i.cat==='storage';})[0];showModal('Bigger Pockets','You get 10 more slots every level. The first real storage, a '+f.name+', opens at level '+f.lvl+'.',[{label:'Got It',cls:'p'}]);return;}getIt(it.id);}
 
 /* gut feeling: [likely, could go either way, unlikely] */
 var GUT={fight:['They look nervous.','Could go either way.','There\'s a lot of them, and they\'re calm.'],hold:['Your armor should hold.','It might hold. Might.','You\'re not dressed for this.'],
  bribe:['He keeps looking at your pockets.','Hard to read, this one.','He\'s polishing his badge.'],talk:['You\'ve talked your way out of worse.','You have half a story ready.','You mumble when you\'re nervous.'],run:['Your legs know the way.','It\'s a long street.','You skipped cardio. For years.'],
- fixer:['He usually picks up.','He usually picks up.','He usually picks up.'],tax:['Boring man, boring file.','He brought two pens.','He brought a team.'],border:['She wants to go home early.','Her boss is watching.','They changed the staff last week.']};
+ move:['They\'ve done this in the dark before.','Depends who\'s driving.','You have a wheelbarrow and a dream.'],fixer:['He usually picks up.','He usually picks up.','He usually picks up.'],tax:['Boring man, boring file.','He brought two pens.','He brought a team.'],border:['She wants to go home early.','Her boss is watching.','They changed the staff last week.']};
 function band(p){return p>=0.62?0:p>=0.38?1:2;}
 function gut(k,p){return '\n'+GUT[k][band(p)];}
 function oddsWord(p){return p>=0.85?'Easy work':p>=0.62?'Looks good':p>=0.45?'Could go either way':p>=0.25?'Risky':p>=0.08?'Bad idea':'Don\'t even try';}
@@ -41,3 +41,8 @@ function spotWord(j){var h=heatChance(j),free=freeRuns(j)-recentRuns(j);return o
 function copsWord(c){return (c.risk<0.055?'Sleepy cops':c.risk<0.085?'Cops on the corner':'Strict cops')+(c.failRate<0.045?', easy to pay off':c.failRate<0.09?', most of them take money':', hard to pay off');}
 // buttons with a second line
 var _showG=_show;_show=function(){_showG.apply(this,arguments);document.querySelectorAll('#mBtns button').forEach(function(b){var t=b.textContent.split('\n');if(t.length>1){b.textContent=t[0];var s=document.createElement('small');s.textContent=t[1];b.appendChild(s);}});};
+
+/* FACE-OFF: you on the left, them on the right, only the two numbers that decide the fight */
+function versus(mine,a,theirs,b,who,sub,small){var k=a>=1.25*b?'good':a>=0.8*b?'mid':'bad',p=Math.max(8,Math.min(92,100*a/Math.max(1,a+b))),L={power:'Attack',defense:'Defense'};
+  function side(c,t,ic,v,s){return '<div class="'+c+'"><span>'+t+'</span><div>'+icon(ic,small?22:44)+'<b>'+(v>=1e5?fmtShort(v).replace('$',''):fmtN(v))+'</b></div>'+(small?'':'<small>'+L[ic]+(s?', '+s:'')+'</small>')+'</div>';}
+  return '<div class="vs '+k+(small?' sm':'')+'">'+side('me','You',mine,a,'')+'<i>VS</i>'+side('foe',who||'Them',theirs,b,sub?sub.toLowerCase():'')+'<div class="tug"><u style="width:'+p+'%"></u></div></div>';}
