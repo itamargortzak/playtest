@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><title>Dope Wars: phone preview</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{height:100vh;background:#17171f;color:#dcdce6;font:15px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #4a4a5e;background:#262633;color:inherit;cursor:pointer}
+button.on{background:#7e22ce;border-color:#a855f7;color:#fff}
+#stage{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:flex-start}
+#phone{transform-origin:top center;flex:none;border:11px solid #000;border-radius:38px;box-shadow:0 0 0 2px #4a4a5e;overflow:hidden;background:#000}
+iframe{display:block;border:0;width:100%;height:100%}
+</style></head><body>
+<div class="bar"><button data-w="390" data-h="780">iPhone</button><button data-w="360" data-h="700">Small Android</button><button data-w="430" data-h="860">Big phone</button><button id="again">Reload game</button></div>
+<div id="stage"><div id="phone"><iframe src="index.html" title="Game"></iframe></div></div>
+<script>
+var P=document.getElementById('phone'),S=document.getElementById('stage'),B=[].slice.call(document.querySelectorAll('[data-w]')),cur=B[0];
+function fit(){var w=+cur.dataset.w+22,h=+cur.dataset.h+22;P.style.width=w+'px';P.style.height=h+'px';
+  P.style.transform='scale('+Math.min(1,(S.clientHeight-4)/h)+')';B.forEach(function(b){b.classList.toggle('on',b===cur);});}
+B.forEach(function(b){b.onclick=function(){cur=b;fit();};});
+document.getElementById('again').onclick=function(){var f=document.querySelector('iframe');f.src=f.src;};
+window.onresize=fit;fit();
+</script></body></html>

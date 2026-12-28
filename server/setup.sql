@@ -1,0 +1,148 @@
+-- DOPE WARS EMPIRES: online setup. Paste ALL of this into Supabase > SQL Editor and press Run.
+-- Safe to run again after an update: it keeps your players.
+
+create table if not exists public.dw_players(
+  id uuid primary key, secret text not null,
+  name text not null default 'Boss', title text not null default '', cartel text not null default '',
+  level int not null default 1, power float8 not null default 1, defense float8 not null default 1,
+  influence float8 not null default 0, crew int not null default 0, bosses int not null default 0,
+  cash float8 not null default 0, score float8 not null default 0,
+  wins int not null default 0, losses int not null default 0, robbed int not null default 0,
+  shield_until timestamptz not null default now(), joined timestamptz not null default now(), seen timestamptz not null default now());
+
+create table if not exists public.dw_fights(
+  id bigint generated always as identity primary key,
+  attacker uuid not null references public.dw_players(id) on delete cascade,
+  defender uuid not null references public.dw_players(id) on delete cascade,
+  won boolean not null, loot float8 not null default 0, revenge boolean not null default false,
+  avenged boolean not null default false, at timestamptz not null default now(),
+  attacker_seen boolean not null default false, defender_seen boolean not null default false);
+create index if not exists dw_fights_def on public.dw_fights(defender, at);
+create index if not exists dw_fights_att on public.dw_fights(attacker, at);
+create index if not exists dw_players_score on public.dw_players(score desc);
+
+-- Nobody touches the tables directly. The game may only call dw_sync and dw_attack below.
+alter table public.dw_players enable row level security;
+alter table public.dw_fights enable row level security;
+revoke all on public.dw_players, public.dw_fights from public, anon, authenticated;
+
+create or replace function public.dw_num(s jsonb, k text, hi float8) returns float8
+language sql immutable set search_path = public, pg_temp as
+$$ select greatest(0, least(hi, coalesce((s->>k)::float8, 0))) $$;
+
+create or replace function public.dw_text(s jsonb, k text, n int) returns text
+language sql immutable set search_path = public, pg_temp as
+$$ select trim(left(regexp_replace(coalesce(s->>k, ''), '[<>&"''`\\[:cntrl:]]', '', 'g'), n)) $$;
+
+-- Did they rob me in the last 48 hours without being paid back?
+create or replace function public.dw_owes(me uuid, them uuid) returns boolean
+language sql stable set search_path = public, pg_temp as
+$$ select exists(select 1 from dw_fights where attacker = them and defender = me and won and not avenged and at > now() - interval '48 hours') $$;
+
+-- FAIR PLAY: why can't "me" attack "them"? '' means go ahead.
+create or replace function public.dw_block(me public.dw_players, them public.dw_players) returns text
+language sql stable set search_path = public, pg_temp as $$
+  select case
+    when me.id = them.id then 'self'
+    when me.level < 5 then 'young'
+    when them.level < 5 then 'kid'                                      -- beginners are off limits
+    when them.seen < now() - interval '7 days' then 'gone'
+    when (select count(*) from dw_fights where defender = them.id and won and at > now() - interval '24 hours') >= 3 then 'broken' -- robbed 3x a day at most
+    when (select count(*) from dw_fights where attacker = me.id and defender = them.id and at > now() - interval '24 hours') >= 2 then 'twice'
+    when (select count(*) from dw_fights where attacker = me.id and at > now() - interval '24 hours') >= 20 then 'tired'
+    when dw_owes(me.id, them.id) then ''                                -- revenge goes through the shield
+    when them.level < me.level - 10 then 'small'                        -- no bullying
+    when them.shield_until > now() then 'shield'
+    else '' end $$;
+
+create or replace function public.dw_loot(me public.dw_players, them public.dw_players) returns float8
+language sql stable set search_path = public, pg_temp as
+$$ select floor(least(0.10 * them.cash, 2000.0 * me.level * me.level) * case when dw_owes(me.id, them.id) then 2 else 1 end) $$;
+
+create or replace function public.dw_card(me public.dw_players, p public.dw_players) returns jsonb
+language sql stable set search_path = public, pg_temp as $$
+  select jsonb_build_object('id', p.id, 'name', p.name, 'title', p.title, 'cartel', p.cartel, 'level', p.level,
+    'power', p.power, 'defense', p.defense, 'influence', p.influence, 'crew', p.crew, 'bosses', p.bosses,
+    'wins', p.wins, 'losses', p.losses, 'robbed', p.robbed, 'score', round(p.score),
+    'ago', round(extract(epoch from now() - p.seen)), 'block', dw_block(me, p), 'owes', dw_owes(me.id, p.id), 'loot', dw_loot(me, p)) $$;
+
+create or replace function public.dw_fight(f public.dw_fights, me uuid) returns jsonb
+language sql stable set search_path = public, pg_temp as $$
+  select jsonb_build_object('id', f.id, 'mine', f.attacker = me, 'won', f.won, 'loot', f.loot, 'revenge', f.revenge,
+    'who', (select name from dw_players where id = case when f.attacker = me then f.defender else f.attacker end)) $$;
+
+-- Saves my numbers. First call creates the player; after that the secret must match.
+create or replace function public.dw_save(p_id uuid, p_secret text, s jsonb, p_ack bigint[]) returns public.dw_players
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare me dw_players; h text := encode(sha256(convert_to(coalesce(p_secret, ''), 'UTF8')), 'hex'); owed float8;
+begin
+  if length(coalesce(p_secret, '')) < 20 then raise exception 'bad secret'; end if;
+  insert into dw_players(id, secret) values (p_id, h) on conflict (id) do nothing;
+  select * into me from dw_players where id = p_id for update;
+  if me.secret <> h then raise exception 'bad secret'; end if;
+  update dw_fights set attacker_seen = true where attacker = p_id and id = any(coalesce(p_ack, '{}'));
+  update dw_fights set defender_seen = true where defender = p_id and id = any(coalesce(p_ack, '{}'));
+  -- money already stolen that this phone doesn't know about yet
+  select coalesce(sum(loot), 0) into owed from dw_fights where defender = p_id and won and not defender_seen;
+  update dw_players set
+    name = coalesce(nullif(dw_text(s, 'name', 18), ''), 'Boss'), title = dw_text(s, 'title', 24), cartel = dw_text(s, 'cartel', 24),
+    level = greatest(1, dw_num(s, 'level', 200))::int, power = greatest(1, dw_num(s, 'power', 1e12)), defense = greatest(1, dw_num(s, 'defense', 1e12)),
+    influence = dw_num(s, 'influence', 1e12), crew = dw_num(s, 'crew', 1e6)::int, bosses = dw_num(s, 'bosses', 6)::int,
+    cash = greatest(0, dw_num(s, 'cash', 1e15) - owed), seen = now()
+  where id = p_id;
+  -- SCORE: level counts most, everything else you built pushes you past people on your level
+  update dw_players set score = 100 * level + 3 * sqrt(power) + 8 * sqrt(defense) + 4 * sqrt(influence) + 150 * bosses + 10 * least(wins, 100)
+  where id = p_id returning * into me;
+  return me;
+end $$;
+
+create or replace function public.dw_sync(p_id uuid, p_secret text, p_stats jsonb, p_ack bigint[], p_list boolean) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare me dw_players;
+begin
+  me := dw_save(p_id, p_secret, p_stats, p_ack);
+  return jsonb_build_object(
+    'me', dw_card(me, me) || jsonb_build_object('rank', 1 + (select count(*) from dw_players where score > me.score), 'players', (select count(*) from dw_players),
+      'shield', greatest(0, round(extract(epoch from me.shield_until - now())))),
+    'fights', (select coalesce(jsonb_agg(dw_fight(f, me.id) order by f.id), '[]') from
+      (select * from dw_fights where (attacker = me.id and not attacker_seen) or (defender = me.id and not defender_seen) order by id limit 30) f),
+    'owed', (select coalesce(jsonb_agg(dw_card(me, p)), '[]') from
+      (select * from dw_players q where q.id in (select attacker from dw_fights where defender = me.id and won and not avenged and at > now() - interval '48 hours') limit 6) p),
+    'board', case when p_list then (select coalesce(jsonb_agg(dw_card(me, p) order by p.score desc, p.joined), '[]') from
+      (select * from dw_players order by score desc, joined limit 50) p) end,
+    'targets', case when p_list then (select coalesce(jsonb_agg(dw_card(me, p)), '[]') from
+      (select * from dw_players q where dw_block(me, q) = '' order by random() limit 12) p) end);
+end $$;
+
+create or replace function public.dw_attack(p_id uuid, p_secret text, p_stats jsonb, p_ack bigint[], p_target uuid) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare me dw_players; them dw_players; f dw_fights; why text; rev boolean; take float8; hit boolean;
+begin
+  -- one fight at a time: two people robbing the same player at once can't both slip past the limits
+  perform pg_advisory_xact_lock(727274);
+  me := dw_save(p_id, p_secret, p_stats, p_ack);
+  select * into them from dw_players where id = p_target for update;
+  if them.id is null then return jsonb_build_object('block', 'gone'); end if;
+  why := dw_block(me, them);
+  if why <> '' then return jsonb_build_object('block', why); end if;
+  rev := dw_owes(me.id, them.id);
+  take := dw_loot(me, them);
+  hit := random() < me.power ^ 3 / (me.power ^ 3 + them.defense ^ 3);
+  if not hit then take := 0; end if;
+  insert into dw_fights(attacker, defender, won, loot, revenge) values (me.id, them.id, hit, take, rev) returning * into f;
+  update dw_players set shield_until = now(), wins = wins + hit::int, losses = losses + (not hit)::int where id = me.id;
+  if hit then
+    update dw_players set cash = cash - take, robbed = robbed + 1, shield_until = now() + interval '4 hours' where id = them.id;
+    update dw_fights set avenged = true where attacker = them.id and defender = me.id and won;
+  end if;
+  return jsonb_build_object('fight', dw_fight(f, me.id));
+end $$;
+
+revoke all on function public.dw_num(jsonb, text, float8), public.dw_text(jsonb, text, int), public.dw_owes(uuid, uuid),
+  public.dw_block(public.dw_players, public.dw_players), public.dw_loot(public.dw_players, public.dw_players),
+  public.dw_card(public.dw_players, public.dw_players), public.dw_fight(public.dw_fights, uuid),
+  public.dw_save(uuid, text, jsonb, bigint[]) from public, anon, authenticated;
+revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean), public.dw_attack(uuid, text, jsonb, bigint[], uuid) from public;
+grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean), public.dw_attack(uuid, text, jsonb, bigint[], uuid) to anon, authenticated;
+notify pgrst, 'reload schema';
+select 'Dope Wars is ready' as result;

@@ -1,0 +1,69 @@
+/* SCOREBOARD, player profiles and the "Real players" part of the Fights screen */
+var _stN=showTab;showTab=function(t){_stN(t);if(onNetTab())netSync();};
+var _rN=render;render=function(){
+  if(G&&currentTab==='board'){renderBoard(document.getElementById('main'));return;}
+  return _rN.apply(this,arguments);};
+function ago(s){return s<180?'Playing now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+'h ago':Math.round(s/86400)+'d ago';}
+function netNote(){
+  if(!NET.on)return '<div class="note">The online streets aren\'t connected yet. Fill in online-config.js to play against friends.</div>';
+  if(NET.state==='down')return '<div class="note">No signal. You can keep playing, and your fights will catch up when you\'re back.</div>';
+  return NET.board?'':'<div class="note">Asking around...</div>';}
+function renderBoard(el){
+  var h='<div class="stitle">Scoreboard</div>'+netNote(),me=NET.on&&netId().id;
+  if(NET.board){
+    h+='<div class="note">You\'re number '+NET.me.rank+' of '+NET.me.players+'. Level counts most, but power, defense, influence, bosses and robberies all push you up. Tap a name to size them up.</div><div class="board">'+
+      NET.board.map(function(p,i){return '<button class="prow'+(p.id===me?' me':'')+(p.owes?' owes':'')+'" onclick="openProfile(\''+p.id+'\')"><i>'+(i+1)+'</i><span><b>'+p.name+'</b><small>'+p.title+'</small></span>'+
+        (p.ago<180?'<em>Playing now</em>':'')+'<strong>Level '+p.level+'</strong></button>';}).join('')+'</div>'+
+      '<button class="btn" style="width:100%;margin-top:12px" onclick="inviteFriends()">Invite friends</button>';
+  }
+  el.innerHTML=h;
+}
+var WHY={young:'You need level 5 first',kid:'Under level 5, off limits',gone:'Out of town',broken:'Robbed enough today',twice:'You hit him twice today',tired:'Your crew needs rest today',small:'Too small for you',shield:'Lying low after a robbery'};
+function openProfile(id){
+  var p=findPlayer(id);if(!p)return;var me=id===netId().id;
+  var row=function(l,v){return '<div class="row"><span class="rk">'+l+'</span><span class="rv">'+v+'</span></div>';};
+  var h='<div class="prof">'+row('Power',fmtN(p.power))+row('Defense',fmtN(p.defense))+row('Influence',fmtN(p.influence))+row('Crew',fmtN(p.crew))+row('Bosses beaten',p.bosses+' of 6')+
+    (p.cartel?row('Cartel',p.cartel):'')+row('Robberies',p.wins+' won, '+p.losses+' lost')+row('Times robbed',p.robbed)+row('Score',fmtN(p.score))+row('Last seen',ago(p.ago))+'</div>'+
+    (me?'':p.block?'<div class="note" style="text-align:center">'+WHY[p.block]+'</div>':(p.owes?'<div class="owes" style="text-align:center">Robbed you. Payback is double</div>':'')+oddsBar(Math.round(100*odds(totalPower(),p.defense))));
+  var b=[];if(!me&&!p.block)b.push({label:p.owes?'Revenge':'Attack',cls:p.owes?'d':'s',cb:function(){attackPlayer(id);}});
+  b.push({label:me?'Looking Good':'Leave It',cls:''});
+  showModal(p.name,p.title+', level '+p.level,b,{stats:h});
+}
+function inviteFriends(){
+  var u=location.href.split(/[?#]/)[0],d={title:'Dope Wars Empires',text:'Come run the streets with me. Or against me.',url:u};
+  if(navigator.share){navigator.share(d).catch(function(){});return;}
+  if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){showModal('Link Copied','Send it to somebody you want to rob.',[{label:'Say Less',cls:'p'}]);},function(){});
+}
+function playersBlock(){
+  var h='<div class="stitle">Real players</div>';
+  if(!NET.on||!NET.board)return h+netNote();
+  if(G.level<UNLOCK)return h+'<div class="note">Real players leave you alone until level '+UNLOCK+', and you leave them alone too.</div>';
+  var list=NET.owed.filter(function(p){return !p.block;}).concat(NET.shown.map(findPlayer).filter(function(p){return p&&!p.block&&!p.owes;})),sh=NET.me.shield;
+  h+=netNote()+'<div class="note">'+(sh>0?'You got robbed, so nobody can touch you for '+(sh>3600?Math.ceil(sh/3600)+'h':Math.ceil(sh/60)+' min')+'. Swing first and that\'s over.':'These are real people. They can hit you while you sleep, and take a tenth of the cash in your pocket.')+'</div>';
+  if(!list.length)h+='<div class="note">Nobody worth robbing right now. Everybody is either too small, too fresh or already cleaned out.</div>';
+  h+='<div class="rivals">'+list.map(function(p){var n=parseInt(p.id.slice(0,4),16)%RIVAL_FACES.length;
+    return '<div class="rival'+(p.owes?' rev':'')+'" id="p-'+p.id+'"><div class="face" onclick="openProfile(\''+p.id+'\')">'+getSprite(RIVAL_FACES[n],84)+'</div><div class="rvb"><b class="rn">'+p.name+'</b><div class="pl">Level '+p.level+', '+p.title+'</div>'+
+      (p.owes?'<div class="owes">Robbed you. Payback is double</div>':'')+oddsBar(Math.round(100*odds(totalPower(),p.defense)))+'<div class="loot">Take about '+fmt(p.loot)+'</div></div>'+
+      '<button class="btn '+(p.owes?'d':'s')+'" onclick="attackPlayer(\''+p.id+'\')">'+(p.owes?'Revenge':'Attack')+'</button></div>';}).join('')+'</div>';
+  if(NET.targets.length>3)h+='<button class="btn" style="width:100%;margin-top:8px" onclick="moreTargets()">Look for others</button>';
+  return h;
+}
+var _rfN=renderFights;renderFights=function(el){_rfN(el);el.insertAdjacentHTML('afterbegin',playersBlock());};
+
+// Install on the phone
+var _inst=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();_inst=e;installHint();});
+function installed(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+function installHint(){
+  var s=document.getElementById('startScreen'),o=document.getElementById('instHint');if(o)o.remove();
+  if(!s||installed()||location.protocol==='file:'||window!==window.top)return;
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),h='';
+  if(ios)h='<b>Put it on your home screen first</b><p>In Safari, tap Share, then Add to Home Screen, and start your game from the icon. A game started here won\'t move over.</p>';
+  else if(_inst)h='<b>Play it like an app</b><button class="btn s" style="width:100%" onclick="_inst.prompt();_inst=null;installHint()">Add to home screen</button>';
+  else if(/Android/.test(navigator.userAgent))h='<b>Play it like an app</b><p>In Chrome, open the three-dot menu and tap Add to Home screen.</p>';
+  if(h)s.insertAdjacentHTML('beforeend','<div id="instHint">'+h+'</div>');
+}
+var _crN=confirmRestart;confirmRestart=function(){_crN();document.body.classList.remove('playing');NET.board=null;NET.shown=[];installHint();};
+var _osN=openSettings;openSettings=function(){_osN();document.getElementById('verLine').textContent='Version '+VERSION+'. '+(!NET.on?'Playing offline.':NET.state==='ok'?'Online.':'Can\'t reach the server right now.');};
+window.addEventListener('load',function(){installHint();if(G)netSync();
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});});
