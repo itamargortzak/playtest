@@ -498,3 +498,8 @@ body:not(.playing) #header{display:none}
 .prof{margin-bottom:8px}
 #instHint{margin-top:22px;padding:12px;background:var(--bg3);border-radius:5px;font-size:14px;text-align:left;color:var(--ink2)}
 #instHint b{color:var(--ink);display:block;margin-bottom:5px}
+#saveBox:not(:empty){background:var(--bg3);border-radius:5px;padding:12px;margin-bottom:14px;font-size:13px}
+#saveBox p,#codeBox p{font-size:13px;color:var(--ink2);margin:6px 0}
+#saveBox .code{font-size:21px;font-weight:700;letter-spacing:1.5px;color:var(--gold3);margin-top:4px;user-select:all;-webkit-user-select:all;white-space:nowrap}
+#saveBox summary,#codeBox summary{cursor:pointer;padding:10px 0 4px;color:var(--ink2);font-size:14px}
+#codeBox{margin-top:14px;text-align:left}

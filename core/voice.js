@@ -62,6 +62,9 @@ var VOICE={
   ["You And What Army?","A cartel takes {x}. Right now you've got a group chat.","Back To Work"],
   ["Come Back Heavy","The old men looked at what you brought and kept eating. Still missing: {x}.","Yes Sir"]],
  cartelup:[["{x} Is Born","Twenty guns, fifty vests, five rides and a million in cash on the table. Nobody's laughing now, boss.","Take Your Seat"]],
+ code:[["Write This Down","Your game is saved online now. If this phone ends up in a river, this code brings it all back: {x}. Don't show it to anybody. It's also in Settings.","Got It Memorized"]],
+ badcode:[["Who Sent You?","Nobody around here knows that code. Check it letter by letter: twelve of them, no spaces needed.","Try Again"]],
+ no_signal2:[["No Signal","Couldn't reach the guy who keeps the books. Your game is safe, just try again in a minute.","One More Time"]],
  // real players: why you can't hit somebody right now
  no_young:[["Easy, Little Man","Get to level 5 before you start robbing real people. They bite.","Working On It"]],
  no_kid:[["He's A Baby","{n} still thinks a brick is for building. Let him grow a little first.","Fine, Later"]],

@@ -1,36 +1,63 @@
 /* ONLINE: scoreboard and fights between real players. The server (server/setup.sql) rolls every fight and enforces the limits.
    With online-config.js empty, or no internet, the game simply plays on its own. */
-var VERSION=11;
+var VERSION=12;
 var NET={on:!!(typeof ONLINE!=='undefined'&&ONLINE.url&&ONLINE.key),state:'',me:null,board:null,targets:[],owed:[],shown:[],ack:[],busy:false,again:false,fighting:false};
+function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return [].slice.call(a);}
+function hex(n){return rnd(n).map(function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
+function newCode(){return rnd(12).map(function(b){return 'ABCDEFGHJKMNPQRSTVWXYZ23456789XY'[b&31];}).join('');} // no look-alike letters
+function keepId(x){NET.id=x;try{localStorage.setItem('dwe_player',JSON.stringify(x));}catch(e){}return x;}
 function netId(){ // kept apart from the save, so restarting the game keeps your place on the board
   if(NET.id)return NET.id;var x=null;
   try{x=JSON.parse(localStorage.getItem('dwe_player'));}catch(e){}
-  if(!x||!x.id){var h=function(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return [].map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join('');},r=h(16);
-    x={id:r.slice(0,8)+'-'+r.slice(8,12)+'-4'+r.slice(13,16)+'-a'+r.slice(17,20)+'-'+r.slice(20,32),secret:h(24)};
-    try{localStorage.setItem('dwe_player',JSON.stringify(x));}catch(e){}}
-  return NET.id=x;
+  if(!x||!x.id){var r=hex(16);
+    x={id:r.slice(0,8)+'-'+r.slice(8,12)+'-4'+r.slice(13,16)+'-a'+r.slice(17,20)+'-'+r.slice(20,32),secret:hex(24)};}
+  if(!x.code)x.code=newCode();
+  return keepId(x);
 }
 function netStats(){return {name:G.name,title:rankName(),cartel:G.cartel?G.cartel.name:'',level:G.level,power:totalPower(),defense:totalDefense(),influence:totalInfluence(),
   crew:G.crew,bosses:Object.keys(G.fightProgress||{}).filter(function(c){return G.fightProgress[c]>=3;}).length,cash:Math.max(0,Math.floor(G.cash))};}
 function netCall(fn,extra){
   var i=netId(),b={p_id:i.id,p_secret:i.secret,p_stats:netStats(),p_ack:NET.ack.slice()};for(var k in extra)b[k]=extra[k];
+  return netPost(fn,b).then(function(d){NET.ack=NET.ack.filter(function(a){return b.p_ack.indexOf(a)<0;});NET.state='ok';return d;});
+}
+function netPost(fn,b){
   var c=new AbortController(),t=setTimeout(function(){c.abort();},12000);
-  return fetch(ONLINE.url.trim().replace(/\/+(rest\/v1\/*)?$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',apikey:ONLINE.key.trim()},body:JSON.stringify(b)})
+  return fetch(ONLINE.url.trim().replace(/\/+(rest\/v1\/*)?$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,keepalive:document.hidden&&JSON.stringify(b).length<60000,headers:{'Content-Type':'application/json',apikey:ONLINE.key.trim()},body:JSON.stringify(b)})
     .then(function(r){return r.text().then(function(x){if(!r.ok)throw new Error(r.status+' '+x);return JSON.parse(x);});})
-    .then(function(d){NET.ack=NET.ack.filter(function(a){return b.p_ack.indexOf(a)<0;});NET.state='ok';return d;})
     .finally(function(){clearTimeout(t);});
+}
+// The whole game as text: the save itself plus the casino ban
+function packSave(){save();var o={};['dw3','dw3_casino_ban'].forEach(function(k){var v=localStorage.getItem(k);if(v!==null)o[k]=v;});return JSON.stringify(o);}
+function syncCall(list){
+  var x={p_list:list};if(!NET.noSaves)try{x.p_save=packSave();x.p_code=netId().code;}catch(e){}
+  return netCall('dw_sync',x).catch(function(e){ // server not updated yet: keep playing without saves
+    if(x.p_save&&/PGRST202/.test(e.message)){NET.noSaves=true;return netCall('dw_sync',{p_list:list});}throw e;});
+}
+function showCode(){return netId().code.replace(/(.{4})(?=.)/g,'$1-');}
+function restoreGame(raw){
+  var code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,''),sec=hex(24);
+  if(!NET.on||code.length!==12){say('badcode');return Promise.resolve(false);}
+  return netPost('dw_restore',{p_code:code,p_secret:sec}).then(function(d){
+    if(!d||!d.save){say('badcode');return false;}
+    var o=JSON.parse(d.save);G=null; // stop this phone's current game from saving over the restored one
+    Object.keys(localStorage).forEach(function(k){if(k.indexOf('dw3')===0&&k!=='dw3_side')localStorage.removeItem(k);});
+    ['dw3','dw3_casino_ban'].forEach(function(k){if(typeof o[k]==='string')localStorage.setItem(k,o[k]);});
+    keepId({id:d.id,secret:sec,code:code,told:true});location.reload();return true;
+  }).catch(function(e){console.warn('restore:',e.message);say('no_signal2');return false;});
 }
 function onNetTab(){return currentTab==='board'||currentTab==='fights';}
 function netSync(){
-  if(!NET.on||!G||NET.fighting)return Promise.resolve();
+  if(!NET.on||!G||NET.fighting||NET.state==='moved')return Promise.resolve();
   if(NET.busy){NET.again=true;return NET.busy;}
   var was=G,list=onNetTab();
-  return NET.busy=netCall('dw_sync',{p_list:list}).then(function(d){
+  return NET.busy=syncCall(list).then(function(d){
     if(G!==was)return;
     NET.me=d.me;NET.owed=d.owed;if(d.board){NET.board=d.board;NET.targets=d.targets;pickTargets(false);}
     if(d.me.shield>0)rv().shield=Math.max(rv().shield,Date.now()+d.me.shield*1000); // computer crews respect it too
+    if(d.saved)NET.saved=Date.now();
     netApply(d.fights);
-  }).catch(function(e){NET.state='down';console.warn('online:',e.message);}).then(function(){
+    if(NET.saved&&G.level>=3&&!netId().told&&!modalOpen()){netId().told=true;keepId(NET.id);say('code',{x:showCode()},'p');}
+  }).catch(function(e){NET.state=/bad secret/.test(e.message)?'moved':'down';console.warn('online:',e.message);}).then(function(){
     NET.busy=false;if(G){updateBar();if(onNetTab()&&!modalOpen())render();}
     if(NET.again||NET.ack.length&&NET.state==='ok'){NET.again=false;setTimeout(netSync,300);}
   });
@@ -79,5 +106,5 @@ function pickTargets(fresh){
 }
 function moreTargets(){pickTargets(true);render();netSync();}
 setInterval(function(){if(G&&!document.hidden)netSync();},60000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&G)netSync();});
+document.addEventListener('visibilitychange',function(){if(G)netSync();}); // also on the way out, so the last minute is saved too
 window.addEventListener('online',function(){netSync();});

@@ -21,10 +21,17 @@ create index if not exists dw_fights_def on public.dw_fights(defender, at);
 create index if not exists dw_fights_att on public.dw_fights(attacker, at);
 create index if not exists dw_players_score on public.dw_players(score desc);
 
--- Nobody touches the tables directly. The game may only call dw_sync and dw_attack below.
+-- Full copy of every player's game, plus the private code that opens it (stored scrambled)
+create table if not exists public.dw_saves(
+  id uuid primary key references public.dw_players(id) on delete cascade,
+  code text unique, data text, level int not null default 1, saved timestamptz not null default now(),
+  prev text, prev_level int);  -- prev: the game before a restart, kept for emergencies
+
+-- Nobody touches the tables directly. The game may only call dw_sync, dw_attack and dw_restore below.
 alter table public.dw_players enable row level security;
 alter table public.dw_fights enable row level security;
-revoke all on public.dw_players, public.dw_fights from public, anon, authenticated;
+alter table public.dw_saves enable row level security;
+revoke all on public.dw_players, public.dw_fights, public.dw_saves from public, anon, authenticated;
 
 create or replace function public.dw_num(s jsonb, k text, hi float8) returns float8
 language sql immutable set search_path = public, pg_temp as
@@ -71,6 +78,10 @@ language sql stable set search_path = public, pg_temp as $$
   select jsonb_build_object('id', f.id, 'mine', f.attacker = me, 'won', f.won, 'loot', f.loot, 'revenge', f.revenge,
     'who', (select name from dw_players where id = case when f.attacker = me then f.defender else f.attacker end)) $$;
 
+create or replace function public.dw_hash(t text) returns text
+language sql immutable set search_path = public, pg_temp as
+$$ select encode(sha256(convert_to(coalesce(t, ''), 'UTF8')), 'hex') $$;
+
 -- Saves my numbers. First call creates the player; after that the secret must match.
 create or replace function public.dw_save(p_id uuid, p_secret text, s jsonb, p_ack bigint[]) returns public.dw_players
 language plpgsql security definer set search_path = public, pg_temp as $$
@@ -96,12 +107,20 @@ begin
   return me;
 end $$;
 
-create or replace function public.dw_sync(p_id uuid, p_secret text, p_stats jsonb, p_ack bigint[], p_list boolean) returns jsonb
+drop function if exists public.dw_sync(uuid, text, jsonb, bigint[], boolean); -- replaced by the version with saves
+create or replace function public.dw_sync(p_id uuid, p_secret text, p_stats jsonb, p_ack bigint[], p_list boolean, p_save text default null, p_code text default null) returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare me dw_players;
 begin
   me := dw_save(p_id, p_secret, p_stats, p_ack);
-  return jsonb_build_object(
+  -- the save travels together with the fights it already includes, so the two can never disagree
+  if p_save is not null and length(p_save) between 2 and 400000 and length(coalesce(p_code, '')) >= 12 then
+    insert into dw_saves as o (id, code, data, level) values (me.id, dw_hash(p_code), p_save, me.level)
+    on conflict (id) do update set code = excluded.code, data = excluded.data, level = excluded.level, saved = now(),
+      prev = case when excluded.level < o.level then o.data else o.prev end,
+      prev_level = case when excluded.level < o.level then o.level else o.prev_level end;
+  end if;
+  return jsonb_build_object('saved', (select extract(epoch from saved) from dw_saves where id = me.id),
     'me', dw_card(me, me) || jsonb_build_object('rank', 1 + (select count(*) from dw_players where score > me.score), 'players', (select count(*) from dw_players),
       'shield', greatest(0, round(extract(epoch from me.shield_until - now())))),
     'fights', (select coalesce(jsonb_agg(dw_fight(f, me.id) order by f.id), '[]') from
@@ -138,11 +157,23 @@ begin
   return jsonb_build_object('fight', dw_fight(f, me.id));
 end $$;
 
-revoke all on function public.dw_num(jsonb, text, float8), public.dw_text(jsonb, text, int), public.dw_owes(uuid, uuid),
+-- Opens a saved game with its code. The new phone takes over, and the old one is signed out.
+create or replace function public.dw_restore(p_code text, p_secret text) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare s dw_saves;
+begin
+  if length(coalesce(p_code, '')) < 12 or length(coalesce(p_secret, '')) < 20 then return null; end if;
+  select * into s from dw_saves where code = dw_hash(p_code) for update;
+  if s.id is null then return null; end if;
+  update dw_players set secret = dw_hash(p_secret) where id = s.id;
+  return jsonb_build_object('id', s.id, 'save', s.data);
+end $$;
+
+revoke all on function public.dw_hash(text), public.dw_num(jsonb, text, float8), public.dw_text(jsonb, text, int), public.dw_owes(uuid, uuid),
   public.dw_block(public.dw_players, public.dw_players), public.dw_loot(public.dw_players, public.dw_players),
   public.dw_card(public.dw_players, public.dw_players), public.dw_fight(public.dw_fights, uuid),
   public.dw_save(uuid, text, jsonb, bigint[]) from public, anon, authenticated;
-revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean), public.dw_attack(uuid, text, jsonb, bigint[], uuid) from public;
-grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean), public.dw_attack(uuid, text, jsonb, bigint[], uuid) to anon, authenticated;
+revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text) from public;
+grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text) to anon, authenticated;
 notify pgrst, 'reload schema';
 select 'Dope Wars is ready' as result;

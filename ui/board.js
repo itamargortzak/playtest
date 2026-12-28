@@ -6,6 +6,7 @@ var _rN=render;render=function(){
 function ago(s){return s<180?'Playing now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+'h ago':Math.round(s/86400)+'d ago';}
 function netNote(){
   if(!NET.on)return '<div class="note">The online streets aren\'t connected yet. Fill in online-config.js to play against friends.</div>';
+  if(NET.state==='moved')return '<div class="note">This game moved to another phone and carries on there. Want it back here?</div><button class="btn p" style="width:100%" onclick="restoreGame(netId().code)">Bring it back to this phone</button>';
   if(NET.state==='down')return '<div class="note">No signal. You can keep playing, and your fights will catch up when you\'re back.</div>';
   return NET.board?'':'<div class="note">Asking around...</div>';}
 function renderBoard(el){
@@ -54,16 +55,26 @@ var _rfN=renderFights;renderFights=function(el){_rfN(el);el.insertAdjacentHTML('
 var _inst=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();_inst=e;installHint();});
 function installed(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+// Saved games: the code box on the start screen and in Settings
+function codeBox(){return '<input type="text" id="codeIn" placeholder="XXXX-XXXX-XXXX" maxlength="16" autocapitalize="characters" autocomplete="off" aria-label="Game code" style="width:100%;margin:6px 0"/><button class="btn" style="width:100%" onclick="restoreGame(document.getElementById(\'codeIn\').value)">Bring back my game</button>';}
+function startBox(){var s=document.getElementById('startScreen');if(!s||!NET.on||document.getElementById('codeBox'))return;
+  s.insertAdjacentHTML('beforeend','<details id="codeBox"><summary>I already have a game</summary><p>Type the code from Menu, Settings on your old phone.</p>'+codeBox()+'</details>');}
+function copyCode(b){var t=showCode();if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';},function(){});}
+function settingsSave(){
+  var e=document.getElementById('saveBox');if(!e)return;if(!NET.on||!G){e.innerHTML='';return;}
+  e.innerHTML='<b>Your game code</b><div class="code">'+showCode()+'</div><p>'+(NET.saved?'Your game is saved online. ':NET.noSaves?'Online saves aren\'t switched on yet. ':'Not saved online yet. ')+'This code brings it back on any phone. Keep it to yourself: whoever has it has your game.</p>'+
+    '<button class="btn s" style="width:100%" onclick="copyCode(this)">Copy code</button><details><summary>Bring back a different game</summary><p>It replaces the game on this phone.</p>'+codeBox()+'</details>';}
 function installHint(){
+  startBox();
   var s=document.getElementById('startScreen'),o=document.getElementById('instHint');if(o)o.remove();
   if(!s||installed()||location.protocol==='file:'||window!==window.top)return;
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),h='';
-  if(ios)h='<b>Put it on your home screen first</b><p>In Safari, tap Share, then Add to Home Screen, and start your game from the icon. A game started here won\'t move over.</p>';
+  if(ios)h='<b>Put it on your home screen first</b><p>In Safari, tap Share, then Add to Home Screen, and start your game from the icon. Already started here? Use your game code to bring it over.</p>';
   else if(_inst)h='<b>Play it like an app</b><button class="btn s" style="width:100%" onclick="_inst.prompt();_inst=null;installHint()">Add to home screen</button>';
   else if(/Android/.test(navigator.userAgent))h='<b>Play it like an app</b><p>In Chrome, open the three-dot menu and tap Add to Home screen.</p>';
   if(h)s.insertAdjacentHTML('beforeend','<div id="instHint">'+h+'</div>');
 }
-var _crN=confirmRestart;confirmRestart=function(){_crN();document.body.classList.remove('playing');NET.board=null;NET.shown=[];installHint();};
-var _osN=openSettings;openSettings=function(){_osN();document.getElementById('verLine').textContent='Version '+VERSION+'. '+(!NET.on?'Playing offline.':NET.state==='ok'?'Online.':'Can\'t reach the server right now.');};
+var _crN=confirmRestart;confirmRestart=function(){if(NET.state==='moved'){try{localStorage.removeItem('dwe_player');}catch(e){}NET.id=null;NET.state='';}_crN();document.body.classList.remove('playing');NET.board=null;NET.shown=[];installHint();};
+var _osN=openSettings;openSettings=function(){_osN();settingsSave();document.getElementById('verLine').textContent='Version '+VERSION+'. '+(!NET.on?'Playing offline.':NET.state==='ok'?'Online.':NET.state==='moved'?'This game moved to another phone.':'Can\'t reach the server right now.');};
 window.addEventListener('load',function(){installHint();if(G)netSync();
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});});
