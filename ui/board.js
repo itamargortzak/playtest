@@ -9,12 +9,15 @@ function netNote(){
   if(NET.state==='moved')return '<div class="note">This game moved to another phone and carries on there. Want it back here?</div><button class="btn p" style="width:100%" onclick="restoreGame(netId().code)">Bring it back to this phone</button>';
   if(NET.state==='down')return '<div class="note">No signal. You can keep playing, and your fights will catch up when you\'re back.</div>';
   return NET.board?'':'<div class="note">Asking around...</div>';}
+var boardBy=0; // 0 score, 1 money
+function boardList(){var l=NET.board.slice();if(boardBy)l.sort(function(a,b){return b.money-a.money;});return l.map(function(p,i){return Object.assign({n:i+1},p);});}
+function bigCash(n){var u=[[1e12,'t'],[1e9,'b'],[1e6,'m'],[1e4,'k']];for(var i=0;i<4;i++){var d=i===3?1e3:u[i][0];if(n>=u[i][0]){var x=n/d;return '$'+(x>=100?Math.floor(x):Math.floor(x*10)/10)+u[i][1];}}return fmt(n);}
 function renderBoard(el){
   var h='<div class="stitle">Scoreboard</div>'+netNote(),me=NET.on&&netId().id;
   if(NET.board){
-    h+='<div class="note">You\'re number '+NET.me.rank+' of '+NET.me.players+'. Level counts most, but power, defense, influence, bosses and robberies all push you up. Tap a name to size them up.</div><div class="board">'+
-      NET.board.map(function(p,i){return '<button class="prow'+(p.id===me?' me':'')+(p.owes?' owes':'')+'" onclick="openProfile(\''+p.id+'\')"><i>'+(i+1)+'</i><u class="egof">'+egoArt(faceOf(p))+'</u><span><b>'+p.name+'</b><small>'+p.title+'</small></span>'+
-        (p.ago<180?'<em>Playing now</em>':'')+'<strong>Level '+p.level+'</strong></button>';}).join('')+'</div>'+
+    h+='<div class="note">You\'re number '+NET.me.rank+' of '+NET.me.players+'. Level counts most, but power, defense, influence, bosses and robberies all push you up. Money is just for showing off.</div>'+(NET.board[0]&&NET.board[0].money!==undefined?'<div class="steps bsort"><button class="step'+(boardBy?'':' on')+'" onclick="boardBy=0;render()">Top bosses</button><button class="step'+(boardBy?' on':'')+'" onclick="boardBy=1;render()">Richest</button></div>':'')+'<div class="board">'+
+      boardList().map(function(p){return '<button class="prow'+(p.id===me?' me':'')+(p.owes?' owes':'')+'" onclick="openProfile(\''+p.id+'\')"><i>'+p.n+'</i><u class="egof">'+egoArt(faceOf(p))+(p.ago<180?'<s title="Playing now"></s>':'')+'</u><span><b>'+p.name+'</b><small>Level '+p.level+', '+p.title+'</small></span>'+
+        (p.money===undefined?'<strong>Level '+p.level+'</strong>':'<strong class="stack">'+bigCash(p.money)+'</strong>')+'</button>';}).join('')+'</div>'+
       '<button class="btn" style="width:100%;margin-top:12px" onclick="inviteFriends()">Invite friends</button>';
   }
   el.innerHTML=h;

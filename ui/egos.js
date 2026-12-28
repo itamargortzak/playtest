@@ -37,7 +37,7 @@ function wall(gear){
   return (tr.length?grid('Trophies, '+tr.length+' of '+all.length,tr,true):'<div class="ptl">No trophies yet</div>')+grid('Rides',of(['vehicle']))+grid('Guns and armor',of(['weapon','armor']))+grid('Property',of(['asset','storage','special']));}
 function profileBody(p,gear,extra){
   var s=function(l,v){return '<div><span>'+l+'</span><b>'+v+'</b></div>';};
-  return '<div class="phead"><div class="egof">'+egoArt(p.ego)+'</div><div><small>'+(ego(p.ego)||EGOS[0]).name+'</small><b>'+p.title+'</b><span>Level '+p.level+(p.cartel?'<br>'+p.cartel:'')+(p.ago===undefined?'':'<br>'+ago(p.ago))+'</span></div></div>'+(extra||'')+
+  return '<div class="phead"><div class="egof">'+egoArt(p.ego)+'</div><div><small>'+(ego(p.ego)||EGOS[0]).name+'</small><b>'+p.title+'</b><span>Level '+p.level+(p.cartel?'<br>'+p.cartel:'')+(p.ago===undefined?'':'<br>'+ago(p.ago))+'</span>'+(p.money===undefined?'':'<strong class="stack">'+bigCash(p.money)+'</strong>')+'</div></div>'+(extra||'')+
     '<div id="pwall">'+(gear?wall(gear):'<div class="ptl">Looking through his windows...</div>')+'</div>'+
     '<div class="ptl">The numbers</div><div class="pst">'+s('Power',fmtN(p.power))+s('Defense',fmtN(p.defense))+s('Influence',fmtN(p.influence))+s('Crew',fmtN(p.crew))+s('Bosses',p.bosses+' of 6')+(p.wins===undefined?'':s('Robbed',p.wins+' of '+(p.wins+p.losses))+s('Times robbed',p.robbed)+s('Score',fmtN(p.score)))+'</div>';}
 function showMe(){var p=NET.on&&NET.board&&findPlayer(netId().id),x=Object.assign({},p||{},netStats());delete x.ago;showModal(G.name,'',[{label:'Looking Good',cls:'p'}],{stats:profileBody(x,gearNow()),out:'win'});}
@@ -48,7 +48,7 @@ openProfile=function(id){
   showModal(p.name,'',b,{stats:profileBody(p,null,x),out:'win'});
   var put=function(h){var e=document.getElementById('pwall');if(e&&modalOpen()&&document.getElementById('mT').textContent===p.name)e.innerHTML=h;};
   netPost('dw_look',{p_target:id}).then(function(g){put(wall(g&&typeof g==='object'?g:{}));}).catch(function(e){put('<div class="ptl">'+(/PGRST202/.test(e.message)?'His gear shows up here once the server is updated.':'Curtains closed. Try again in a bit.')+'</div>');});};
-var _nsE=netStats;netStats=function(){var s=_nsE();s.ego=myEgo();s.gear=gearNow();return s;};
+var _nsE=netStats;netStats=function(){var s=_nsE();s.ego=myEgo();s.money=Math.max(0,Math.floor(G.cash+(G.bank||0)));s.gear=gearNow();return s;};
 // faces everywhere
 function faceOf(p){return ego(p.ego)?p.ego:EGOS[parseInt(p.id.slice(0,4),16)%4].id;}
 

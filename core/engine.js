@@ -2039,7 +2039,7 @@ function triggerAmbush() {
 
   var title = 'JUMPED \u2014 ' + enemy.name;
   var story = enemy.flavor + ' [' + gang.faction + ' turf]';
-  var fightLabel = 'STAND AND FIGHT \u2014 ' + winPct + '% to hold them';
+  var fightLabel = 'Stand and fight' + gut('hold', odds(myDef, rivalPower));
   var sceneId = enemy.scene || ('heat_' + G.country); // per-tier art (falls back to country heat art)
 
   setConflict('fight');
@@ -2048,7 +2048,7 @@ function triggerAmbush() {
     '',
     [
       {label:fightLabel, cls:'d', cb:function(){ clearConflict(); resolveFight(enemy, gang, rivalPower, Math.random() < odds(myDef, rivalPower), myDef, aHeatMult); }},
-      {label:'RUN \u2014 Lose 10% cash', cls:'', cb:function(){ clearConflict(); resolveAmbushRun(enemy); }}
+      {label:'Run\nYou\'ll drop some cash on the way.', cls:'', cb:function(){ clearConflict(); resolveAmbushRun(enemy); }}
     ],
     {
       art: getFightArt(sceneId),
@@ -2169,18 +2169,14 @@ function triggerRivalFight(countryId, stageIdx) {
   var canWin = powerOK && crewOK;
   var pcls = powerOK ? 'var(--green2)' : 'var(--red2)';
   var ccls = crewOK ? 'var(--green2)' : 'var(--red2)';
-  var stats = '<span style="color:var(--ink3)">Your Power:</span> <strong style="color:'+pcls+'">' + fmtN(myPower) + '</strong>'
-            + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Their Defense:</span> <strong style="color:var(--gold3)">' + fmtN(stage.def) + '</strong><br>'
-            + '<span style="color:var(--ink3)">Your Crew:</span> <strong style="color:'+ccls+'">' + fmtN(G.crew) + '</strong>'
-            + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Crew needed:</span> <strong style="color:var(--gold3)">' + fmtN(stage.reqCrew) + '</strong>'
-            + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Enemy force:</span> <strong style="color:var(--red2)">~' + fmtN(stage.enemyCrew) + '</strong>';
-  if (isBoss) stats += ' &nbsp;|&nbsp; <strong style="color:var(--gold)">\u2605 ONCE ONLY</strong>';
+  var stats = needs([need('crew', 'Crew', G.crew, stage.reqCrew, 'getMan()'), need('power', 'Your power against their defense', myPower, stage.def, '')]);
+  if (isBoss) stats += '<strong style="color:var(--gold3)">\u2605 He only falls once</strong>';
 
   var label;
-  if (canWin) label = 'Attack (' + Math.round(100*odds(myPower, stage.def)) + '% chance)';
-  else if (!crewOK && !powerOK) label = 'Attack anyway (outgunned & outnumbered)';
-  else if (!crewOK) label = 'Attack anyway (not enough crew)';
-  else label = 'Attack anyway (not enough power)';
+  if (canWin) label = 'Attack' + gut('fight', odds(myPower, stage.def));
+  else if (!crewOK && !powerOK) label = 'Attack anyway\nOutgunned and outnumbered.';
+  else if (!crewOK) label = 'Attack anyway\nNot enough crew for this.';
+  else label = 'Attack anyway' + gut('fight', odds(myPower, stage.def));
   var btns = [
     {label: label, cls: canWin?'s':'d', cb:function(){ resolveRivalFight(countryId, stageIdx); }},
     {label:'Back down', cls:''}
@@ -2437,14 +2433,14 @@ function triggerHeatEncounter(countryId, heat) {
               : heat < 70 ? {cashPct:0.2, dopePct:0.4, crewLoss:2}
               :              {cashPct:0.35, dopePct:0.6, crewLoss:3};
   var pcls = myPower >= rivalPower ? 'var(--green2)' : 'var(--red2)';
-  var statsHtml2 = '<span style="color:var(--ink3)">Your Power:</span> <strong style="color:'+pcls+'">'+fmtN(myPower)+'</strong>' + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Enemy Power:</span> <strong style="color:var(--red2)">'+fmtN(rivalPower)+'</strong>' + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Your Defense:</span> <strong style="color:var(--gold3)">'+fmtN(myDef)+'</strong>' + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Win chance:</span> <strong style="color:var(--gold3)">'+Math.round(winChance*100)+'%</strong>';
+  var statsHtml2 = '<span style="color:var(--ink3)">Your Power:</span> <strong style="color:'+pcls+'">'+fmtN(myPower)+'</strong>' + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Enemy Power:</span> <strong style="color:var(--red2)">'+fmtN(rivalPower)+'</strong>' + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Your Defense:</span> <strong style="color:var(--gold3)">'+fmtN(myDef)+'</strong>';
   setConflict('heat_fight');
   showModal(
     faction.name + ' — ' + ev.title,
     '',
     [
-      {label: 'STAND AND FIGHT', cls:'d', cb: function() { clearConflict(); resolveHeatFight(countryId, rivalPower, winChance, penalty, faction); }},
-      {label: 'DISAPPEAR — Lose 15% cash', cls:'', cb: function() { clearConflict(); resolveHeatRun(countryId, penalty); }}
+      {label: 'Stand and fight' + gut('fight', winChance), cls:'d', cb: function() { clearConflict(); resolveHeatFight(countryId, rivalPower, winChance, penalty, faction); }},
+      {label: 'Disappear\nCosts you a little more than pride.', cls:'', cb: function() { clearConflict(); resolveHeatRun(countryId, penalty); }}
     ],
     {
       art: getFightArt('heat_' + countryId),
@@ -2535,11 +2531,11 @@ function triggerInterpolEncounter() {
     'INTERPOL OPERATION',
     '',
     [
-      {label:'FIGHT THE TASK FORCE', cls:'d', cb:function(){ clearConflict(); resolveInterpolFight(winChance); }},
-      {label:'SURRENDER — Jail + Massive Fine', cls:'', cb:function(){ clearConflict(); resolveInterpolJail(); }}
+      {label:'Fight the task force' + gut('fight', winChance), cls:'d', cb:function(){ clearConflict(); resolveInterpolFight(winChance); }},
+      {label:'Surrender\nJail, and a fine to remember.', cls:'', cb:function(){ clearConflict(); resolveInterpolJail(); }}
     ],
     {art: getFightArt('interpol_facility'), story: 'International authorities have been tracking your global operation. An Interpol task force has moved in.',
-     stats: '<span style="color:var(--ink3)">Your Defense:</span> <strong>' + fmtN(myDef) + '</strong> &nbsp;|&nbsp; <span style="color:var(--ink3)">Task force:</span> <strong style="color:var(--red2)">' + fmtN(rivalPower) + '</strong> &nbsp;|&nbsp; <span style="color:var(--ink3)">Win chance:</span> <strong style="color:var(--gold3)">' + Math.round(winChance*100) + '%</strong>'}
+     stats: '<span style="color:var(--ink3)">Your Defense:</span> <strong>' + fmtN(myDef) + '</strong> &nbsp;|&nbsp; <span style="color:var(--ink3)">Task force:</span> <strong style="color:var(--red2)">' + fmtN(rivalPower) + '</strong>'}
   );
 }
 

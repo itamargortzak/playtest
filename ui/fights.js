@@ -41,7 +41,7 @@ renderFights=function(el){
     var d=document.createElement('div');d.className='ladder'+(done?' won':'');d.id='ladder-'+c;
     d.innerHTML='<div class="pic" '+(img?'style="background-image:url('+img+')"':'')+'><div class="pt"><span>'+co.flag+' '+P.faction+'</span><b>'+s.name+'</b></div></div>'+
       '<div class="steps">'+steps+'</div><div class="lb"><p class="st">'+s.story+'</p>'+(done?'':oddsBar(p)+
-      '<div class="need">Your power '+fmtN(me)+' against '+fmtN(s.def)+'<br>Crew <span class="'+(crewOK?'good':'bad')+'">'+fmtN(G.crew)+' of '+fmtN(s.reqCrew)+' needed</span></div>'+chips(reward))+
+      needs([need('crew','Crew',G.crew,s.reqCrew,'getMan()'),need('power','Your power against theirs',me,s.def,'')])+chips(reward))+
       '<button class="btn go '+(crewOK&&p>=50?'s':'d')+'" '+(done||st!=='available'?'disabled':'')+' onclick="triggerRivalFight(\''+c+'\','+i+')">'+b+'</button></div>';
     el.appendChild(d);
   });

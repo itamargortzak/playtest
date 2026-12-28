@@ -63,7 +63,7 @@ totalDefense=function(){return Math.round(_tdE()*(1+PCT*pts('toughness')));};
 totalInfluence=function(){return Math.round(_tiE()*(1+PCT*pts('swag')));};
 var _ccE=crewCap;crewCap=function(){return Math.floor(_ccE()*(perk('swag',50)?1.1:1));};
 function talkChance(){return Math.min(0.85,0.30+0.006*pts('charisma')+(perk('charisma',50)?0.15:0));}
-function skillEffect(k){return k==='charisma'?Math.round(100*talkChance())+'% to talk your way out of a bust':'+'+(100*PCT*pts(k)).toFixed(1).replace('.0','')+'% '+SKILLS[k].does;}
+function skillEffect(k){return k==='charisma'?'+'+Math.round(0.6*pts(k))+'% smoother talking':'+'+(100*PCT*pts(k)).toFixed(1).replace('.0','')+'% '+SKILLS[k].does;}
 skillsPanelBody=function(){
   var av=G.skillPoints||0,h='<div class="skhead"><div class="skill-banner-val">'+av+'</div><span>point'+(av===1?'':'s')+' to spend</span></div>';
   Object.keys(SKILLS).forEach(function(k){var s=SKILLS[k],p=pts(k),nx=s.perks.find(function(x){return p<x[0];}),pv=0;s.perks.forEach(function(x){if(p>=x[0])pv=x[0];});
@@ -97,29 +97,6 @@ hasCrewFor=function(req){return !!pickCrew(req);};
 function pickCrew(req){var r=Object.assign({},G.crewRoster),use={},ids=CREW_TYPES.map(function(c){return c.id;});
   for(var k in (req||{}))for(var n=0;n<req[k];n++){var i=ids.slice(ids.indexOf(k)).find(function(x){return r[x]>0;});if(!i)return null;r[i]--;use[i]=(use[i]||0)+1;}return use;}
 var _cr=consumeCrewReq;consumeCrewReq=function(req){_cr(pickCrew(req)||req);};
-
-/* ── POLICE ── pay, talk or run */
-policeInteraction=function(deal){
-  var co=COUNTRIES.find(function(c){return c.id===G.country;}),pay=Math.max(50,Math.round(deal*Math.min(0.3,0.1*G.level)*(perk('charisma',10)?0.8:1))),fail=Math.round(co.failRate*100);
-  var ride=ITEMS.filter(function(i){return i.cat==='vehicle'&&i.lvl<27&&G.inv[i.id];}).pop(),run=Math.min(0.85,0.40+(ride?0.15:0)+0.002*pts('toughness')),talk=talkChance();
-  var bag=Math.round(deal*0.25),held=dopeHeld(),b=[];
-  var free=function(log){clearConflict();G.streak++;addLog(log);checkMissions();save();updateBar();render();};
-  if(G.inv.judge)b.push({label:'Call the judge: you walk',cls:'p',cb:function(){if(!--G.inv.judge)delete G.inv.judge;free('Used Judge Buyoff. Charges dropped.');}});
-  if(G.inv.fixer)b.push({label:'Call the Fixer (70%)',cls:'p',cb:function(){if(!--G.inv.fixer)delete G.inv.fixer;if(Math.random()<0.7)free('Fixer came through. Walking free.');else{addLog('Fixer failed.');goToJail();}}});
-  b.push({label:'Bribe him: '+fmt(pay)+' ('+(100-fail)+'%)',cls:'',cb:function(){bribeCop(pay,co);save();updateBar();render();}});
-  b.push({label:'Talk your way out ('+Math.round(talk*100)+'%)',cls:'',cb:function(){
-    if(Math.random()<talk){G.talked=(G.talked||0)+1;free('Talked your way out of a bust in '+G.city+'.');say('talkwin',{},'p');return;}
-    var more=Math.round(pay*1.6);setConflict('police_bust');
-    var l=pick(VOICE.talkfail);showModal(l[0],l[1],[{label:'Bribe him anyway: '+fmt(more),cls:'',cb:function(){bribeCop(more,co);save();updateBar();render();}},{label:'Go to Jail',cls:'d',cb:goToJail}]);}});
-  b.push({label:'Run for it ('+Math.round(run*100)+'%)',cls:'',cb:function(){
-    if(Math.random()<run){G.outran=(G.outran||0)+1;var lost;if(held){Object.keys(G.dope).forEach(function(k){G.dope[k]=Math.floor(G.dope[k]/2);if(!G.dope[k])delete G.dope[k];});lost='half your dope';}else{G.cash=Math.max(0,G.cash-bag);lost=fmt(bag);}
-      free('Outran the police in '+G.city+', dropped '+lost+'.');say(ride?'runride':'runwin',{x:lost,r:ride?ride.name:''},'p');}
-    else{addLog('Tripped running from the police.');goToJail();}}});
-  b.push({label:'Go to Jail',cls:'d',cb:goToJail});
-  setConflict('police_bust');
-  showModal('\uD83D\uDE94 BUSTED','',b,{art:getFightArt('police_bust'),story:'A routine sweep caught you mid-deal in '+G.city+'. The officer knows what he saw. '+(held?'Run and you drop half your bag.':'Run and you drop '+fmt(bag)+' of the money.'),
-    stats:'<span style="color:var(--ink3)">Deal value:</span> <strong style="color:var(--green2)">'+fmt(deal)+'</strong>'});
-};
 
 /* ── FACILITIES ── units per hour at levels 1 to 13 */
 [8,13,20,30,45,65,90,120,155,195,240,290,350].forEach(function(n,i){FAC_BASE_OUTPUT[i]=n;});
@@ -159,3 +136,9 @@ function reqChips(j){
 
 // Old saves: new prices, once
 var _ue=updateBar;updateBar=function(){if(G&&G.econ!==14){G.econ=14;G.prices=buildPrices();G.paid={};save();}healCrew();return _ue.apply(this,arguments);};
+
+/* ── PROJECTS ── the first tier is for beginners, the last one is for legends. [level, cash, items, crew, dope] and what claiming it pays */
+var PROJ={p1:[[3,6000,{pistol:1,vest:1,helmet:1},{thug:1},{}],15,40],p2:[[5,20000,{pistol:2,vest:2,bat:2},{thug:2},{}],18,45],p3:[[7,45000,{car:1,motorbike:1,vest:2},{thug:1,dealer:1},{}],21,48],
+  p4:[[9,90000,{brass_knuckles:5,helmet:5},{thug:4,dealer:1},{weed:40}],24,55],p5:[[12,180000,{sculpture:1,painting:1,pistol:2,vest:2},{dealer:2},{}],27,58]};
+Object.keys(PROJ).forEach(function(k){var t=projectDef(k).tiers,a=PROJ[k][0];t[0].unlockLvl=a[0];t[0].cost={cash:a[1],items:a[2],crew:a[3],dope:a[4]};t[1].unlockLvl=PROJ[k][1];t[2].unlockLvl=PROJ[k][2];});
+[['m100',2000,1200],['m101',6000,2500],['m102',12000,6000],['m103',25000,12000],['m104',45000,25000]].forEach(function(a){var m=MISSIONS.find(function(x){return x.id===a[0];});m.reward.cash=a[1];m.reward.xp=m.baseXP=a[2];});

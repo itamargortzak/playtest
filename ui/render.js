@@ -99,7 +99,7 @@ var SKIES = {
 function renderDeal(el) {
   var html = '<div class="stitle">Deal Dope</div>';
   if (dealStep === 'country') {
-    html += '<div class="note" style="margin-bottom:10px">Choose where to fly. Each country has different prices and police tolerance. Keep a low profile — too much heat draws unwanted attention.</div>';
+    html += pockets()+'<div class="note" style="margin-bottom:10px">Choose where to fly. Each country has different prices and police tolerance. Keep a low profile — too much heat draws unwanted attention.</div>';
     COUNTRIES.forEach(function(co) {
       var cost = flightCost(G.country, co.id);
       travelCosts[co.id] = cost;
@@ -114,7 +114,7 @@ function renderDeal(el) {
           '<span class="cname" style="font-size:10px;color:var(--ink2)">'+(here?'Free':(cost?fmt(cost):'Free'))+' &rarr;</span>' +
         '</div>' +
         '<div style="position:relative;z-index:2">' + countryHint(co.id) + '</div>' +
-        '<div style="position:relative;z-index:2;font-size:10px;color:var(--ink3);margin-bottom:5px;">Police risk '+Math.round(co.risk*100)+'% &middot; Bribe backfire '+Math.round(co.failRate*100)+'%</div>' +
+        '<div style="position:relative;z-index:2;font-size:10px;color:var(--ink3);margin-bottom:5px;">'+copsWord(co)+'</div>' +
         '<div style="position:relative;z-index:2;display:flex;align-items:center;gap:8px;background:none">' +
           '<span style="font-size:9px;color:var(--ink3);letter-spacing:1px;min-width:28px">'+own('heat',20)+'HEAT</span>' +
           '<div style="flex:1;height:6px;background:var(--bg4);border-radius:3px;overflow:hidden">' +
@@ -152,7 +152,7 @@ function renderDeal(el) {
     var held = dopeHeld();
     var cap = totalStorage();
     html += '<div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="dealStep=\'city\';window._navScrollTop=true;render()">&#8592; Back</button></div>';
-    html += '<div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:11px;color:var(--ink3)"><span>'+dealCity+', '+COUNTRIES.find(function(c){return c.id===dealCountry;}).name+'</span><span>Pocket: '+held+'/'+cap+'</span></div><div class="note" style="margin-bottom:10px">Selling costs a '+Math.round(100*streetCut())+'% street cut. Dump too much in one country and the price sinks for a few hours.'+((G.cartel&&G.cartel.turf.indexOf(dealCity)>=0)?' Your turf: 5% off when buying.':'')+'</div>';
+    html += '<div class="dealAt">'+dealCity+', '+COUNTRIES.find(function(c){return c.id===dealCountry;}).name+'</div>'+pockets()+'<div class="note" style="margin-bottom:10px">Selling costs a '+Math.round(100*streetCut())+'% street cut. Dump too much in one country and the price sinks for a few hours.'+((G.cartel&&G.cartel.turf.indexOf(dealCity)>=0)?' Your turf: 5% off when buying.':'')+'</div>';
     DRUGS.forEach(function(d) {
       var price = priceWithDemand(d.id, dealCountry, dealCity);
       var pressure = getDemandPressure(dealCountry, dealCity, d.id);
@@ -826,7 +826,7 @@ function renderMissions(el) {
     html += '<div style="font-size:11px;color:var(--ink3);line-height:1.5;margin-bottom:5px">'+m.desc+'</div>';
     if (!done && !pending) {
       html += '<div class="pbar"><div class="pfill" style="width:'+pct+'%"></div></div>';
-      html += '<div style="font-size:10px;color:var(--gold);margin-top:2px">'+progLabel+'</div>';
+      html += missionNeeds(m)||'<div style="font-size:10px;color:var(--gold);margin-top:2px">'+progLabel+'</div>';
     }
     if (pending) {
       html += '<button class="btn sm p" style="margin-top:6px" data-mid="'+m.id+'" onclick="claimMission(this.getAttribute(\'data-mid\'))">&#11088; CLAIM REWARD</button>';
@@ -916,11 +916,11 @@ function renderJobs(el) {
     if (j.honest) tags += '<span class="tag ts">SAFE</span>';
     if (j.fallback) tags += '<span class="tag ts">ALWAYS OPEN</span>';
     if (j.reward.item) tags += '<span class="tag '+(doneOnce?'ts':'tw')+'">'+(doneOnce?'\u2605 CLAIMED':'\u2605 RARE')+'</span>';
-    if (j.risk > 0) tags += '<span class="tag '+riskCls+'">Risk '+Math.round(jr*100)+'%</span>';
+    if (j.risk > 0) tags += '<span class="tag '+riskCls+'">'+riskWord(jr)+'</span>';
     if (overLimit) tags += '<span class="tag tr">\u26A0 TOO HOT, LAY LOW 24H</span>';
     else if (overreachable && !locked && recentRuns(j) > 0) tags += free > 0
       ? '<span class="tag tw">Quiet for '+free+' more</span>'
-      : '<span class="tag tr">'+Math.round(100*heat)+'% they\'re waiting</span>';
+      : '<span class="tag tr">'+waitWord(heat)+'</span>';
     var inner = jobBanner(j, tags, locked) + '<div class="jdesc">'+j.desc+'</div>' + reqChips(j) + rewardIcons(j.reward);
     mc.innerHTML = inner;
 
@@ -1361,26 +1361,12 @@ function renderFacilities(el) {
         + ' <span style="color:var(--ink3)">/ ' + fmtN(cap) + ' cap</span>'
         + (atCap ? ' <span style="color:var(--red2);font-weight:600">FULL</span>' : '')
         + '</div>';
-      // CREW REQUIREMENT line for next upgrade (skip when maxed)
-      if (!isMaxed && nextCrewReq) {
-        inner += '<div style="font-size:10px;margin-bottom:2px">'
-          + '<span style="color:var(--ink3)">Next Upgrade Crew</span> '
-          + '<strong style="color:' + (hasCrew ? 'var(--green2)' : 'var(--red2)') + '">' + fmtCrewReq(nextCrewReq) + '</strong></div>';
-      }
     } else if (unlocked) {
       // Unbuilt but unlockable — show what it WILL produce at L1
       inner += '<div style="font-size:10px;margin-bottom:2px">'
         + '<span style="color:var(--ink3)">Start Output</span> '
         + '<strong style="color:var(--green2)">' + rate + '</strong>'
         + ' <span style="color:var(--ink3)">' + drug.name + ' / hr</span></div>';
-      inner += '<div style="font-size:10px;margin-bottom:2px">'
-        + '<span style="color:var(--ink3)">Build Cost</span> '
-        + '<strong style="color:var(--gold3)">' + fmt(fac.build) + '</strong></div>';
-      if (nextCrewReq) {
-        inner += '<div style="font-size:10px;margin-bottom:2px">'
-          + '<span style="color:var(--ink3)">Build Crew</span> '
-          + '<strong style="color:' + (hasCrew ? 'var(--green2)' : 'var(--red2)') + '">' + fmtCrewReq(nextCrewReq) + '</strong></div>';
-      }
     } else {
       // Locked — explain how to unlock
       var idx = FACILITIES.indexOf(fac);
@@ -1397,6 +1383,8 @@ function renderFacilities(el) {
     inner += '</div>';
     inner += '</div>';
     row.innerHTML = bannerHTML + inner;
+
+    if (unlocked && !isMaxed) row.insertAdjacentHTML('beforeend', '<div class="nlist"><span>' + (built ? 'Next upgrade' : 'To build it') + '</span>' + facilityNeeds(built ? nextCost : fac.build, nextCrewReq) + '</div>');
 
     // Action buttons anchored bottom-right of the row
     var actions = document.createElement('div');
@@ -1660,7 +1648,6 @@ function renderProjectPage(el, pid) {
       +   '<div style="flex:0 0 42%;max-width:42%;min-width:0">'
       +     '<div style="font-size:10px;color:var(--ink3);font-style:italic;line-height:1.5;margin-bottom:6px">' + t.flavor + '</div>'
       +     '<div style="font-size:10px;color:var(--green2);font-weight:600;margin-bottom:4px">' + t.perk + '</div>'
-      +     '<div style="font-size:10px;color:var(--ink3)">Lvl ' + t.unlockLvl + ' req</div>'
       +   '</div>'
       + '</div>';
     row.innerHTML = inner;
@@ -1669,32 +1656,7 @@ function renderProjectPage(el, pid) {
     if (!built) {
       var costPanel = document.createElement('div');
       costPanel.style.cssText = 'position:relative;z-index:3;margin-top:8px;padding:8px;background:rgba(15,15,30,0.75);border:1px solid var(--brd-c);border-radius:3px';
-      var costHTML = '<div style="font-size:9px;letter-spacing:1.5px;color:var(--ink3);margin-bottom:4px">REQUIRED — PAY ALL AT ONCE</div>';
-      costHTML += '<div style="font-size:10px;color:var(--ink);line-height:1.7">';
-      costHTML += '<span style="color:var(--gold3)">' + fmt(t.cost.cash || 0) + '</span>';
-      Object.keys(t.cost.items || {}).forEach(function(id){
-        var it = ITEMS.find(function(x){return x.id===id;}) || {name:id};
-        var have = (G.inv && G.inv[id]) || 0;
-        var need = t.cost.items[id];
-        var col = have >= need ? 'var(--green2)' : 'var(--red2)';
-        costHTML += ' · <span style="color:' + col + '">' + need + 'x ' + it.name + ' (' + have + ')</span>';
-      });
-      Object.keys(t.cost.crew || {}).forEach(function(ct){
-        var c = CREW_TYPES.find(function(x){return x.id===ct;}) || {name:ct};
-        var have2 = (G.crewRoster && G.crewRoster[ct]) || 0;
-        var need2 = t.cost.crew[ct];
-        var col2 = have2 >= need2 ? 'var(--green2)' : 'var(--red2)';
-        costHTML += ' · <span style="color:' + col2 + '">' + need2 + ' ' + c.name + ' (' + have2 + ')</span>';
-      });
-      Object.keys(t.cost.dope || {}).forEach(function(d){
-        var dr = DRUGS.find(function(x){return x.id===d;}) || {name:d};
-        var have3 = (G.dope && G.dope[d]) || 0;
-        var need3 = t.cost.dope[d];
-        var col3 = have3 >= need3 ? 'var(--green2)' : 'var(--red2)';
-        costHTML += ' · <span style="color:' + col3 + '">' + need3 + ' ' + dr.name + ' (' + have3 + ')</span>';
-      });
-      costHTML += '</div>';
-      costPanel.innerHTML = costHTML;
+      costPanel.className = 'nlist'; costPanel.innerHTML = '<span>Pay all at once</span>' + projectNeeds(t);
       row.appendChild(costPanel);
 
       // Build button (sits in actions area at bottom of card)

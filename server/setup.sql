@@ -11,6 +11,7 @@ create table if not exists public.dw_players(
   shield_until timestamptz not null default now(), joined timestamptz not null default now(), seen timestamptz not null default now());
 
 alter table public.dw_players add column if not exists ego text not null default '';
+alter table public.dw_players add column if not exists money float8 not null default 0; -- cash plus bank, only for showing off
 alter table public.dw_players add column if not exists gear jsonb not null default '{}';
 
 create table if not exists public.dw_fights(
@@ -96,7 +97,7 @@ create or replace function public.dw_card(me public.dw_players, p public.dw_play
 language sql stable set search_path = public, pg_temp as $$
   select jsonb_build_object('id', p.id, 'name', p.name, 'title', p.title, 'cartel', p.cartel, 'level', p.level,
     'power', p.power, 'defense', p.defense, 'influence', p.influence, 'crew', p.crew, 'bosses', p.bosses,
-    'ego', p.ego, 'wins', p.wins, 'losses', p.losses, 'robbed', p.robbed, 'score', round(p.score),
+    'ego', p.ego, 'money', greatest(p.cash, p.money - greatest(0, (select coalesce(sum(f.loot), 0) from dw_fights f where f.defender = p.id and f.won and not f.defender_seen))), 'wins', p.wins, 'losses', p.losses, 'robbed', p.robbed, 'score', round(p.score),
     'ago', round(extract(epoch from now() - p.seen)), 'block', dw_block(me, p), 'owes', dw_owes(me.id, p.id), 'loot', dw_loot(me, p)) $$;
 
 create or replace function public.dw_fight(f public.dw_fights, me uuid) returns jsonb
@@ -146,7 +147,7 @@ begin
     level = greatest(1, dw_num(s, 'level', 200))::int, power = greatest(1, dw_num(s, 'power', 1e12)), defense = greatest(1, dw_num(s, 'defense', 1e12)),
     influence = dw_num(s, 'influence', 1e12), crew = dw_num(s, 'crew', 1e6)::int, bosses = dw_num(s, 'bosses', 6)::int,
     cash = greatest(0, dw_num(s, 'cash', 1e15) - owed), seen = now(),
-    ego = regexp_replace(dw_text(s, 'ego', 30), '[^a-z0-9_]', '', 'g'), gear = case when s ? 'gear' then dw_gear(s) else gear end
+    ego = regexp_replace(dw_text(s, 'ego', 30), '[^a-z0-9_]', '', 'g'), money = greatest(dw_num(s, 'cash', 1e15), dw_num(s, 'money', 1e16)), gear = case when s ? 'gear' then dw_gear(s) else gear end
   where id = p_id;
   -- SCORE: level counts most, everything else you built pushes you past people on your level
   update dw_players set score = 100 * level + 3 * sqrt(power) + 8 * sqrt(defense) + 4 * sqrt(influence) + 150 * bosses + 10 * least(wins, 100)

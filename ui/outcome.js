@@ -34,6 +34,7 @@ var OUT={
  interpol:['JAIL','loss',[["International Celebrity","They made a documentary about your arrest. You come off badly. Everything is gone except your trophies.","Back To Zero"]]],
  caughtwin:['GONE','win',[["They Waited, You Left","Everybody was in position. So was the back window. The spot is still hot, so give {j} a rest.","Lay Low"],
   ["Surprise Party","They jumped out. You jumped further. Nobody got you, but they know your face at {j}.","Change The Hat"]]],
+ caughtpaid:['PAID','away',[["Expensive Apology","You paid, you apologized, you complimented the curtains at {j}. Everybody walked home on their own legs.","Nice Curtains"],["Water Under The Bridge","Money changed hands at {j}. Nobody saw anybody. Take a day off from that place.","Take The Day"]]],
  caughtlaw:['BUSTED','loss',[["Same Shirt And Everything","Third time this week in the same shirt. They had a photo of you on the wall for {j}. A nice one.","New Shirt"],
   ["Regular Customer","They knew your order, your car and your middle name. Try another job for a day.","Take The Hint"]]],
  caughtbiz:['LOST','loss',[["The Whole Block Showed Up","Owners, cousins, a guy with a soup ladle. {j} is done with you for today.","Mind The Ladle"],
@@ -51,7 +52,7 @@ var OUT_BY_TITLE=[[/HELD THE LINE|HELD THEM OFF/,'held'],[/BEATEN|PUSHED BACK/,'
   [/FULL AUDIT/,'audit'],[/^CLEARED/,'settled'],[/FACILITY SEIZED/,'raid'],[/SEARCHED|FIXER FAILED/,'search'],[/WAVED THROUGH/,'waved'],[/DETAINED/,'border'],[/INTERPOL ARREST/,'interpol'],[/^ESCAPED/,'slipped'],
   [/^JOB DONE/,'jobwin'],[/^JOB FAILED/,'jobfail'],[/^SHIFT DONE/,'shift']];
 // voice lines that already describe an ending: [word, mood]
-var OUT_SAY={talkwin:['TALKED','win'],runwin:['GONE','away'],runride:['GONE','away'],rivalwin:['WON','win'],rivalloss:['LOST','loss'],turfwin:['YOURS','win'],turfheld:['HELD','win'],turfloss:['LOST','loss'],turflost:['LOST','loss']};
+var OUT_SAY={booksok:['WALKED','win'],tourist:['WALKED','win'],flushed:['PAID','away'],talkwin:['TALKED','win'],runwin:['GONE','away'],runride:['GONE','away'],rivalwin:['WON','win'],rivalloss:['LOST','loss'],turfwin:['YOURS','win'],turfheld:['HELD','win'],turfloss:['LOST','loss'],turflost:['LOST','loss']};
 
 /* ── what changed ── */
 function snap(){return {cash:G.cash+(G.bank||0),lvl:G.level,xp:G.xp,inf:totalInfluence(),crew:G.crew,hurt:(G.hurt||[]).length,dope:Object.assign({},G.dope),inv:Object.assign({},G.inv)};}
@@ -122,7 +123,7 @@ var _jobO=doRunJob;doRunJob=function(id){
   var j=JOBS.find(function(x){return x.id===id;});if(!j)return;
   var item=!!j.reward.item,opt={quiet:true,job:j.name,btns:function(){
     if(item||tutShow())return [];if(G.crew<j.reqCrew||Object.keys(j.reqItems).some(function(i){return (G.inv[i]||0)<j.reqItems[i];}))return [];
-    var h=Math.round(100*heatChance(j));return [{label:'Run it again'+(j.honest?'':h?' ('+h+'% they\'re waiting)':' (still quiet)'),cls:h>=30?'d':'',cb:function(){doRunJob(id);}}];}};
+    var h=Math.round(100*heatChance(j));return [{label:'Run it again'+(j.honest?'':'\n'+(h?waitWord(h/100)+'.':'Still quiet.')),cls:h>=30?'d':'',cb:function(){doRunJob(id);}}];}};
   var had=(G.jobsDone||[]).length;
   resolve({art:jobArt(j),name:j.name},function(){_jobO(id);if(item&&(G.jobsDone||[]).length>had)opt.key='trophy';},opt);};
 var _arO=attackRival;attackRival=function(i){resolve({art:stand([RIVAL_FACES[i]],RIVALS[i][0]),name:RIVALS[i][0]},function(){_arO(i);},{quiet:true});};
