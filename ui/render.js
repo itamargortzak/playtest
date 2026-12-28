@@ -1553,7 +1553,7 @@ function renderProjects(el) {
       + '</div>';
     var bannerStatus = atMaxP                                ? '<span class="tag ts">★ MAXED</span>'
                      : (tier === 0 && !isNextGlobal)         ? '<span class="tag tw">🔒 LOCKED</span>'
-                     : (tier === 0 && isNextGlobal)          ? '<span class="tag tg">READY TO BUILD</span>'
+                     : (tier === 0 && isNextGlobal)          ? (projectMissingReqs(p.id, 0).length ? '<span class="tag tw">NEXT UP</span>' : '<span class="tag tg">READY TO BUILD</span>')
                      : canBuildNow                           ? '<span class="tag tg">READY TO UPGRADE</span>'
                                                              : '<span class="tag tw">TIER ' + tier + '/3</span>';
     card.innerHTML = head;
@@ -1644,7 +1644,7 @@ function renderProjectPage(el, pid) {
     card.className = 'card';
 
     var bannerStatus3 = built ? '<span class="tag ts">★ BUILT</span>'
-                      : (isNext ? '<span class="tag tg">READY TO BUILD</span>'
+                      : (isNext ? (projectMissingReqs(pid, idx).length ? '<span class="tag tw">NEXT UP</span>' : '<span class="tag tg">READY TO BUILD</span>')
                                 : '<span class="tag tw">🔒 LOCKED</span>');
     var head = '<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px">'
       + '<span style="font-family:var(--fh);font-size:13px;font-weight:600;letter-spacing:1px;color:var(--gold3)">TIER ' + (idx+1) + ' — ' + t.name + '</span>'

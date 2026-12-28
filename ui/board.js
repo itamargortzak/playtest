@@ -31,9 +31,9 @@ function openProfile(id){
   showModal(p.name,p.title+', level '+p.level,b,{stats:h});
 }
 function inviteFriends(){
-  var u=location.href.split(/[?#]/)[0],d={title:'Dope Wars Empires',text:'Come run the streets with me. Or against me.',url:u};
+  var u=location.href.split(/[?#]/)[0]+(NET.social&&NET.social.invite?'?f='+netId().id+'.'+NET.social.invite:''),d={title:'Dope Wars Empires',text:'Come run the streets with me. Or against me.',url:u};
   if(navigator.share){navigator.share(d).catch(function(){});return;}
-  if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){showModal('Link Copied','Send it to somebody you want to rob.',[{label:'Say Less',cls:'p'}]);},function(){});
+  if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){showModal('Link Copied','Whoever opens it joins your people right away, and you both get a gift.',[{label:'Say Less',cls:'p'}]);},function(){});
 }
 function playersBlock(){
   var h='<div class="stitle">Real players</div>';
@@ -62,8 +62,8 @@ function startBox(){var s=document.getElementById('startScreen');if(!s||!NET.on|
 function copyCode(b){var t=showCode();if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';},function(){});}
 function settingsSave(){
   var e=document.getElementById('saveBox');if(!e)return;if(!NET.on||!G){e.innerHTML='';return;}
-  e.innerHTML='<b>Your game code</b><div class="code">'+showCode()+'</div><p>'+(NET.saved?'Your game is saved online. ':NET.noSaves?'Online saves aren\'t switched on yet. ':'Not saved online yet. ')+'This code brings it back on any phone. Keep it to yourself: whoever has it has your game.</p>'+
-    '<button class="btn s" style="width:100%" onclick="copyCode(this)">Copy code</button><details><summary>Bring back a different game</summary><p>It replaces the game on this phone.</p>'+codeBox()+'</details>';}
+  e.innerHTML='<p class="savedL">'+(NET.saved?'Your game saves itself online.':NET.noSaves?'Online saves aren\'t switched on yet.':'Not saved online yet.')+'</p><details><summary>Moving to a new phone?</summary><p>Type this code on the new phone. It proves the game is yours, so keep it to yourself.</p><div class="code">'+showCode()+'</div>'+
+    '<button class="btn s" style="width:100%" onclick="copyCode(this)">Copy code</button><p>Coming from another phone? Type its code here. It replaces the game on this one.</p>'+codeBox()+'</details>';}
 function installHint(){
   startBox();
   var s=document.getElementById('startScreen'),o=document.getElementById('instHint');if(o)o.remove();

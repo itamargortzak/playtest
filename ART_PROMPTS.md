@@ -172,6 +172,17 @@ Same 5 faces and clothes as the attached picture, as sharp portraits. 1024x1024:
 ```
 `python3 tools/cut_sheet.py SHEET grid ego_boss_japan ego_boss_netherlands ego_boss_egypt ego_boss_india ego_boss_venezuela`
 
+## Icons 4
+Attach: icons.jpg
+```
+Match attached style. 1024x1024: 3x3 grid, thin green dividers. One bold object per cell, near-black, green rim light, no text. Last 5 cells empty.
+1. fat envelope, green bow
+2. brown paper bag, green bow
+3. steel toolbox, green bow
+4. steaming soup pot, bow
+```
+`python3 tools/cut_sheet.py SHEET grid ico_gift_cash ico_gift_dope ico_gift_gear ico_gift_soup`
+
 ## Outcomes 3
 Attach: outcomes.jpg
 ```

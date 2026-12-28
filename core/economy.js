@@ -28,17 +28,18 @@ var _buyE=doBuy;doBuy=function(id,p){if(!connected(id)){say('noplug',{d:DRUGS.fi
   if(n>0){G.paid=G.paid||{};G.paid[id]=((G.paid[id]||0)*h+(c-G.cash-(G.bank||0)))/(h+n);save();render();}};
 function dealHint(id,price){
   var held=G.dope[id]||0,here=price*(1-streetCut()),b=bestMarket(id),there=listPrice(id,b.id)*(1-streetCut()),paid=(G.paid||{})[id];
+  if(!tutShow()||id!=='weed')return !connected(id)?'<div class="hint"><b class="mid">Nobody sells you this before level '+DOPE[id][3]+'.</b></div>':held&&paid?'<div class="hint">You paid '+fmt(Math.round(paid))+' each.</div>':''; // where it sells is for you to find out
   if(held&&paid){var g=Math.round(here-paid);
     return '<div class="hint">You paid '+fmt(Math.round(paid))+'. Selling here '+(g>=0?'<b class="good">makes '+fmt(g)+'</b>':'<b class="bad">loses '+fmt(-g)+'</b>')+' each.'+(b.id!==G.country&&there>here*1.05?' '+b.flag+' '+b.name+' pays about '+fmt(Math.round(there))+'.':'')+'</div>';}
   if(!connected(id))return '<div class="hint"><b class="mid">Nobody sells you this before level '+DOPE[id][3]+'.</b>'+(b.id!==G.country?' Pays best in '+b.flag+' '+b.name+'.':'')+'</div>';
   if(b.id===G.country)return '<div class="hint">Pays best right here. Buy it cheap in '+cheapMarket(id).flag+' '+cheapMarket(id).name+'.</div>';
   var m=Math.round(there-price);return '<div class="hint">'+(m>0?'Sells best in '+b.flag+' '+b.name+': <b class="good">+'+fmt(m)+' each</b>':'Too dear here to resell')+'</div>';}
 function countryHint(c){
+  if(!tutShow())return '';
   var have=Object.keys(G.dope).filter(function(k){return G.dope[k]>0;}),o=[];
   have.forEach(function(k){var paid=(G.paid||{})[k];if(paid===undefined)return;var g=Math.round(listPrice(k,c)*(1-streetCut())-paid),d=DRUGS.find(function(x){return x.id===k;});
     o.push('Your '+d.name+': <b class="'+(g>=0?'good">+':'bad">\u2212')+fmt(Math.abs(g))+' each</b>');});
-  if(!o.length){var ch=DRUGS.filter(function(d){return d.home===c;}).map(function(d){return d.name;}),hi=DRUGS.filter(function(d){return bestMarket(d.id).id===c;}).map(function(d){return d.name;});
-    if(ch.length)o.push('Cheap: '+ch.join(', '));if(hi.length)o.push('Pays top price: '+hi.join(', '));}
+  if(!o.length)return '';
   return o.length?'<div class="hint">'+o.join('<br>')+'</div>':'';}
 var _stE=totalStorage;totalStorage=function(){return _stE()+10*(G.level-1);}; // pockets get deeper as you grow
 dealXP=function(earned){var d=new Date().toDateString();if(G.dealDay!==d){G.dealDay=d;G.dealXPToday=0;}
@@ -66,9 +67,9 @@ function skillEffect(k){return k==='charisma'?Math.round(100*talkChance())+'% to
 skillsPanelBody=function(){
   var av=G.skillPoints||0,h='<div class="skhead"><div class="skill-banner-val">'+av+'</div><span>point'+(av===1?'':'s')+' to spend</span></div>';
   Object.keys(SKILLS).forEach(function(k){var s=SKILLS[k],p=pts(k),nx=s.perks.find(function(x){return p<x[0];}),pv=0;s.perks.forEach(function(x){if(p>=x[0])pv=x[0];});
-    h+='<div class="skill-banner sk">'+icon(k,40)+'<div class="skl"><b>'+s.name+' <i>'+p+'</i></b><span>'+skillEffect(k)+'</span>'+
-      s.perks.filter(function(x){return p>=x[0];}).map(function(x){return '<small class="got">\u2713 '+x[1]+': '+x[2]+'</small>';}).join('')+
-      (nx?'<div class="skbar"><i style="width:'+Math.round(100*(p-pv)/(nx[0]-pv))+'%"></i></div><small>At '+nx[0]+', '+nx[1]+': '+nx[2]+'</small>':'')+'</div>'+
+    var got=s.perks.filter(function(x){return p>=x[0];});
+    h+='<div class="skill-banner sk">'+icon(k,34)+'<div class="skl"><b>'+s.name+' <i>'+p+'</i></b><span>'+skillEffect(k)+'</span>'+
+      (nx?'<small><u style="width:'+Math.round(100*(p-pv)/(nx[0]-pv))+'%"></u>At '+nx[0]+': '+nx[2]+'</small>':'')+(got.length?'<small class="got">\u2713 '+got.map(function(x){return x[2];}).join(', ')+'</small>':'')+'</div>'+
       '<button class="btn sm'+(av?' p':'')+'" '+(av?'':'disabled')+' onclick="allocateSkill(\''+k+'\')" aria-label="Add 1 to '+s.name+'">+</button></div>';});
   return h;};
 var _jr=jobRisk;jobRisk=function(j){return tutOn()?0:_jr(j)*(perk('strength',25)?0.85:1);};
@@ -78,7 +79,7 @@ var _ra=rollAmbush;rollAmbush=function(){if(tutOn()||(perk('strength',50)&&Math.
 /* ── CREW ── half of everybody you lose is only hurt and comes back */
 var HEAL=6*HOUR,_hurtNow=0;
 var _lc=loseCrewN;loseCrewN=function(n){
-  n=Math.min(n||0,G.crew);if(n<1)return;if(perk('toughness',50))n=Math.max(1,Math.round(n/2));
+  n=Math.min(n||0,G.crew);if(n<1||tutOn())return;if(perk('toughness',50))n=Math.max(1,Math.round(n/2));
   var b=Object.assign({},G.crewRoster);_lc(n);G.hurt=G.hurt||[];
   var gone=[];CREW_TYPES.forEach(function(c){for(var i=(G.crewRoster[c.id]||0);i<(b[c.id]||0);i++)gone.push(c.id);});
   gone.sort(function(){return Math.random()-0.5;});var k=Math.floor(gone.length/2+Math.random()*0.99*(gone.length%2)),t=Date.now()+HEAL*(perk('toughness',25)?0.5:1);

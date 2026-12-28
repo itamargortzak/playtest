@@ -30,7 +30,22 @@ create table if not exists public.dw_saves(
   code text unique, data text, level int not null default 1, saved timestamptz not null default now(),
   prev text, prev_level int);  -- prev: the game before a restart, kept for emergencies
 
--- Nobody touches the tables directly. The game may only call dw_sync, dw_attack, dw_look and dw_restore below.
+-- FRIENDS: a asked b. ok = both agreed. GIFTS: picked up by the other phone, up to 3 a day per friend.
+create table if not exists public.dw_friends(
+  a uuid not null references public.dw_players(id) on delete cascade, b uuid not null references public.dw_players(id) on delete cascade,
+  ok boolean not null default false, at timestamptz not null default now(), primary key (a, b));
+create index if not exists dw_friends_b on public.dw_friends(b);
+create table if not exists public.dw_gifts(
+  id bigint generated always as identity primary key,
+  giver uuid not null references public.dw_players(id) on delete cascade, taker uuid not null references public.dw_players(id) on delete cascade,
+  kind text not null, at timestamptz not null default now(), taken boolean not null default false);
+create index if not exists dw_gifts_taker on public.dw_gifts(taker, taken);
+create index if not exists dw_gifts_giver on public.dw_gifts(giver, taker, at);
+alter table public.dw_friends enable row level security;
+alter table public.dw_gifts enable row level security;
+revoke all on public.dw_friends, public.dw_gifts from public, anon, authenticated;
+
+-- Nobody touches the tables directly. The game may only call dw_sync, dw_attack, dw_crew, dw_look and dw_restore below.
 alter table public.dw_players enable row level security;
 alter table public.dw_fights enable row level security;
 alter table public.dw_saves enable row level security;
@@ -93,6 +108,26 @@ create or replace function public.dw_hash(t text) returns text
 language sql immutable set search_path = public, pg_temp as
 $$ select encode(sha256(convert_to(coalesce(t, ''), 'UTF8')), 'hex') $$;
 
+-- The code inside my invite link. Whoever opens it becomes my friend without asking.
+create or replace function public.dw_invite(p public.dw_players) returns text
+language sql stable set search_path = public, pg_temp as
+$$ select left(dw_hash(p.id::text || 'invite' || p.joined::text), 12) $$;
+
+create or replace function public.dw_pals(x uuid, y uuid) returns boolean
+language sql stable set search_path = public, pg_temp as
+$$ select exists(select 1 from dw_friends where ok and ((a = x and b = y) or (a = y and b = x))) $$;
+
+-- My people: friends (with how many gifts I can still send each today), who asked me, who I asked, and gifts waiting
+create or replace function public.dw_social(me public.dw_players) returns jsonb
+language sql stable set search_path = public, pg_temp as $$
+  select jsonb_build_object('invite', dw_invite(me),
+    'friends', (select coalesce(jsonb_agg(dw_card(me, p) || jsonb_build_object('left', 3 - least(3, (select count(*) from dw_gifts g where g.giver = me.id and g.taker = p.id and g.kind <> 'welcome' and g.at > now() - interval '24 hours'))) order by p.seen desc), '[]')
+      from dw_players p where p.id in (select case when f.a = me.id then f.b else f.a end from dw_friends f where f.ok and me.id in (f.a, f.b))),
+    'asks', (select coalesce(jsonb_agg(dw_card(me, p)), '[]') from (select q.* from dw_players q join dw_friends f on f.a = q.id where f.b = me.id and not f.ok order by f.at desc limit 20) p),
+    'asked', (select coalesce(jsonb_agg(b), '[]') from dw_friends where a = me.id and not ok),
+    'gifts', (select coalesce(jsonb_agg(jsonb_build_object('id', g.id, 'kind', g.kind, 'from', p.id, 'who', p.name, 'ego', p.ego) order by g.id), '[]')
+      from (select * from dw_gifts where taker = me.id and not taken order by id limit 40) g join dw_players p on p.id = g.giver)) $$;
+
 -- Saves my numbers. First call creates the player; after that the secret must match.
 create or replace function public.dw_save(p_id uuid, p_secret text, s jsonb, p_ack bigint[]) returns public.dw_players
 language plpgsql security definer set search_path = public, pg_temp as $$
@@ -132,7 +167,7 @@ begin
       prev = case when excluded.level < o.level then o.data else o.prev end,
       prev_level = case when excluded.level < o.level then o.level else o.prev_level end;
   end if;
-  return jsonb_build_object('saved', (select extract(epoch from saved) from dw_saves where id = me.id),
+  return jsonb_build_object('social', dw_social(me), 'saved', (select extract(epoch from saved) from dw_saves where id = me.id),
     'me', dw_card(me, me) || jsonb_build_object('rank', 1 + (select count(*) from dw_players where score > me.score), 'players', (select count(*) from dw_players),
       'shield', greatest(0, round(extract(epoch from me.shield_until - now())))),
     'fights', (select coalesce(jsonb_agg(dw_fight(f, me.id) order by f.id), '[]') from
@@ -169,6 +204,39 @@ begin
   return jsonb_build_object('fight', dw_fight(f, me.id));
 end $$;
 
+-- Friends and gifts. what: add, join (from an invite link), no (refuse or remove), gift, took
+create or replace function public.dw_crew(p_id uuid, p_secret text, p_what text, p_target uuid default null, p_x text default '') returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare me dw_players; them dw_players; why text := '';
+begin
+  select * into me from dw_players where id = p_id for update; -- one thing at a time per player
+  if me.id is null or me.secret <> dw_hash(p_secret) then raise exception 'bad secret'; end if;
+  select * into them from dw_players where id = p_target;
+  if p_what = 'took' then
+    update dw_gifts set taken = true where taker = me.id and id = any(string_to_array(regexp_replace(coalesce(p_x, ''), '[^0-9,]', '', 'g'), ',')::bigint[]);
+  elsif them.id is null or them.id = me.id then why := 'gone';
+  elsif p_what in ('add', 'join') and not dw_pals(me.id, them.id) then
+    if (select count(*) from dw_friends where ok and me.id in (a, b)) >= 200 or (select count(*) from dw_friends where ok and them.id in (a, b)) >= 200 then why := 'full';
+    elsif exists(select 1 from dw_friends where a = them.id and b = me.id) or (p_what = 'join' and p_x = dw_invite(them)) then
+      delete from dw_friends where a = me.id and b = them.id;
+      insert into dw_friends(a, b, ok) values (them.id, me.id, true) on conflict (a, b) do update set ok = true;
+      -- a brand new player who came through a link: both get a welcome gift, once
+      if p_what = 'join' and me.joined > now() - interval '2 days' and not exists(select 1 from dw_gifts where kind = 'welcome' and taker = me.id) then
+        insert into dw_gifts(giver, taker, kind) values (me.id, them.id, 'welcome'), (them.id, me.id, 'welcome');
+      end if;
+    elsif (select count(*) from dw_friends where a = me.id and not ok) >= 30 then why := 'full';
+    else insert into dw_friends(a, b) values (me.id, them.id) on conflict do nothing; end if;
+  elsif p_what = 'no' then delete from dw_friends where (a = me.id and b = them.id) or (a = them.id and b = me.id);
+  elsif p_what = 'gift' then
+    if not dw_pals(me.id, them.id) then why := 'gone';
+    elsif p_x not in ('cash', 'dope', 'gear', 'soup') then why := 'gone';
+    elsif (select count(*) from dw_gifts where giver = me.id and taker = them.id and kind <> 'welcome' and at > now() - interval '24 hours') >= 3 then why := 'three';
+    elsif (select count(*) from dw_gifts where taker = them.id and at > now() - interval '24 hours') >= 60 then why := 'pile';
+    else insert into dw_gifts(giver, taker, kind) values (me.id, them.id, p_x); end if;
+  end if;
+  return dw_social(me) || jsonb_build_object('why', why);
+end $$;
+
 -- Look at somebody's gear and trophies (what their profile shows)
 create or replace function public.dw_look(p_target uuid) returns jsonb
 language sql stable security definer set search_path = public, pg_temp as
@@ -186,11 +254,11 @@ begin
   return jsonb_build_object('id', s.id, 'save', s.data);
 end $$;
 
-revoke all on function public.dw_hash(text), public.dw_num(jsonb, text, float8), public.dw_text(jsonb, text, int), public.dw_gear(jsonb), public.dw_owes(uuid, uuid),
+revoke all on function public.dw_hash(text), public.dw_num(jsonb, text, float8), public.dw_text(jsonb, text, int), public.dw_gear(jsonb), public.dw_invite(public.dw_players), public.dw_pals(uuid, uuid), public.dw_social(public.dw_players), public.dw_owes(uuid, uuid),
   public.dw_block(public.dw_players, public.dw_players), public.dw_loot(public.dw_players, public.dw_players),
   public.dw_card(public.dw_players, public.dw_players), public.dw_fight(public.dw_fights, uuid),
   public.dw_save(uuid, text, jsonb, bigint[]) from public, anon, authenticated;
-revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid) from public;
-grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid) to anon, authenticated;
+revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text) from public;
+grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text) to anon, authenticated;
 notify pgrst, 'reload schema';
 select 'Dope Wars is ready' as result;

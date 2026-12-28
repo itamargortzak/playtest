@@ -12,25 +12,22 @@ function egoArt(id){ // fills whatever box it sits in
 function howTo(e){var h=e.how;return h.cost?fmt(h.cost)+(G.level<h.lvl?', from level '+h.lvl:''):h.boss?'Beat '+RIVAL_FIGHTS[h.boss].stages[2].name:h.need||'';}
 function checkEgos(){if(!G||RUN||modalOpen())return;checkMissions();G.egos=G.egos||{};
   var got=EGOS.filter(function(e){var h=e.how;return !G.egos[e.id]&&(h.boss?(G.fightProgress||{})[h.boss]>=3:h.test&&h.test());});if(!got.length)return;
-  got.forEach(function(e){G.egos[e.id]=1;addLog('New Alter Ego: '+e.name+'.');});save();
-  var e=got[got.length-1],l=pick(VOICE.egonew),more=got.length>1?' You also earned '+got.slice(0,-1).map(function(x){return x.name;}).join(', ')+'.':'';
-  showModal(fill(l[0],{n:e.name}),fill(l[1],{n:e.name})+more,[{label:l[2],cls:''},{label:'Become '+e.name,cls:'p',cb:function(){beEgo(e.id);}}].reverse(),{art:'<div class="egobig">'+egoArt(e.id)+'</div>',out:'win'});}
+  G.egoNew=G.egoNew||{};got.forEach(function(e){G.egos[e.id]=1;G.egoNew[e.id]=1;addLog('New Alter Ego: '+e.name+'.');});save();updateBar();} // the profile picture flashes until you look
+function newEgos(){return Object.keys((G&&G.egoNew)||{});}
 function beEgo(id){G.ego=id;save();render();updateBar();if(NET.on)netSync();}
-function tapEgo(id){
-  var e=ego(id),h=e.how,b=[],mine=owned(e),pic_={art:'<div class="egobig">'+egoArt(id)+'</div>',out:'win'};
-  if(mine){if(myEgo()===id)return;beEgo(id);return;}
-  if(!h.cost){showModal(e.name,'You can\'t buy this one. '+howTo(e)+', and it\'s yours for good.',[{label:'On It',cls:'p'}],pic_);return;}
-  if(G.level<h.lvl){showModal(e.name,'Come back at level '+h.lvl+'. Right now it would look like a costume.',[{label:'Ouch'}],pic_);return;}
-  if(G.cash<h.cost){say('broke',{x:fmt(h.cost)});return;}
-  showModal('Become '+e.name+'?',e.line+' It costs '+fmt(h.cost)+' and jail can\'t take it.',[{label:'Pay '+fmt(h.cost),cls:'p',cb:function(){if(G.cash<h.cost)return;G.cash-=h.cost;G.egos=G.egos||{};G.egos[id]=1;addLog('Became '+e.name+' for '+fmt(h.cost)+'.');beEgo(id);}},{label:'Not Now'}],pic_);}
-function renderEgos(el){
-  var card=function(e){var m=owned(e),on=myEgo()===e.id;
-    return '<button class="egoc'+(on?' on':m?'':' no')+'" id="ego-'+e.id+'" onclick="tapEgo(\''+e.id+'\')"><div class="egof">'+egoArt(e.id)+'</div><b>'+e.name+'</b><small>'+(on?'This is you':m?'Tap to become':howTo(e))+'</small></button>';};
-  var g=function(t,l){return l.length?'<div class="stitle">'+t+'</div><div class="egos">'+l.map(card).join('')+'</div>':'';};
-  var me=ego(myEgo());
-  el.innerHTML='<div class="stitle">Alter ego</div><div class="egome"><div class="egof">'+egoArt(me.id)+'</div><div><b>'+me.name+'</b><p>'+me.line+'</p><button class="btn sm" onclick="showMe()">See your profile</button></div></div>'+
-    '<div class="note">This is who people see on the scoreboard and when you kick their door in. Looks only. The best ones can\'t be bought.</div>'+
-    g('Yours',EGOS.filter(owned))+g('Earn it',EGOS.filter(function(e){return !owned(e)&&!e.how.cost;}))+g('Buy it',EGOS.filter(function(e){return !owned(e)&&e.how.cost;}));}
+// The picker opens from any picture of you. One tap to look, one tap to become.
+var PICK=null;
+function pickEgo(id){PICK=id||newEgos()[0]||myEgo();showModal('Alter Ego','',[{label:'Done',cls:'p'}],{stats:'<div id="egoPick">'+egoPickBody()+'</div>',out:'win'});}
+function lookEgo(id){PICK=id;var e=document.getElementById('egoPick'),y=e.querySelector('.epg').scrollTop;e.innerHTML=egoPickBody();e.querySelector('.epg').scrollTop=y;}
+function egoPickBody(){
+  var e=ego(PICK),h=e.how,m=owned(e),on=myEgo()===e.id,b='';if(G.egoNew&&G.egoNew[e.id]){delete G.egoNew[e.id];save();updateBar();}
+  if(on)b='<em>This is you</em>';else if(m)b='<button class="btn sm p" onclick="beEgo(\''+e.id+'\');lookEgo(\''+e.id+'\')">Become</button>';
+  else if(!h.cost)b='<em class="no">'+howTo(e)+'</em>';else if(G.level<h.lvl)b='<em class="no">Level '+h.lvl+', '+fmt(h.cost)+'</em>';
+  else b='<button class="btn sm p" '+(G.cash<h.cost?'disabled':'')+' onclick="buyEgo(\''+e.id+'\')">'+fmt(h.cost)+'</button>';
+  var cell=function(x){var o=owned(x);return '<button class="epc'+(x.id===PICK?' on':'')+(o?'':' no')+(G.egoNew&&G.egoNew[x.id]?' new':'')+'" onclick="lookEgo(\''+x.id+'\')" aria-label="'+x.name+'">'+egoArt(x.id)+(myEgo()===x.id?'<i>\u2713</i>':'')+'</button>';};
+  return '<div class="epTop"><div class="egof">'+egoArt(e.id)+'</div><div><b>'+e.name+'</b><p>'+e.line+'</p>'+b+'</div></div><div class="epg">'+EGOS.filter(owned).concat(EGOS.filter(function(x){return !owned(x);})).map(cell).join('')+'</div>'+
+    '<button class="btn sm" style="width:100%;margin-top:8px" onclick="document.getElementById(\'mwrap\').classList.remove(\'open\');showMe()">See your profile</button>';}
+function buyEgo(id){var h=ego(id).how;if(owned(ego(id))||!h.cost||G.level<h.lvl||G.cash<h.cost)return;G.cash-=h.cost;G.egos=G.egos||{};G.egos[id]=1;addLog('Became '+ego(id).name+' for '+fmt(h.cost)+'.');beEgo(id);lookEgo(id);}
 
 /* ── profiles ── */
 function gearNow(){var o={};Object.keys(G.inv).forEach(function(k){if(G.inv[k]>0)o[k]=G.inv[k];});return o;}
@@ -47,7 +44,7 @@ function showMe(){var p=NET.on&&NET.board&&findPlayer(netId().id),x=Object.assig
 openProfile=function(id){
   var p=findPlayer(id);if(!p)return;if(id===netId().id)return showMe();
   var x=(p.block?'<div class="note" style="text-align:center">'+WHY[p.block]+'</div>':(p.owes?'<div class="owes" style="text-align:center">Robbed you. Payback is double</div>':'')+oddsBar(Math.round(100*odds(totalPower(),p.defense)))),b=[];
-  if(!p.block)b.push({label:p.owes?'Revenge':'Attack',cls:p.owes?'d':'s',cb:function(){attackPlayer(id);}});b.push({label:'Leave It'});
+  if(!p.block)b.push({label:p.owes?'Revenge':'Attack',cls:p.owes?'d':'s',cb:function(){attackPlayer(id);}});palButtons(p).forEach(function(z){b.push(z);});b.push({label:'Leave It'});
   showModal(p.name,'',b,{stats:profileBody(p,null,x),out:'win'});
   var put=function(h){var e=document.getElementById('pwall');if(e&&modalOpen()&&document.getElementById('mT').textContent===p.name)e.innerHTML=h;};
   netPost('dw_look',{p_target:id}).then(function(g){put(wall(g&&typeof g==='object'?g:{}));}).catch(function(e){put('<div class="ptl">'+(/PGRST202/.test(e.message)?'His gear shows up here once the server is updated.':'Curtains closed. Try again in a bit.')+'</div>');});};
@@ -55,7 +52,9 @@ var _nsE=netStats;netStats=function(){var s=_nsE();s.ego=myEgo();s.gear=gearNow(
 // faces everywhere
 function faceOf(p){return ego(p.ego)?p.ego:EGOS[parseInt(p.id.slice(0,4),16)%4].id;}
 
-var _rE=render;render=function(){if(G&&currentTab==='ego'){renderEgos(document.getElementById('main'));checkEgos();return;}var x=_rE.apply(this,arguments);checkEgos();return x;};
+var _rE=render;render=function(){var x=_rE.apply(this,arguments);checkEgos();return x;};
 var _rhE=renderHome;renderHome=function(el){_rhE(el);var l=el.querySelector('.hero .line');if(!l)return;var p=l.querySelector('p');if(p)p.remove();
-  l.insertAdjacentHTML('afterbegin','<button class="mem me" onclick="navTo(\'ego\')" aria-label="Your Alter Ego">'+egoArt(myEgo())+'</button>');};
-var _ubE=updateBar;updateBar=function(){var r=_ubE.apply(this,arguments);var e=document.getElementById('whoEgo');if(G&&e&&e.getAttribute('data-e')!==myEgo()){e.setAttribute('data-e',myEgo());e.innerHTML=egoArt(myEgo());}return r;};
+  l.insertAdjacentHTML('afterbegin','<button class="mem me" onclick="pickEgo()" aria-label="Change your Alter Ego">'+egoArt(myEgo())+'</button>');};
+var _ubE=updateBar;updateBar=function(){var r=_ubE.apply(this,arguments);if(!G)return r;
+  ['whoEgo','meBtn'].forEach(function(id){var e=document.getElementById(id);if(e&&e.getAttribute('data-e')!==myEgo()){e.setAttribute('data-e',myEgo());e.innerHTML=egoArt(myEgo());}if(e)e.classList.toggle('new',newEgos().length>0);});
+  var c=document.getElementById('qC');var n=fmt(G.cash).length;c.classList.toggle('long',n>10&&n<13);c.classList.toggle('xlong',n>12);return r;};

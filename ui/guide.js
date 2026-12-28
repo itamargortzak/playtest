@@ -46,8 +46,10 @@ function guides(){
 
 function follow(g){
   if(!sideDocked())closeSide();
+  if(g.go){g.go();return;}
   if(g.pre)g.pre();
   if(g.tab==='skills')openSkills();else showTab(g.tab);
+  if(g.post)g.post();
   SPOT={g:g,until:Date.now()+12000};
   setTimeout(function(){light(true);},120);
 }
