@@ -1,6 +1,6 @@
 /* ECONOMY: dope, skills, crew losses, police, facilities and jobs. Loaded after balance.js. All the numbers are at the top of each part. */
 
-function tutOn(){return !!G&&G.tut>0;} // the tutorial is running: nothing bad happens
+function tutOn(){return !!G&&G.tut>0&&!G.tutB&&G.level<4;} // the tutorial is running: nothing bad happens
 
 /* ── BAD LUCK ── costs a share of what you carry, but never reaches past about one day of income. Getting rich is not a crime. */
 function dayCash(){return 2000+1500*Math.pow(G.level,3.3);}

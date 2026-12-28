@@ -158,7 +158,10 @@ function caughtCost(j){var k=Math.min(3,1+timesCaught(j));
   
   crew:j.bustType==='law'?0:Math.min(G.crew,Math.ceil((j.reqCrew||0)*0.2*k)),inf:j.fallback?k:Math.round((2+(j.reward.inf||0))*k),jail:j.bustType==='law'&&j.lvl>=10&&k>1};}
 overreachInfHit=function(j){return caughtCost(j).inf;};
-function caughtResolve(j){var c=caughtCost(j);G.jobCaught[j.id].push(Date.now());
+// Armor and a fast ride get you out sometimes. The spot stays hot either way.
+function caughtChance(j){var law=j.bustType==='law';return (law?0.10:0.15)+(law?0.25:0.40)*jobArmor(j)+(law&&ITEMS.some(function(i){return i.cat==='vehicle'&&i.lvl<27&&G.inv[i.id];})?0.10:0);}
+function caughtEscape(j){clearConflict();G.caughtEnd=['caughtwin',j.name];addLog('They were waiting at '+j.name+'. You got out clean.');}
+function caughtResolve(j){G.caughtEnd=[j.bustType==='law'?'caughtlaw':'caughtbiz',j.name];var c=caughtCost(j);G.jobCaught[j.id].push(Date.now());
   if(c.jail)goToJail();else{clearConflict();if(j.bustType==='law')G.dope={};}
   G.cash-=c.cash;if(c.crew)loseCrewN(c.crew);G.streak=0;G.infPenalty=(G.infPenalty||0)+c.inf;
   addLog((j.bustType==='law'?'BUSTED on ':'CLAPPED BACK on ')+j.name+'. Lost '+fmt(c.cash)+(c.crew?', '+c.crew+' crew':'')+(c.jail?', all shop gear':'')+' (-'+c.inf+' inf).');}

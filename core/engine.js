@@ -1456,27 +1456,25 @@ function triggerOverreach(job) {
     title = '\uD83D\uDEA8 THEY WERE WAITING';
     story = 'You went back to ' + job.name.toLowerCase() + ' one too many times. They saw the pattern coming a mile off. '
           + 'Unmarked cars boxed you in before you reached the door — feds, detectives, a full task force built on weeks of watching you repeat yourself. '
-          + 'There is no talking your way out and no fight to win. The cuffs are already out.';
-    outcomeLabel = 'Take the Fall';
+          + 'There is no talking your way out of this one. The cuffs are already out, and the only gap is the one behind you.';
+    outcomeLabel = 'Run for it';
     resolve = function(){ overreachLawResolve(job); };
   } else {
     title = '\uD83D\uDD2A THE STREET BITES BACK';
     story = 'You hit ' + job.name.toLowerCase() + ' so many times the whole block knows your face. '
           + 'This time they were ready — owners, their cousins, every local you ever robbed, armed and waiting in the dark. '
           + 'It was never going to be a robbery. It was an ambush, and you walked right into it.';
-    outcomeLabel = 'Face the Ambush';
+    outcomeLabel = 'Fight your way out';
     resolve = function(){ overreachBizResolve(job); };
   }
 
-  var stats = '<span style="color:var(--ink3)">Your Defense:</span> <strong style="color:var(--gold3)">' + fmtN(totalDefense()) + '</strong>'
-            + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Force against you:</span> <strong style="color:var(--red2)">' + fmtN(enemyPower) + '</strong>'
-            + ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Cred at stake:</span> <strong style="color:var(--red2)">-' + overreachInfHit(job) + ' INF</strong>'
-            + (function(c){return ' &nbsp;|&nbsp; <span style="color:var(--ink3)">Costs you:</span> <strong style="color:var(--red2)">'+fmt(c.cash)+(c.crew?', '+c.crew+' crew':'')+(c.jail?', jail and all shop gear':'')+'</strong>';})(caughtCost(job))
-            + ' &nbsp;|&nbsp; <strong style="color:var(--red2)">NO WAY OUT</strong>';
-
+  var p = caughtChance(job), c = caughtCost(job), risk = [];
+  if (c.cash) risk.push(fmt(c.cash)); if (c.crew) risk.push(c.crew + ' crew'); if (isLaw) risk.push('your dope'); if (c.jail) risk.push('all shop gear'); risk.push(c.inf + ' inf');
+  var stats = '<span style="color:var(--ink3)">If it goes wrong you lose:</span> <strong style="color:var(--red2)">' + risk.join(', ') + '</strong>';
   setConflict(scene);
-  showModal(title, '', [{label: outcomeLabel, cls:'d', cb: function(){ resolve(); save(); updateBar(); render(); }}],
-    {art: getFightArt(scene), story: story, stats: stats});
+  showModal(title, '', [{label: outcomeLabel + ' (' + Math.round(100 * p) + '% you get out)', cls:'d', cb: function(){
+    if (Math.random() < p) caughtEscape(job); else resolve();
+    save(); updateBar(); render(); }}], {art: getFightArt(scene), story: story, stats: stats});
 }
 
 function policeInteraction(dealValue) {
@@ -2533,11 +2531,13 @@ function triggerInterpolEncounter() {
   setConflict('interpol');
   showModal(
     'INTERPOL OPERATION',
-    'International authorities have been tracking your global operation. An Interpol task force has moved in. Your defense: ' + fmtN(myDef) + ' against their ' + fmtN(rivalPower) + '. Win chance: ' + Math.round(winChance*100) + '%.',
+    '',
     [
       {label:'FIGHT THE TASK FORCE', cls:'d', cb:function(){ clearConflict(); resolveInterpolFight(winChance); }},
       {label:'SURRENDER — Jail + Massive Fine', cls:'', cb:function(){ clearConflict(); resolveInterpolJail(); }}
-    ]
+    ],
+    {art: getFightArt('interpol_facility'), story: 'International authorities have been tracking your global operation. An Interpol task force has moved in.',
+     stats: '<span style="color:var(--ink3)">Your Defense:</span> <strong>' + fmtN(myDef) + '</strong> &nbsp;|&nbsp; <span style="color:var(--ink3)">Task force:</span> <strong style="color:var(--red2)">' + fmtN(rivalPower) + '</strong> &nbsp;|&nbsp; <span style="color:var(--ink3)">Win chance:</span> <strong style="color:var(--gold3)">' + Math.round(winChance*100) + '%</strong>'}
   );
 }
 

@@ -1,6 +1,6 @@
 /* ONLINE: scoreboard and fights between real players. The server (server/setup.sql) rolls every fight and enforces the limits.
    With online-config.js empty, or no internet, the game simply plays on its own. */
-var VERSION=14;
+var VERSION=15;
 var NET={on:!!(typeof ONLINE!=='undefined'&&ONLINE.url&&ONLINE.key),state:'',me:null,board:null,targets:[],owed:[],shown:[],ack:[],busy:false,again:false,fighting:false};
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return [].slice.call(a);}
 function hex(n){return rnd(n).map(function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}

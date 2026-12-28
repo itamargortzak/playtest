@@ -526,3 +526,13 @@ body:not(.playing) #header{display:none}
 #coach button{background:none;border:0;color:var(--ink2);font-size:13px;padding:10px;cursor:pointer;text-decoration:underline}
 body:has(#coach) #main{padding-bottom:150px}
 @media (min-width:1000px){.side-open #coach{left:196px}}
+
+/* outcome windows: the encounter's picture, tagged with how it ended, and what it cost */
+.oart{position:relative;overflow:hidden;border-radius:4px}.oart img.own{display:block;width:100%;aspect-ratio:12/5;object-fit:cover}
+.oart>div:first-child{border:0!important;box-shadow:none!important}
+.oart.loss>:first-child{filter:grayscale(1) contrast(1.15) brightness(.6)}.oart.away>:first-child{filter:saturate(.55) brightness(.75)}
+.tagw{position:absolute;right:12px;top:8px;font-family:var(--fc);font-size:36px;line-height:1.1;transform:rotate(-7deg);transform-origin:right top;color:var(--green)}
+.oart.loss .tagw{color:#ff5c7a}.oart.away .tagw{color:#ffd166}
+.stand{position:relative}.stand .sprs{position:absolute;left:12px;top:0;bottom:26px;display:flex;align-items:center;gap:8px}
+.ledger{display:flex;gap:14px}.lgc{flex:1;min-width:0}.lgc>span{display:block;font-size:12.5px;color:var(--ink3);margin-bottom:4px}
+.lg{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px}.lg.up b{color:var(--green)}.lg.dn b{color:#ff7d95}.lg i{display:block;font-style:normal;font-weight:500;font-size:11.5px;color:var(--ink3)}

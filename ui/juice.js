@@ -21,7 +21,7 @@ updateBar=function(){
 var BAD=/BEATEN|PUSHED BACK|BEHIND BARS|DEFEAT|SEIZED|WEASELED|JOB FAILED|FULL AUDIT/,HOT=/JUMPED|WAITING|BITES BACK|BUSTED|INTERPOL|IRS/,WIN=/VICTORY|EXPANDED|CLAIMED|HELD/;
 var _showJ=_show;
 _show=function(t,b,n,o){
-  _showJ(t,b,n,o);var m=document.querySelector('#mwrap .modal'),bad=BAD.test(t),hot=HOT.test(t),win=WIN.test(t);
+  _showJ(t,b,n,o);var m=document.querySelector('#mwrap .modal'),k=o&&o.out,bad=k?k==='loss':BAD.test(t),hot=!k&&HOT.test(t),win=k?k==='win':WIN.test(t);
   m.classList.remove('shake','pop');void m.offsetWidth;m.scrollTop=0;
   if(bad||hot){m.classList.add('shake');playSound(/BUSTED|WAITING|INTERPOL|IRS/.test(t)?'siren':bad?'hit':'jumped');}
   else if(win){m.classList.add('pop');playSound('win');}
