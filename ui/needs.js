@@ -6,7 +6,7 @@ function needCash(n){return need('money','Cash',G.cash,n,'',true);}
 function needItem(id,n){var it=ITEMS.find(function(x){return x.id===id;})||SPECIAL_ITEMS[id]||{name:id};return need(id,it.name,G.inv[id]||0,n,'getIt(\''+id+'\')');}
 function needCrew(t,n){var c=CREW_TYPES.find(function(x){return x.id===t;})||{name:'Crew'},r=G.crewRoster||{};return need(t,c.name,r[t]||0,n,'getMan(\''+t+'\')');}
 function needDope(d,n){return need(d,DRUGS.find(function(x){return x.id===d;}).name,G.dope[d]||0,n,'showTab(\'deal\')');}
-function needLevel(n){return G.level>=n?'':'<span class="req no lvl"><span class="ring"><b>'+n+'</b></span><span>Level <b>'+n+'</b></span></span>';}
+function needLevel(n){return G.level>=n?'':'<span class="req no rlv"><span class="ring"><b>'+n+'</b></span><span>Level <b>'+n+'</b></span></span>';}
 function needs(a){a=a.filter(Boolean);return a.length?'<div class="reqs">'+a.join('')+'</div>':'';}
 function getIt(id){var it=ITEMS.find(function(x){return x.id===id;});if(!it)return;document.getElementById('mwrap').classList.remove('open');follow({tab:'inv',pre:function(){invTab=it.cat;},find:function(){return document.querySelector('#main [onclick*="doBuyItem(\''+id+'\'"]');}});}
 function getMan(t){document.getElementById('mwrap').classList.remove('open');follow({tab:'crew',find:function(){return document.querySelector('[data-hire='+(CREW_TYPES.some(function(c){return c.id===t;})?t:'thug')+']');}});}

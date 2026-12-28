@@ -2,11 +2,11 @@
 var _gH=guides;guides=function(){
   var out=_gH(),loud=[],calm=[];function q(s){return function(){return document.querySelector(s);};}
   // projects
-  var nx=projectNextSlot();if(nx){var d=projectDef(nx.pid),ti=nx.tierIdx!==undefined?nx.tierIdx:projectTier(nx.pid),t=d.tiers[ti],pf=function(){setProjectStep('project',nx.pid);};
+  var nx=projectNextSlot();if(nx){var d=projectDef(nx.pid),ti=nx.tierIdx!==undefined?nx.tierIdx:projectTier(nx.pid),t=d.tiers[ti];
     if(t){var miss=projectMissingReqs(nx.pid,ti),lv=t.unlockLvl||1;
-      if(!miss.length)loud.push({tab:'projects',text:t.name+' is ready to build',find:q('#main .btn.p[data-pid]'),loud:true,post:pf});
-      else if(G.level>=lv)calm.push({tab:'projects',text:'Next project, '+t.name+': '+miss[0].replace(/^Need/,'need'),find:q('#main .card'),post:pf});
-      else if(G.level>=lv-3)calm.push({tab:'projects',text:t.name+' opens at level '+lv+'. Start saving for it',find:q('#main .card'),post:pf});}}
+      if(!miss.length)loud.push({tab:'projects',text:t.name+' is ready to build',find:q('#proj-'+nx.pid+' .btn.p'),loud:true});
+      else if(G.level>=lv)calm.push({tab:'projects',text:'Next project, '+t.name+': '+miss[0].replace(/^Need/,'need'),find:q('#proj-'+nx.pid+' .nxt')});
+      else if(G.level>=lv-3)calm.push({tab:'projects',text:t.name+' opens at level '+lv+'. Start saving for it',find:q('#proj-'+nx.pid+' .nxt')});}}
   // facilities
   FACILITIES.some(function(f){var s=(G.facilities||{})[f.id],b='#fac-'+f.id+' ';
     if(!s){if(!facilityUnlocked(f)||G.level<f.unlockLvl)return false;var c=(f.build||0),man=hasCrewFor(facilityNextCrewReq(f,null));

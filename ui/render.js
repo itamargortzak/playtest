@@ -19,10 +19,10 @@ function renderHome(el) {
   var cat = function(cs){return ITEMS.filter(function(i){return cs.indexOf(i.cat)>=0;}).map(function(i){return i.id;});};
   el.innerHTML =
     '<div class="hero"><div class="sky">'+(SKIES[G.country]||'')+'</div><div class="ht"><b>'+G.city+'</b><span>'+rankName()+(G.cartel?', head of '+G.cartel.name:'')+'</span></div>'+
-      '<div class="line">'+(line||'<p>Just you out here for now. Hire somebody.</p>')+'</div></div>'+
+      '<div class="line"></div></div>'+
     '<div class="tiles">'+tile('Crew',G.crew+' / '+crewCap(),'crew')+tile('Influence',fmtN(totalInfluence()),'inv')+tile('Attack',fmtN(totalAttack()),'inv')+tile('Dope',fmtN(dopeHeld())+' / '+fmtN(totalStorage()),'deal')+'</div>'+
     '<div class="xpl"><span>'+fmtN(G.xp)+' of '+fmtN(G.xpNext)+' XP to level '+(G.level+1)+'</span><div class="xbar"><div class="xfill" style="width:'+Math.min(100,100*G.xp/G.xpNext)+'%"></div></div></div>'+
-    shelf('Trophies',Object.keys(SPECIAL_ITEMS),true)+shelf('Rides',cat(['vehicle']))+shelf('Guns and armor',cat(['weapon','armor']))+shelf('Assets',cat(['asset','storage','special']))+
+    shelf('Trophies',Object.keys(SPECIAL_ITEMS),true)+'<div class="stitle">Your crew</div>'+(line?'<button class="crewl" onclick="navTo(\'crew\')">'+line+'</button>':'<div class="note">Just you out here for now. Hire somebody.</div>')+shelf('Rides',cat(['vehicle']))+shelf('Guns and armor',cat(['weapon','armor']))+shelf('Assets',cat(['asset','storage','special']))+
     '<div class="stitle">Word on the street</div>'+
     (G.log.slice(0,8).map(function(l){return '<div class="note">'+l.msg+'</div>';}).join('')||'<div class="note">Quiet. Too quiet.</div>')+
     '<div class="note">'+(G.buyoffs.status[G.city]?'The cops in '+G.city+' work for you.':'The cops in '+G.city+' are still honest. Mostly.')+'</div>';
