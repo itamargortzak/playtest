@@ -140,9 +140,10 @@ function renderDeal(el) {
       html += '<div class="cibtn" onclick="' + cityOnclick + '">' +
         '<div style="display:flex;justify-content:space-between;align-items:center">' +
           '<span style="color:var(--ink);font-size:12px">' + city + (boughtOff ? ' <span class="tag ts">IMMUNE</span>' : '') + '</span>' +
-          '<button class="btn sm s" onclick="' + buyoffOnclick + '">Buy Off City &mdash; ' + fmt(G.buyoffs.cost[city]) + '</button>' +
+          '<span style="font-size:12px;color:var(--ink3)">Deal here &rarr;</span>' +
         '</div>' +
         '<div style="font-size:10px;margin-top:4px;line-height:1.8;display:flex;flex-wrap:wrap;gap:2px 6px">' + priceHtml + '</div>' +
+        (boughtOff ? '' : '<button class="buyoff' + (G.cash >= G.buyoffs.cost[city] ? ' can' : '') + '" onclick="' + buyoffOnclick + '">Buy off the police here: ' + fmt(G.buyoffs.cost[city]) + '</button>') +
       '</div>';
     });
     } else if (dealStep === 'deal') {
@@ -166,7 +167,7 @@ function renderDeal(el) {
         '<div class="drow-top">' +
           '<span style="display:flex;align-items:center;gap:7px;min-width:90px;font-size:11px;color:var(--ink);font-weight:500">'+getSprite(d.id, 40)+d.name+'</span>' +
           '<span style="font-family:var(--fh);font-size:16px;color:var(--gold3);min-width:80px">'+fmt(price)+'</span>' +
-          '<span style="font-size:10px;min-width:50px;color:'+(isUp?'var(--green2)':'var(--red2)')+'">'+(isUp?'▲':'▼')+pct+'%</span>' +
+          '<span style="font-size:10px;min-width:50px;color:'+(isUp?'var(--green2)':'var(--red2)')+'">'+(pct?(isUp?'▲':'▼')+pct+'%':'')+'</span>' +
           demandIndicator +
           '<span style="font-size:10px;color:var(--ink3)">Held: '+dopeQty+floodTag(d.id)+'</span>' +
         '</div>' +
@@ -399,7 +400,7 @@ function bjDisplay(hand) {
     var label = bjLabel(v);
     var val = Math.min(v,10);
     var col = (v%2===0)?'var(--red2)':'var(--ink)';
-    return '<span style="display:inline-block;width:32px;height:44px;background:var(--bg4);border:1px solid var(--gold2);border-radius:4px;text-align:center;line-height:44px;font-size:14px;font-family:var(--fh);color:'+col+';margin-right:4px">'+label+'</span>';
+    return '<span style="display:inline-block;width:32px;height:44px;background:var(--bg4);border:1px solid var(--gold2);border-radius:4px;text-align:center;line-height:44px;font-size:18px;font-weight:700;font-family:var(--ff);color:'+col+';margin-right:4px">'+label+'</span>';
   }).join('');
 }
 
@@ -869,7 +870,7 @@ function renderJobs(el) {
     if (a.lvl !== b.lvl) return a.lvl - b.lvl;
     return JOBS.indexOf(a) - JOBS.indexOf(b);
   });
-  var bk={ready:[],need:[],locked:[],done:[]};
+  var bk={ready:[],safe:[],need:[],locked:[],done:[]};
   jobsSorted.forEach(function(j) {
     var locked = G.level < j.lvl;
     var cdUntil = G.jobCooldowns[j.id] || 0;
@@ -940,10 +941,11 @@ function renderJobs(el) {
     btn.onclick = function(){ doRunJob(this.getAttribute('data-jid')); };
     btn.style.marginTop = '8px';
     mc.appendChild(btn);
-    bk[doneOnce?'done':locked?'locked':canRun?'ready':'need'].push(mc);
+    bk[j.fallback?'safe':doneOnce?'done':locked?'locked':canRun?'ready':'need'].push(mc);
   });
-  fold(el,'jr','Ready to run',bk.ready,true);
-  fold(el,'jn','Need crew, gear or time',bk.need,false);
+  fold(el,'jr','Ready to run',bk.ready.reverse(),true); // toughest first
+  fold(el,'js','Always open',bk.safe,!bk.ready.length);
+  fold(el,'jn','Need crew or gear',bk.need,false);
   fold(el,'jl','Locked until you level up',bk.locked,false);
   fold(el,'jd','Finished',bk.done,false);
 }

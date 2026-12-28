@@ -27,6 +27,13 @@ function guides(){
   if(!G.cartel&&!cartelMissing().length)add('cartel','You have what it takes to start a cartel',q('#cartelNameIn'),1);
   var hire=CREW_TYPES.filter(function(c){return G.level>=c.lvl&&c.cost*3<=G.cash;}).pop(),room=cap-G.crew;
   if(hire&&room>=Math.max(1,0.1*cap))add('crew','Room for '+room+' more crew',q('[data-hire='+hire.id+']'),1);
+  // the cheapest piece of gear that opens the most jobs; loud when you have no real job to run
+  var ready=0,opens={};
+  JOBS.forEach(function(j){if(j.honest||j.fallback||G.level<j.lvl||G.crew<j.reqCrew||(j.reward.item&&G.jobsDone.indexOf(j.id)>=0))return;
+    var miss=Object.keys(j.reqItems).filter(function(i){return (G.inv[i]||0)<j.reqItems[i];});
+    if(!miss.length)ready++;else if(miss.length===1)opens[miss[0]]=(opens[miss[0]]||0)+1;});
+  var gear=ITEMS.filter(function(i){return opens[i.id]&&G.level>=i.lvl&&i.cost<=G.cash;}).sort(function(a,b){return opens[b.id]-opens[a.id]||a.cost-b.cost;})[0];
+  if(gear&&!ready)add('inv','Buy a '+gear.name+'. It opens '+opens[gear.id]+' job'+(opens[gear.id]>1?'s':''),q('#main [onclick*="buyItemUI(\''+gear.id+'\'"],#main [onclick*="doBuyItem(\''+gear.id+'\'"]'),1,function(){invTab=gear.cat;});
   // calm advice
   if(G.level<3)add('jobs','Nobody fears you yet. Go run some jobs',q('#main .fold .btn'));
   if(def<0.8*foe&&G.level>=3)add('inv','You\'re food out here: '+fmtN(def)+' defense, they hit with '+fmtN(foe),function(){

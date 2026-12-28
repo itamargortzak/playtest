@@ -2533,7 +2533,7 @@ function triggerInterpolEncounter() {
   setConflict('interpol');
   showModal(
     'INTERPOL OPERATION',
-    'International authorities have been tracking your global operation. An Interpol task force has moved in. Your power: ' + fmtN(myPower) + ' vs ' + fmtN(rivalPower) + '. Win chance: ' + Math.round(winChance*100) + '%.',
+    'International authorities have been tracking your global operation. An Interpol task force has moved in. Your defense: ' + fmtN(myDef) + ' against their ' + fmtN(rivalPower) + '. Win chance: ' + Math.round(winChance*100) + '%.',
     [
       {label:'FIGHT THE TASK FORCE', cls:'d', cb:function(){ clearConflict(); resolveInterpolFight(winChance); }},
       {label:'SURRENDER — Jail + Massive Fine', cls:'', cb:function(){ clearConflict(); resolveInterpolJail(); }}

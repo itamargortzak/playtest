@@ -158,6 +158,10 @@ function initTooltips() {
     tip.style.display = 'none';
   }
 
+  // The screen was redrawn under an open tooltip: close it
+  new MutationObserver(function(){if(current&&!document.contains(current))hide();}).observe(document.getElementById('main'),{childList:true,subtree:true});
+  // On touch there is no "mouse out", so a tapped tooltip goes away by itself
+  var tapT=0;document.addEventListener('touchend',function(){clearTimeout(tapT);tapT=setTimeout(hide,2200);},{passive:true});
   document.addEventListener('mouseover', function(e) {
     var el = e.target.closest && e.target.closest('[data-tip]');
     if (!el || el === current) return;

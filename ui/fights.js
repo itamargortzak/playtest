@@ -7,7 +7,7 @@ function chips(r){
   if(r.cash)h+=c('money','$'+fmtShort(r.cash).replace('$',''),'cash');
   if(r.xp)h+=c('xp',fmtShort(r.xp)+' XP');
   if(r.inf)h+=c('inf','+'+fmtN(r.inf)+' inf');
-  if(r.item){var s=SPECIAL_ITEMS[r.item];h+=c(r.item,s?s.name:r.item,'rare');}
+  if(r.item){var s=SPECIAL_ITEMS[r.item]||ITEMS.find(function(i){return i.id===r.item;});h+=c(r.item,s?s.name:r.item,'rare');}
   return h+'</div>';
 }
 rewardIcons=chips;

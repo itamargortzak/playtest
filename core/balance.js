@@ -153,7 +153,8 @@ function heatChance(j){if(j.honest||j.reward.item)return 0;             // then 
 // Getting caught hurts more each time in the same 24h: 1x, 2x, 3x. The first time is a warning, never jail.
 function timesCaught(j){var n=Date.now();G.jobCaught=G.jobCaught||{};return (G.jobCaught[j.id]=(G.jobCaught[j.id]||[]).filter(function(t){return n-t<24*HOUR;})).length;}
 function caughtCost(j){var k=Math.min(3,1+timesCaught(j));
-  return {cash:Math.min(Math.round(G.cash*0.5),k*(j.baseCash||j.reward.cash||0)),
+  return {cash:j.fallback?0:Math.min(Math.round(G.cash*0.5),k*(j.baseCash||j.reward.cash||0)), // always-open work is the safety net: it never takes your money
+  
   crew:j.bustType==='law'?0:Math.min(G.crew,Math.ceil((j.reqCrew||0)*0.2*k)),inf:j.fallback?k:Math.round((2+(j.reward.inf||0))*k),jail:j.bustType==='law'&&j.lvl>=10&&k>1};}
 overreachInfHit=function(j){return caughtCost(j).inf;};
 function caughtResolve(j){var c=caughtCost(j);G.jobCaught[j.id].push(Date.now());
@@ -175,7 +176,7 @@ function cartelNeeds(){var row=function(l,h,n,t){return '<div class="row"><span 
     return row({guns:'Guns (any kind)',vests:'Vests and body armor',rides:'Cars, bikes and vans'}[g[0]],h,g[1],Math.min(h,g[1])+' / '+g[1]);}).join('');}
 doCreateCartel=function(){
   var miss=cartelMissing();if(miss.length){say('cartelbroke',{x:miss.join(', ')});return;}
-  var e=document.getElementById('cartelNameIn'),name=(e&&e.value.trim())||'Unnamed';
+  var e=document.getElementById('cartelNameIn'),name=(e&&e.value.trim())||G.name+' Cartel';
   G.cash-=CARTEL_CASH;CARTEL_GEAR.forEach(function(g){var n=g[1];g[2].forEach(function(id){var t=Math.min(n,G.inv[id]||0);if(t){G.inv[id]-=t;n-=t;}});});
   G.cartel={name:name,rank:'Founder',wars:0,turf:[]};gainXP(Math.round(0.1*dayXP(G.level)));addLog('Founded cartel: '+name+'.');
   save();updateBar();render();say('cartelup',{x:name},'p');};
