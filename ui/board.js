@@ -13,7 +13,7 @@ function renderBoard(el){
   var h='<div class="stitle">Scoreboard</div>'+netNote(),me=NET.on&&netId().id;
   if(NET.board){
     h+='<div class="note">You\'re number '+NET.me.rank+' of '+NET.me.players+'. Level counts most, but power, defense, influence, bosses and robberies all push you up. Tap a name to size them up.</div><div class="board">'+
-      NET.board.map(function(p,i){return '<button class="prow'+(p.id===me?' me':'')+(p.owes?' owes':'')+'" onclick="openProfile(\''+p.id+'\')"><i>'+(i+1)+'</i><span><b>'+p.name+'</b><small>'+p.title+'</small></span>'+
+      NET.board.map(function(p,i){return '<button class="prow'+(p.id===me?' me':'')+(p.owes?' owes':'')+'" onclick="openProfile(\''+p.id+'\')"><i>'+(i+1)+'</i><u class="egof">'+egoArt(faceOf(p))+'</u><span><b>'+p.name+'</b><small>'+p.title+'</small></span>'+
         (p.ago<180?'<em>Playing now</em>':'')+'<strong>Level '+p.level+'</strong></button>';}).join('')+'</div>'+
       '<button class="btn" style="width:100%;margin-top:12px" onclick="inviteFriends()">Invite friends</button>';
   }
@@ -42,8 +42,8 @@ function playersBlock(){
   var list=NET.owed.filter(function(p){return !p.block;}).concat(NET.shown.map(findPlayer).filter(function(p){return p&&!p.block&&!p.owes;})),sh=NET.me.shield;
   h+=netNote()+'<div class="note">'+(sh>0?'You got robbed, so nobody can touch you for '+(sh>3600?Math.ceil(sh/3600)+'h':Math.ceil(sh/60)+' min')+'. Swing first and that\'s over.':'These are real people. They can hit you while you sleep, and take a tenth of the cash in your pocket.')+'</div>';
   if(!list.length)h+='<div class="note">Nobody worth robbing right now. Everybody is either too small, too fresh or already cleaned out.</div>';
-  h+='<div class="rivals">'+list.map(function(p){var n=parseInt(p.id.slice(0,4),16)%RIVAL_FACES.length;
-    return '<div class="rival'+(p.owes?' rev':'')+'" id="p-'+p.id+'"><div class="face" onclick="openProfile(\''+p.id+'\')">'+getSprite(RIVAL_FACES[n],84)+'</div><div class="rvb"><b class="rn">'+p.name+'</b><div class="pl">Level '+p.level+', '+p.title+'</div>'+
+  h+='<div class="rivals">'+list.map(function(p){
+    return '<div class="rival'+(p.owes?' rev':'')+'" id="p-'+p.id+'"><div class="face" onclick="openProfile(\''+p.id+'\')"><div class="egof">'+egoArt(faceOf(p))+'</div></div><div class="rvb"><b class="rn">'+p.name+'</b><div class="pl">Level '+p.level+', '+p.title+'</div>'+
       (p.owes?'<div class="owes">Robbed you. Payback is double</div>':'')+oddsBar(Math.round(100*odds(totalPower(),p.defense)))+'<div class="loot">Take about '+fmt(p.loot)+'</div></div>'+
       '<button class="btn '+(p.owes?'d':'s')+'" onclick="attackPlayer(\''+p.id+'\')">'+(p.owes?'Revenge':'Attack')+'</button></div>';}).join('')+'</div>';
   if(NET.targets.length>3)h+='<button class="btn" style="width:100%;margin-top:8px" onclick="moreTargets()">Look for others</button>';

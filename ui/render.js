@@ -905,32 +905,21 @@ function renderJobs(el) {
     var btnLabel = locked?('Lvl '+j.lvl+' Req'):doneOnce?'COMPLETED \u2713':overLimit?'\u26A0 TOO HOT':onCooldown?('CD: '+cdMins+'m'):!canRun?'Missing Req':'Run Job';
 
     var mc = document.createElement('div');
-    mc.className = 'mc';
+    mc.className = 'mc job';
     // Match the banner width used by Facilities / Projects / Fights, centered.
     mc.style.maxWidth = '460px';
     mc.style.marginLeft = 'auto';
     mc.style.marginRight = 'auto';
-    var inner = '<div style="display:flex;gap:10px;align-items:flex-start">';
-    // LEFT
-    inner += '<div style="flex:1;min-width:0">';
-    inner += '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:4px">';
-    inner += '<span style="font-size:12px;color:var(--ink)">'+j.name+'</span>';
-    inner += '<span class="tag '+(locked?'tw':'tg')+'">Lvl '+j.lvl+'</span>';
-    if (j.honest) inner += '<span class="tag ts">SAFE</span>';
-    if (j.fallback) inner += '<span class="tag ts">ALWAYS OPEN</span>';
-    if (j.reward.item) inner += '<span class="tag '+(doneOnce?'ts':'tw')+'">'+(doneOnce?'\u2605 CLAIMED':'\u2605 RARE')+'</span>';
-    if (j.risk > 0) inner += '<span class="tag '+riskCls+'">Risk '+Math.round(jr*100)+'%</span>';
-    if (overLimit) inner += '<span class="tag tr">\u26A0 TOO HOT \u2014 LAY LOW 24H</span>';
-    else if (overreachable && !locked && recentRuns(j) > 0) inner += free > 0
+    var tags = '<span class="tag '+(locked?'tw':'tg')+'">Lvl '+j.lvl+'</span>';
+    if (j.honest) tags += '<span class="tag ts">SAFE</span>';
+    if (j.fallback) tags += '<span class="tag ts">ALWAYS OPEN</span>';
+    if (j.reward.item) tags += '<span class="tag '+(doneOnce?'ts':'tw')+'">'+(doneOnce?'\u2605 CLAIMED':'\u2605 RARE')+'</span>';
+    if (j.risk > 0) tags += '<span class="tag '+riskCls+'">Risk '+Math.round(jr*100)+'%</span>';
+    if (overLimit) tags += '<span class="tag tr">\u26A0 TOO HOT, LAY LOW 24H</span>';
+    else if (overreachable && !locked && recentRuns(j) > 0) tags += free > 0
       ? '<span class="tag tw">Quiet for '+free+' more</span>'
       : '<span class="tag tr">'+Math.round(100*heat)+'% they\'re waiting</span>';
-    inner += '</div>';
-    inner += '<div style="font-size:11px;color:var(--ink3);line-height:1.5;margin-bottom:5px">'+j.desc+'</div>';
-    inner += reqChips(j);
-    inner += '</div>';
-    // RIGHT
-    inner += rewardIcons(j.reward);
-    inner += '</div>';
+    var inner = jobBanner(j, tags, locked) + '<div class="jdesc">'+j.desc+'</div>' + reqChips(j) + rewardIcons(j.reward);
     mc.innerHTML = inner;
 
     var btn = document.createElement('button');

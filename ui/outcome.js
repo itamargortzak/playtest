@@ -1,6 +1,6 @@
 /* OUTCOMES: every encounter, job and robbery ends in a second window: same picture frame, what happened, and exactly what you gained and lost.
    Lines are in OUT below: [title, text, button]. {n} is who you met, {c} is where you are.
-   Real pictures: add an image to SCENE_IMAGES under 'out_' + the key (for example out_beaten) and it replaces the placeholder by itself. */
+   Real pictures: put out_<key>.jpg (for example out_beaten.jpg) in the art folder and it replaces the placeholder by itself. */
 var OUT={
  // word on the wall, mood, lines
  held:['WON','win',[["Wrong One To Try","{n} brought friends. You brought better ones. They left a shoe behind and nobody's coming back for it.","Keep The Shoe"],
@@ -72,11 +72,12 @@ function ledger(b){
 
 /* ── the picture: the same scene, changed by how it ended ── */
 function outArt(key,art,word,mood){
-  var own=typeof SCENE_IMAGES!=='undefined'&&SCENE_IMAGES['out_'+key];
-  return '<div class="oart '+mood+'">'+(own?'<img class="own" src="'+own+'" alt="">':art)+(own?'':'<div class="tagw">'+word+'</div>')+'</div>';}
+  var own=sceneFile(key);
+  return '<div class="oart '+mood+'">'+(own?'<img class="own" src="'+own+'" alt="">':art)+'<div class="tagw">'+word+'</div></div>';}
 // jobs and robberies have no scene of their own yet: your skyline with the gear or the face in front
 function stand(ids,label){return '<div class="stand">'+(skylineScene(G.country,label,'','#a855f7')||'')+'<div class="sprs">'+ids.map(function(i){return getSprite(i,52);}).join('')+'</div></div>';}
-function jobArt(j){var ids=Object.keys(j.reqItems||{}).slice(0,3);if(j.reward.item)ids=[j.reward.item];if(ids.length<3&&j.reqCrew)ids.unshift('thug');return stand(ids.length?ids:['money'],j.name);}
+function egoStand(id,label){return '<div class="stand">'+(skylineScene(G.country,label,'','#a855f7')||'')+'<div class="sprs"><div class="egof">'+egoArt(id)+'</div></div></div>';}
+function jobArt(j){var p=pic('job_'+j.id);if(p)return '<div class="stand"><img class="own" src="'+p+'" alt=""></div>';var ids=Object.keys(j.reqItems||{}).slice(0,3);if(j.reward.item)ids=[j.reward.item];if(ids.length<3&&j.reqCrew)ids.unshift('thug');return stand(ids.length?ids:['money'],j.name);}
 
 /* ── the machinery ── */
 var _smO=showModal,_sayO=say,RUN=null,_key=null; // RUN: something is being resolved and its windows are caught
@@ -125,7 +126,7 @@ var _jobO=doRunJob;doRunJob=function(id){
   var had=(G.jobsDone||[]).length;
   resolve({art:jobArt(j),name:j.name},function(){_jobO(id);if(item&&(G.jobsDone||[]).length>had)opt.key='trophy';},opt);};
 var _arO=attackRival;attackRival=function(i){resolve({art:stand([RIVAL_FACES[i]],RIVALS[i][0]),name:RIVALS[i][0]},function(){_arO(i);},{quiet:true});};
-var _nwO=netWon;netWon=function(f){resolve({art:stand([RIVAL_FACES[(f.who||'').length%6]],String(f.who||'').replace(/[<&>"]/g,'')),name:f.who},function(){_nwO(f);},{quiet:true});};
+var _nwO=netWon;netWon=function(f){resolve({art:egoStand(NET.hitEgo||'rookie',String(f.who||'').replace(/[<&>"]/g,'')),name:f.who},function(){_nwO(f);},{quiet:true});};
 var _twO=doTurfWar;doTurfWar=function(c){resolve({art:getFightArt('gang_war'),name:c},function(){_twO(c);},{quiet:true});};
 // Robbed while away: same frame, with what it cost
 function awayWindow(fn,test){var b=snap(),s=showModal;showModal=function(t,x,n,o){if(!test.test(t))return s(t,x,n,o);var bad=G.cash<b.cash;

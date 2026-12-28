@@ -62,6 +62,8 @@ var VOICE={
   ["You And What Army?","A cartel takes {x}. Right now you've got a group chat.","Back To Work"],
   ["Come Back Heavy","The old men looked at what you brought and kept eating. Still missing: {x}.","Yes Sir"]],
  cartelup:[["{x} Is Born","Twenty guns, fifty vests, five rides and a million in cash on the table. Nobody's laughing now, boss.","Take Your Seat"]],
+ egonew:[["{n} Is Yours","You earned a new Alter Ego. Nobody can buy it, and jail can't take it. Put it on and let them wonder.","Later"],
+  ["New Face In Town","People started calling you {n} behind your back. Might as well make it official.","Later"]],
  tutask:[["First Day On The Block","Nobody knows you, nobody fears you, and you owe your cousin money. Want somebody to walk you around? It takes a minute."]],
  tutend:[["That's The Business","Buy where it grows, sell where it doesn't, and watch your back. At level 5 people start coming for your money, so buy armor before they do. The bar at the bottom always knows what's next.","Let Me Cook"]],
  talkwin:[

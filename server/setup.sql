@@ -10,6 +10,9 @@ create table if not exists public.dw_players(
   wins int not null default 0, losses int not null default 0, robbed int not null default 0,
   shield_until timestamptz not null default now(), joined timestamptz not null default now(), seen timestamptz not null default now());
 
+alter table public.dw_players add column if not exists ego text not null default '';
+alter table public.dw_players add column if not exists gear jsonb not null default '{}';
+
 create table if not exists public.dw_fights(
   id bigint generated always as identity primary key,
   attacker uuid not null references public.dw_players(id) on delete cascade,
@@ -27,7 +30,7 @@ create table if not exists public.dw_saves(
   code text unique, data text, level int not null default 1, saved timestamptz not null default now(),
   prev text, prev_level int);  -- prev: the game before a restart, kept for emergencies
 
--- Nobody touches the tables directly. The game may only call dw_sync, dw_attack and dw_restore below.
+-- Nobody touches the tables directly. The game may only call dw_sync, dw_attack, dw_look and dw_restore below.
 alter table public.dw_players enable row level security;
 alter table public.dw_fights enable row level security;
 alter table public.dw_saves enable row level security;
@@ -40,6 +43,14 @@ $$ select greatest(0, least(hi, coalesce((s->>k)::float8, 0))) $$;
 create or replace function public.dw_text(s jsonb, k text, n int) returns text
 language sql immutable set search_path = public, pg_temp as
 $$ select trim(left(regexp_replace(coalesce(s->>k, ''), '[<>&"''`\\[:cntrl:]]', '', 'g'), n)) $$;
+
+-- What a player owns, as {item: count}. Anything that isn't a plain item name and a number is dropped.
+create or replace function public.dw_gear(s jsonb) returns jsonb
+language sql immutable set search_path = public, pg_temp as $$
+  select coalesce(jsonb_object_agg(key, n), '{}') from (
+    select key, floor(least(1e6, greatest(1, case when jsonb_typeof(value) = 'number' then value::text::float8 else 0 end))) n
+    from jsonb_each(case when jsonb_typeof(s->'gear') = 'object' then s->'gear' else '{}'::jsonb end)
+    where key ~ '^[a-z0-9_]{1,40}$' and jsonb_typeof(value) = 'number' limit 200) x $$;
 
 -- Did they rob me in the last 48 hours without being paid back?
 create or replace function public.dw_owes(me uuid, them uuid) returns boolean
@@ -70,7 +81,7 @@ create or replace function public.dw_card(me public.dw_players, p public.dw_play
 language sql stable set search_path = public, pg_temp as $$
   select jsonb_build_object('id', p.id, 'name', p.name, 'title', p.title, 'cartel', p.cartel, 'level', p.level,
     'power', p.power, 'defense', p.defense, 'influence', p.influence, 'crew', p.crew, 'bosses', p.bosses,
-    'wins', p.wins, 'losses', p.losses, 'robbed', p.robbed, 'score', round(p.score),
+    'ego', p.ego, 'wins', p.wins, 'losses', p.losses, 'robbed', p.robbed, 'score', round(p.score),
     'ago', round(extract(epoch from now() - p.seen)), 'block', dw_block(me, p), 'owes', dw_owes(me.id, p.id), 'loot', dw_loot(me, p)) $$;
 
 create or replace function public.dw_fight(f public.dw_fights, me uuid) returns jsonb
@@ -99,7 +110,8 @@ begin
     name = coalesce(nullif(dw_text(s, 'name', 18), ''), 'Boss'), title = dw_text(s, 'title', 24), cartel = dw_text(s, 'cartel', 24),
     level = greatest(1, dw_num(s, 'level', 200))::int, power = greatest(1, dw_num(s, 'power', 1e12)), defense = greatest(1, dw_num(s, 'defense', 1e12)),
     influence = dw_num(s, 'influence', 1e12), crew = dw_num(s, 'crew', 1e6)::int, bosses = dw_num(s, 'bosses', 6)::int,
-    cash = greatest(0, dw_num(s, 'cash', 1e15) - owed), seen = now()
+    cash = greatest(0, dw_num(s, 'cash', 1e15) - owed), seen = now(),
+    ego = regexp_replace(dw_text(s, 'ego', 30), '[^a-z0-9_]', '', 'g'), gear = case when s ? 'gear' then dw_gear(s) else gear end
   where id = p_id;
   -- SCORE: level counts most, everything else you built pushes you past people on your level
   update dw_players set score = 100 * level + 3 * sqrt(power) + 8 * sqrt(defense) + 4 * sqrt(influence) + 150 * bosses + 10 * least(wins, 100)
@@ -157,6 +169,11 @@ begin
   return jsonb_build_object('fight', dw_fight(f, me.id));
 end $$;
 
+-- Look at somebody's gear and trophies (what their profile shows)
+create or replace function public.dw_look(p_target uuid) returns jsonb
+language sql stable security definer set search_path = public, pg_temp as
+$$ select gear from dw_players where id = p_target $$;
+
 -- Opens a saved game with its code. The new phone takes over, and the old one is signed out.
 create or replace function public.dw_restore(p_code text, p_secret text) returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
@@ -169,11 +186,11 @@ begin
   return jsonb_build_object('id', s.id, 'save', s.data);
 end $$;
 
-revoke all on function public.dw_hash(text), public.dw_num(jsonb, text, float8), public.dw_text(jsonb, text, int), public.dw_owes(uuid, uuid),
+revoke all on function public.dw_hash(text), public.dw_num(jsonb, text, float8), public.dw_text(jsonb, text, int), public.dw_gear(jsonb), public.dw_owes(uuid, uuid),
   public.dw_block(public.dw_players, public.dw_players), public.dw_loot(public.dw_players, public.dw_players),
   public.dw_card(public.dw_players, public.dw_players), public.dw_fight(public.dw_fights, uuid),
   public.dw_save(uuid, text, jsonb, bigint[]) from public, anon, authenticated;
-revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text) from public;
-grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text) to anon, authenticated;
+revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid) from public;
+grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid) to anon, authenticated;
 notify pgrst, 'reload schema';
 select 'Dope Wars is ready' as result;

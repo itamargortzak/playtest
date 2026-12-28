@@ -1,6 +1,6 @@
 /* ONLINE: scoreboard and fights between real players. The server (server/setup.sql) rolls every fight and enforces the limits.
    With online-config.js empty, or no internet, the game simply plays on its own. */
-var VERSION=15;
+var VERSION=16;
 var NET={on:!!(typeof ONLINE!=='undefined'&&ONLINE.url&&ONLINE.key),state:'',me:null,board:null,targets:[],owed:[],shown:[],ack:[],busy:false,again:false,fighting:false};
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return [].slice.call(a);}
 function hex(n){return rnd(n).map(function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
@@ -88,7 +88,7 @@ function netWon(f){ // my own attack came back from the server
 }
 function attackPlayer(id){
   if(NET.fighting||!NET.on)return;
-  var p=findPlayer(id),was=G;NET.fighting=true;
+  var p=findPlayer(id),was=G;NET.fighting=true;NET.hitEgo=p?faceOf(p):null;
   Promise.resolve(NET.busy).then(function(){return netCall('dw_attack',{p_target:id});}).then(function(d){
     if(G!==was)return;
     if(d.block)say('no_'+d.block,{n:p?p.name:'He'});

@@ -66,7 +66,7 @@ function skillEffect(k){return k==='charisma'?Math.round(100*talkChance())+'% to
 skillsPanelBody=function(){
   var av=G.skillPoints||0,h='<div class="skhead"><div class="skill-banner-val">'+av+'</div><span>point'+(av===1?'':'s')+' to spend</span></div>';
   Object.keys(SKILLS).forEach(function(k){var s=SKILLS[k],p=pts(k),nx=s.perks.find(function(x){return p<x[0];}),pv=0;s.perks.forEach(function(x){if(p>=x[0])pv=x[0];});
-    h+='<div class="skill-banner sk"><div class="skl"><b>'+s.name+' <i>'+p+'</i></b><span>'+skillEffect(k)+'</span>'+
+    h+='<div class="skill-banner sk">'+icon(k,40)+'<div class="skl"><b>'+s.name+' <i>'+p+'</i></b><span>'+skillEffect(k)+'</span>'+
       s.perks.filter(function(x){return p>=x[0];}).map(function(x){return '<small class="got">\u2713 '+x[1]+': '+x[2]+'</small>';}).join('')+
       (nx?'<div class="skbar"><i style="width:'+Math.round(100*(p-pv)/(nx[0]-pv))+'%"></i></div><small>At '+nx[0]+', '+nx[1]+': '+nx[2]+'</small>':'')+'</div>'+
       '<button class="btn sm'+(av?' p':'')+'" '+(av?'':'disabled')+' onclick="allocateSkill(\''+k+'\')" aria-label="Add 1 to '+s.name+'">+</button></div>';});
