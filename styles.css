@@ -578,3 +578,6 @@ img.ico{object-fit:cover;vertical-align:middle;margin-right:6px}#tabs img.ico,.s
 .oart:has(img.own) .tagw{left:14px;right:auto;top:12px;transform-origin:left top}
 #tabs .tab>span:not(.ico){white-space:nowrap;flex:none}
 #tabs img.ico{filter:brightness(1.3) contrast(1.05)}
+.duo span{display:flex;align-items:center;justify-content:flex-end;gap:4px}.duo img.ico{margin:0;filter:brightness(1.5)}
+.tile span{display:flex;align-items:center;justify-content:center;gap:4px;min-height:22px}.tile img.ico{margin:0;filter:brightness(1.4)}
+.oart:has(img.own) .tagw{top:22px}

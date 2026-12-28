@@ -2,11 +2,11 @@
 function ego(id){return EGOS.find(function(e){return e.id===id;});}
 function myEgo(){return G&&ego(G.ego)?G.ego:'rookie';}
 function owned(e){return !!(e.how.free||(G.egos||{})[e.id]);}
-var BOSS_CROP={usa:['rf_usa_3',50],japan:['rf_japan_3',50],netherlands:['rf_neth_3',50],egypt:['rf_egypt_3',50],india:['rf_india_3',50],venezuela:['rf_venz_3',50]};
+var BOSS_CROP={japan:['rf_japan_3',50,0],netherlands:['rf_neth_3',50,0],egypt:['rf_egypt_3',51,0],india:['rf_india_3',50,67],venezuela:['rf_venz_3',50,0]}; // close-ups from the boss scenes, until the sharp portraits arrive
 function egoArt(id){ // fills whatever box it sits in
   var e=ego(id)||EGOS[0],p=pic('ego_'+e.id),b=e.how.boss&&BOSS_CROP[e.how.boss];
   if(p)return '<img class="ego" src="'+p+'" alt="">';
-  if(b&&SCENE_IMAGES[b[0]])return '<span class="ego" style="background-image:url('+SCENE_IMAGES[b[0]]+');background-size:auto 128%;background-position:'+b[1]+'% 22%"></span>';
+  if(b&&SCENE_IMAGES[b[0]])return '<span class="ego" style="background-image:url('+SCENE_IMAGES[b[0]]+');background-size:auto 143%;background-position:'+b[1]+'% '+b[2]+'%"></span>';
   if(e.stand){var s=ICON_DATA[e.stand]||ICON_PNGS[e.stand];if(s)return '<img class="ego" src="'+s+'" alt="">';}
   return '<svg class="ego" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12c-8 0-12 6-12 13 0 5 2 9 5 12-1 4-15 6-17 27h48c-2-21-16-23-17-27 3-3 5-7 5-12 0-7-4-13-12-13z" fill="#0c0d12" stroke="#4ade80" stroke-width="1" stroke-opacity=".65"/></svg>';}
 function howTo(e){var h=e.how;return h.cost?fmt(h.cost)+(G.level<h.lvl?', from level '+h.lvl:''):h.boss?'Beat '+RIVAL_FIGHTS[h.boss].stages[2].name:h.need||'';}

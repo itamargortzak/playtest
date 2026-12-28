@@ -1,56 +1,6 @@
 # Art prompts
 Every prompt is 400 characters or less. Attach the matching picture from `tools/refs/` each time: the prompt relies on it for the style. Send sheets back whole, no cutting needed.
 
-## Jobs 2: Solo Mugging, Pickpocket Hustle, Liquor Store Stickup
-Attach: jobs.jpg
-```
-1024x1024, 3 stacked panels, thin green dividers. Match attached style: near-black, 3/4 isometric, neon-green rim light, painterly. Subject right, left third black. No people, no text.
-TOP: Back alley, bat on bricks, dropped camera and tourist map
-MIDDLE: Bus station bench, open wallets, brass knuckles in a newspaper
-BOTTOM: Liquor store counter, open till, knife stuck in the wood
-```
-`python3 tools/cut_sheet.py SHEET banners job_j100 job_j101 job_j102`
-
-## Jobs 3: Corner Store Robbery, Car Theft, Counterfeit Hustle
-Attach: jobs.jpg
-```
-1024x1024, 3 stacked panels, thin green dividers. Match attached style: near-black, 3/4 isometric, neon-green rim light, painterly. Subject right, left third black. No people, no text.
-TOP: Corner store counter, smashed register, coins, broken glass
-MIDDLE: Parked car, broken window, bat on hood, hanging wires
-BOTTOM: Back-room money press, wet bills on a washing line
-```
-`python3 tools/cut_sheet.py SHEET banners job_j1 job_j11 job_j30`
-
-## Jobs 4: Street Mugging, Pickpocket Ring, Knock Over a Jeweller
-Attach: jobs.jpg
-```
-1024x1024, 3 stacked panels, thin green dividers. Match attached style: near-black, 3/4 isometric, neon-green rim light, painterly. Subject right, left third black. No people, no text.
-TOP: Dark underpass, bats on the wall, one lost shoe, flickering lamp
-MIDDLE: Market stall at night, pile of stolen wallets and watches
-BOTTOM: Smashed jewellery window, bat, spilled necklaces, loupe
-```
-`python3 tools/cut_sheet.py SHEET banners job_j12 job_j13 job_j25`
-
-## Jobs 5: Burner Phone Empire, Drug Warehouse Heist, Stash House Watch
-Attach: jobs.jpg
-```
-1024x1024, 3 stacked panels, thin green dividers. Match attached style: near-black, 3/4 isometric, neon-green rim light, painterly. Subject right, left third black. No people, no text.
-TOP: Table of glowing burner phones, tangled chargers, SIM cards
-MIDDLE: Stash house, kicked-in steel door, stacks of taped bricks
-BOTTOM: Armchair, knife on the armrest, duffel bags, tiny TV
-```
-`python3 tools/cut_sheet.py SHEET banners job_j31 job_j2 job_j32`
-
-## Jobs 6: Rig a Boxing Match, Drive-By Hit, Rob a Poker Night
-Attach: jobs.jpg
-```
-1024x1024, 3 stacked panels, thin green dividers. Match attached style: near-black, 3/4 isometric, neon-green rim light, painterly. Subject right, left third black. No people, no text.
-TOP: Basement boxing ring, cash envelope, bloody mouthguard
-MIDDLE: Dark sedan, window half down, bullet-marked graffiti wall
-BOTTOM: Basement poker table, chips, dentist tools, bowl of dip
-```
-`python3 tools/cut_sheet.py SHEET banners job_j35 job_j14 job_j60`
-
 ## Jobs 7: Armoured Car Robbery, Corrupt the Docks, Hijack a Liquor Truck
 Attach: jobs.jpg
 ```
@@ -210,75 +160,17 @@ MIDDLE: Command bunker, dark continent on screens, red button
 ```
 `python3 tools/cut_sheet.py SHEET banners job_j73 job_j74`
 
-## Alter Egos 2
-Attach: alter_egos.jpg
+## Boss Alter Egos
+Attach: bosses.jpg
 ```
-Match attached style. 1024x1024: 3x3 grid, thin green dividers. Adult crime-boss portraits, chest-up, near-black, green rim light, no text.
-1. slick silver lawyer
-2. white silk balaclava
-3. woman with tiger
-4. fur coat tycoon
-5. tuxedo, gold cat mask
-6. old don, cigar
-7. elder in black kimono
-8. kingpin, tracksuit
-9. thin man, abacus
+Same 5 faces and clothes as the attached picture, as sharp portraits. 1024x1024: 3x3 grid, thin green dividers. Chest-up, near-black, green rim light, painterly, no text. Last 4 cells empty.
+1. elder yakuza, black kimono
+2. kingpin facing us, dark suit
+3. bearded accountant, black suit
+4. grey-bearded don, open collar
+5. commander, headset, green vest
 ```
-`python3 tools/cut_sheet.py SHEET grid ego_counselor ego_ghost ego_tiger_lady ego_oligarch ego_el_gato ego_boss_usa ego_boss_japan ego_boss_netherlands ego_boss_egypt`
-
-## Alter Egos 3
-Attach: alter_egos.jpg
-```
-Match attached style. 1024x1024: 3x3 grid, thin green dividers. Adult crime-boss portraits, chest-up, near-black, green rim light, no text. Last 3 cells empty.
-1. moustache, cream suit
-2. scarred commander, beret
-3. woman, goggles, blue flask
-4. huge man, crowbar
-5. velvet blazer, monocle, marble bust
-6. silver-haired woman behind an empty throne
-```
-`python3 tools/cut_sheet.py SHEET grid ego_boss_india ego_boss_venezuela ego_chemist ego_repo_man ego_curator ego_kingmaker`
-
-## Icons 2
-Attach: icons.jpg
-```
-Match attached style. 1024x1024: 3x3 grid, thin green dividers. One bold object per cell, near-black, green rim light, no text.
-1. car trunk full of gear
-2. three men in coats
-3. bats and boxing glove
-4. round table, six chairs
-5. tower with gold crane
-6. three oily gears
-7. dumbbell of safes
-8. brick wall, flat bullet
-9. silver mic with rose
-```
-`python3 tools/cut_sheet.py SHEET grid ico_inv ico_crew ico_fights ico_cartel ico_projects ico_settings ico_strength ico_toughness ico_charisma`
-
-## Icons 3
-Attach: icons.jpg
-```
-Match attached style. 1024x1024: 3x3 grid, thin green dividers. One bold object per cell, near-black, green rim light, no text.
-1. giant mirrored sunglasses
-2. upright giant bullet
-3. scratched steel riot door
-4. slingshot, grenade pin
-5. taped brick on a scale
-6. police siren in fog
-7. battered first aid box
-8. rocking chair with shotgun
-9. snub steel revolver, wood grip
-```
-`python3 tools/cut_sheet.py SHEET grid ico_swag ico_power ico_defense ico_attack ico_dope ico_heat ico_clinic ico_shield item_revolver`
-
-## Outcomes 2
-Attach: outcomes.jpg
-```
-Match attached style. 1024x1024: 2 stacked 2:1 banners, thin green divider. Near-black, neon-green rim light, photoreal, no text, no gore. Top-right corner dark.
-1. Man vaulting a backyard fence, startled dog, banknotes flying from his pockets
-2. Coat laid over an empty leather throne in a wrecked luxury office
-```
-`python3 tools/cut_sheet.py SHEET scenes out_ran out_boss`
+`python3 tools/cut_sheet.py SHEET grid ego_boss_japan ego_boss_netherlands ego_boss_egypt ego_boss_india ego_boss_venezuela`
 
 ## Outcomes 3
 Attach: outcomes.jpg

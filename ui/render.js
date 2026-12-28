@@ -12,7 +12,7 @@ function renderHome(el) {
   var co = COUNTRIES.find(function(c){return c.id===G.country;}), R=G.crewRoster||{};
   var line = CREW_TYPES.slice().reverse().filter(function(c){return R[c.id]>0;}).map(function(c){
     return '<div class="mem">'+getSprite(c.id,76)+'<em>'+R[c.id]+'</em></div>';}).join('');
-  var tile = function(l,v,tab){return '<button class="tile" onclick="navTo(\''+tab+'\')"><span>'+own({Crew:'crew',Attack:'attack',Dope:'dope'}[l]||'none',22)+l+'</span><b>'+v+'</b></button>';};
+  var tile = function(l,v,tab){return '<button class="tile" onclick="navTo(\''+tab+'\')"><span>'+(l==='Influence'?getSprite('inf',22):own({Crew:'crew',Attack:'attack',Dope:'dope'}[l]||'none',22))+l+'</span><b>'+v+'</b></button>';};
   var shelf = function(title,ids,special){
     var h=ids.filter(function(id){return (G.inv[id]||0)>0;}).map(function(id){return '<div class="trophy-item'+(special?' special':'')+'" data-tip="'+itemTooltip(id,G.inv[id])+'"><div class="ti">'+getSprite(id,56)+(G.inv[id]>1?'<span class="trophy-badge">x'+G.inv[id]+'</span>':'')+'</div></div>';}).join('');
     return h?'<div class="stitle">'+title+'</div><div class="trophy-grid">'+h+'</div>':'';};

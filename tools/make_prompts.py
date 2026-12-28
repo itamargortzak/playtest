@@ -73,9 +73,6 @@ j71="Swiss vault, hundreds of empty open boxes, one tidy chair",
 j72="One tank by a small palace, beach towel on the turret",
 j73="Desert border fence, bulldozer, giant map with a red line",
 j74="Command bunker, dark continent on screens, red button")
-E=[('rookie','bruised guy, grey hoodie'),('corner_queen','woman, hoops, puffer'),('deli_guy','big man, deli apron'),('night_driver','racing jacket driver'),('nana','granny, fur, shades'),('dj_blackout','DJ, mirrored visor'),('saint','white suit, rosary'),('madame_v','lady in black veil'),('doctor','shady surgeon'),
-('counselor','slick silver lawyer'),('ghost','white silk balaclava'),('tiger_lady','woman with tiger'),('oligarch','fur coat tycoon'),('el_gato','tuxedo, gold cat mask'),('boss_usa','old don, cigar'),('boss_japan','elder in black kimono'),('boss_netherlands','kingpin, tracksuit'),('boss_egypt','thin man, abacus'),
-('boss_india','moustache, cream suit'),('boss_venezuela','scarred commander, beret'),('chemist','woman, goggles, blue flask'),('repo_man','huge man, crowbar'),('curator','velvet blazer, monocle, marble bust'),('kingmaker','silver-haired woman behind an empty throne')]
 I=[('home','lit front stoop'),('missions','target list, knife'),('skills','fist made of chains'),('board','podium of banknotes'),('ego','half bandana mask'),('deal','suitcase of green bags'),('jobs','ski mask on blueprint'),('vegas','roulette wheel'),('facilities','smoking mini factory'),
 ('inv','car trunk full of gear'),('crew','three men in coats'),('fights','bats and boxing glove'),('cartel','round table, six chairs'),('projects','tower with gold crane'),('settings','three oily gears'),('strength','dumbbell of safes'),('toughness','brick wall, flat bullet'),('charisma','silver mic with rose'),
 ('swag','giant mirrored sunglasses'),('power','upright giant bullet'),('defense','scratched steel riot door'),('attack','slingshot, grenade pin'),('dope','taped brick on a scale'),('heat','police siren in fog'),('clinic','battered first aid box'),('shield','rocking chair with shotgun'),('item_revolver','snub steel revolver, wood grip')]
@@ -93,7 +90,7 @@ def sheet(t,ref,head,rows,kind,ids,lab=None):
     p=head+'\n'+'\n'.join((lab[k]+': ' if lab else f'{k+1}. ')+r for k,r in enumerate(rows));assert len(p)<=MAX,(t,len(p),p);longest=max(longest,len(p))
     out.append(f'## {t}\nAttach: {ref}.jpg\n```\n{p}\n```\n`python3 tools/cut_sheet.py SHEET {kind} {" ".join(ids)}`\n')
 for i,c in enumerate(chunk(J,3)):sheet(f'Jobs {i+1}: '+', '.join(j[2] for j in c),'jobs',B,[S[j[0]] for j in c],'banners',['job_'+j[0] for j in c],['TOP','MIDDLE','BOTTOM'])
-for i,c in enumerate(chunk(E,9)):sheet(f'Alter Egos {i+1}','alter_egos',P+(f' Last {9-len(c)} cells empty.' if len(c)<9 else ''),[x[1] for x in c],'grid',['ego_'+x[0] for x in c])
+sheet('Boss Alter Egos','bosses',"Same 5 faces and clothes as the attached picture, as sharp portraits. 1024x1024: 3x3 grid, thin green dividers. Chest-up, near-black, green rim light, painterly, no text. Last 4 cells empty.",['elder yakuza, black kimono','kingpin facing us, dark suit','bearded accountant, black suit','grey-bearded don, open collar','commander, headset, green vest'],'grid',['ego_boss_japan','ego_boss_netherlands','ego_boss_egypt','ego_boss_india','ego_boss_venezuela'])
 for i,c in enumerate(chunk(I,9)):sheet(f'Icons {i+1}','icons',G+(' Last cell empty.' if len(c)==8 else ''),[x[1] for x in c],'grid',[x[0] if x[0].startswith('item_') else 'ico_'+x[0] for x in c])
 for i,c in enumerate(chunk(O,2)):sheet(f'Outcomes {i+1}','outcomes',C,[x[1] for x in c],'scenes',['out_'+x[0] for x in c])
 open(os.path.join(R,'ART_PROMPTS.md'),'w').write('\n'.join(out));print(len(J),'jobs',sum(o.startswith('## ') for o in out),'sheets left, longest',longest)
