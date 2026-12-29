@@ -98,9 +98,21 @@ function pickCrew(req){var r=Object.assign({},G.crewRoster),use={},ids=CREW_TYPE
   for(var k in (req||{}))for(var n=0;n<req[k];n++){var i=ids.slice(ids.indexOf(k)).find(function(x){return r[x]>0;});if(!i)return null;r[i]--;use[i]=(use[i]||0)+1;}return use;}
 var _cr=consumeCrewReq;consumeCrewReq=function(req){_cr(pickCrew(req)||req);};
 
-/* ── FACILITIES ── units per hour at levels 1 to 13 */
-[12,18,26,37,52,72,96,126,160,200,245,295,350].forEach(function(n,i){FAC_BASE_OUTPUT[i]=n;});
-[['fac_weed',1200,2200],['fac_acid',12000,8000],['fac_speed',50000,18000],['fac_x',180000,40000],['fac_opium',500000,85000],['fac_cocaine',1300000,180000]].forEach(function(a){var f=FACILITIES.find(function(x){return x.id===a[0];});f.build=a[1];f.costBase=a[2];}); // the first floors are cheap, the penthouse isn't
+/* ── FACILITIES ── units per hour at levels 1 to 13. Every step earns itself back faster than the one before: 12 hours for the build, about 6 for the last upgrade,
+   crew included, and a little faster again in every next business (weed is quickest, it's the first one). FAC_WORTH is what a unit really brings after the street cut. */
+[20,30,42,56,74,96,122,152,188,230,278,332,400].forEach(function(n,i){FAC_BASE_OUTPUT[i]=n;});
+var FAC_WORTH={},FAC_PACE={fac_weed:0.65,fac_acid:1,fac_speed:0.97,fac_x:0.94,fac_opium:0.91,fac_cocaine:0.88};
+function crewCost(q){return Object.keys(q||{}).reduce(function(a,k){return a+q[k]*CREW_TYPES.find(function(c){return c.id===k;}).cost;},0);}
+function facWorth(f){return FAC_WORTH[f.id]||(FAC_WORTH[f.id]=0.9*COUNTRIES.reduce(function(a,c){return a+listPrice(f.drug,c.id);},0)/COUNTRIES.length);}
+function neat(n){var m=Math.pow(10,Math.max(1,Math.floor(Math.log(n)/Math.LN10)-1));return Math.round(n/m)*m;}
+function facValue(f,L){return (facilityRate(f,{level:L})-(L>1?facilityRate(f,{level:L-1}):0))*facWorth(f)*FAC_PACE[f.id]*(12-5.5*(L-1)/12);} // money and crew together
+function facCrew(f,L,q){ // the kind of people the plan asks for, but never more than about a third of the price
+  if(!q)return q;var v=facValue(f,L),k=Object.keys(q)[0],i=CREW_TYPES.findIndex(function(c){return c.id===k;});while(i>0&&CREW_TYPES[i].cost>0.4*v)i--;
+  var o={};o[CREW_TYPES[i].id]=Math.max(1,Math.min(k===CREW_TYPES[i].id?q[k]:q[k]+3,Math.floor(0.33*v/CREW_TYPES[i].cost)));return o;}
+function facStep(f,L){return neat(facValue(f,L)-crewCost(L===1?f.buildCrew:f.upgradeCrew[L-2]));} // money for level L, 1 is the build
+FACILITIES.forEach(function(f){f.buildCrew=facCrew(f,1,f.buildCrew);f.upgradeCrew=f.upgradeCrew.map(function(q,i){return facCrew(f,i+2,q);});});
+facilityNextCost=function(f,s){return !f||!s||s.level>=13?null:facStep(f,s.level+1);};
+FACILITIES.forEach(function(f){f.build=Math.min({fac_weed:1200,fac_acid:12000,fac_speed:50000}[f.id]||1e9,facStep(f,1));});
 
 /* ── JOBS ── gear stacks with the level, and everything on the list can be bought by then */
 var JOB_GEAR={j12:{bat:2},j13:{brass_knuckles:2},j25:{bat:2},j2:{pistol:2},j32:{knife:2},j35:{bat:3},j14:{pistol:3,car:1},j15:{pistol:4,vest:4,car:1},j16:{vest:3},j26:{knife:3,car:1},j33:{pistol:2},j36:{knife:2,tactical_gloves:2},

@@ -90,10 +90,14 @@ doBuy=function(id,p){if(!badQty(id))_buy(id,G.cartel&&G.cartel.turf.indexOf(G.ci
 function depth(id){return (300+150*Math.pow(1.15,G.level))*(THIRST[id]||1);}
 var THIRST={weed:1.6,acid:1.5,speed:1.4,x:1.3,opium:1.1,cocaine:0.7}; // fewer people can afford the good stuff // units a country takes before the price halves: grows with your name
 function flood(id){G.sold=G.sold||{};var k=G.country+id,x=G.sold[k]||{u:0,t:Date.now()},n=Date.now();return G.sold[k]={u:x.u*Math.pow(0.5,(n-x.t)/(2*HOUR)),t:n};}
-function payShare(id,q){var u=flood(id).u,D=depth(id);return D/q*(1/(1+u/D)-1/(1+(u+q)/D));} // average share of list price for q more units
-function floodTag(id){var s=Math.round(100*payShare(id,1));return s<95?' <span style="font-size:9px;color:var(--red2)">FLOODED: pays '+s+'%</span>':'';}
+// A full load costs you about 5% of the price, never a disaster. Only load after load after load in the same country drags it down, and never under 60%.
+function room4(id){return Math.max(6*depth(id),3*totalStorage());}
+function payShare(id,q){var K=room4(id),u=flood(id).u;return 0.6+0.4*K/q*Math.log((K+u+q)/(K+u));} // average share of list price for q more units
+function sellEach(id,p,q){return Math.max(1,Math.round(p*(1-streetCut()-toll(G.city))*payShare(id,q)));} // what one unit really brings, the page shows this same number
+function floodTag(id){var s=Math.round(100*payShare(id,1));return s<90?' <span style="font-size:9px;color:var(--red2)">Pays '+s+'%</span>':'';}
 doSell=function(id,p){if(badQty(id))return;var e=document.getElementById('qty_'+id),q=Number(e?e.value:1),d=G.deals,s=payShare(id,q);
-  _sell(id,Math.max(1,Math.round(p*(1-streetCut()-toll(G.city))*s)));if(G.deals>d){payToll(G.city,p*s*q);flood(id).u+=q;save();}};
+  _sell(id,sellEach(id,p,q));if(G.deals>d){payToll(G.city,p*s*q);flood(id).u+=q;save();}};
+var _ddq=demandDeltaForQty;demandDeltaForQty=function(a,b,c){return 0.25*_ddq(a,b,c);}; // the market leans, it doesn't fall over
 function hub(c){return COUNTRIES.find(function(x){return x.id===c;}).cities[0];}
 var _gp=getDemandPressure,_ap=applyDemandShift;
 getDemandPressure=function(c,city,d){return _gp(c,hub(c),d);};

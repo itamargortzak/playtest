@@ -867,3 +867,7 @@ html{background:#07050d}body{background:none}#app{background:none}
 .ladder .prize small{position:relative;margin-top:-17px;background:rgba(0,0,0,.72);padding:1px 2px}
 /* sparks off the job, not fairy dust */
 .dust i,.max .dust i{width:2px;height:5px;border-radius:1px;background:#ff9a4a;box-shadow:none}
+/* Rumbles: the face-off is one more size down */
+.ladder .vs>div:not(.tug){padding:6px 8px 7px!important}.ladder .vs span:not(.ico):not(.spx){min-height:25px!important;font-size:12px!important;line-height:1.05}.ladder .vs>div>div{margin-top:3px!important}.ladder .vs .ico{width:31px!important;height:31px!important}.ladder .vs b{font-size:27px!important}.ladder .vs b.lng{font-size:21px!important}.ladder .vs small{margin-top:3px!important;font-size:11px!important}.ladder .vs>i{font-size:16px}
+.sumx{color:var(--ink2)}.sumx b{color:#fff}.sumx .good{color:var(--green)}.sumx .bad{color:#ff7d95}.sumx:empty{display:none}
+.fx.coin{justify-content:center;top:74px;text-shadow:0 2px 6px #000,0 0 3px #000}

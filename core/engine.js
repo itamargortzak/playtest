@@ -231,7 +231,7 @@ function fmtCrewReq(req) {
   var parts = [];
   for (var k in req) {
     var name = (CREW_TYPES.find(function(c){return c.id===k;}) || {}).name || k;
-    parts.push(req[k] + ' ' + (req[k] === 1 ? name : name + 's'));
+    parts.push(req[k] + ' ' + (req[k] === 1 ? name : name === 'Hitman' ? 'Hitmen' : name === 'Underboss' ? 'Underbosses' : name + 's'));
   }
   return parts.join(' + ');
 }
