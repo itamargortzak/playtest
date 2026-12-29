@@ -865,3 +865,5 @@ html{background:#07050d}body{background:none}#app{background:none}
 .vs:not(.sm)>div:not(.tug){padding:8px 8px 9px}.vs:not(.sm) span:not(.ico):not(.spx){min-height:30px;font-size:13px}.vs:not(.sm)>div>div{margin-top:4px}.vs:not(.sm) .ico{width:36px!important;height:36px!important}.vs:not(.sm) b{font-size:31px}.vs:not(.sm) b.lng{font-size:24px}.vs:not(.sm) small{margin-top:4px;font-size:12px}
 .htile .htr{right:auto;left:6px;top:6px;width:36px;height:36px}.htile .hbg{object-position:72% 20%}
 .ladder .prize small{position:relative;margin-top:-17px;background:rgba(0,0,0,.72);padding:1px 2px}
+/* sparks off the job, not fairy dust */
+.dust i,.max .dust i{width:2px;height:5px;border-radius:1px;background:#ff9a4a;box-shadow:none}
