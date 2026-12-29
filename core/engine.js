@@ -1552,8 +1552,8 @@ function irsPayBribe(bribeAmt, failChance) {
   }
   if (Math.random() < failChance) {
     // Bribe backfires: full audit — lose 60%–90% of cash, devastating
-    var losePct = 0.60 + Math.random() * 0.30;
-    var lost = Math.round(purse() * losePct); // an audit reaches a day of income, not everything you ever made
+    var losePct = 0.40 + Math.random() * 0.20;
+    var lost = Math.round(atStake() * losePct); // an audit reaches a day of income, not everything you ever made
     G.cash = Math.max(0, G.cash - lost);
     addLog('IRS bribe backfired. Full audit. Lost ' + fmt(lost) + '.');
     showModal('💸 FULL AUDIT',
@@ -1655,7 +1655,7 @@ function resolveRaid(evt, qty) {
   storItems.forEach(function(it) { totalUnits += (G.inv[it.id]||0); });
 
   // Seize 60–90% of total units, at least 1
-  var seizePct = 0.60 + Math.random() * 0.30;
+  var seizePct = 0.30 + Math.random() * 0.20;
   var numToSeize = Math.max(1, Math.round(totalUnits * seizePct));
   numToSeize = Math.min(numToSeize, totalUnits);
 
@@ -1871,13 +1871,13 @@ function trackCrew() {
 // Per-level enemy-power table. Anchors are the design targets; values between
 // anchors are log-interpolated; past L60 the curve continues at the dominant
 // trend of ~2.5× per decade. Tunable in one place.
-var OPP_LVL_ANCHORS = [[1,35],[10,140],[20,300],[30,700],[40,1750],[50,4000],[60,10000]];
+var OPP_LVL_ANCHORS = [[1,35],[10,140],[13,420],[19,1250],[24,2300],[28,3800],[32,6000],[37,7500],[41,9500],[50,15000],[60,26000]];
 
 function opponentStat(lvl) {
   lvl = Math.max(1, Math.round(lvl));
   if (lvl >= 60) {
     // 2.5× per decade past L60 (continues the trend of L20→30, L30→40, L50→60)
-    return Math.round(10000 * Math.pow(Math.pow(2.5, 0.1), lvl - 60));
+    return Math.round(26000 * Math.pow(Math.pow(2.5, 0.1), lvl - 60));
   }
   for (var i = 0; i < OPP_LVL_ANCHORS.length - 1; i++) {
     var a = OPP_LVL_ANCHORS[i], b = OPP_LVL_ANCHORS[i+1];
@@ -2085,7 +2085,7 @@ function resolveFight(enemy, gang, rivalPower, willWin, myDef, heatMult) {
     var cashPct = (0.08 + sev * 0.17) * heatBite * (perk('toughness',10) ? 0.8 : 1);   // 10% -> ~45% cold; ~63% hot at L60
     var dopePct = (0.20 + sev * 0.30) * heatBite;   // 20% -> ~75% cold; ~94% hot at L60
     var msg = 'The ' + enemy.name + ' put you down.';
-    var lost = Math.round(purse() * cashPct);
+    var lost = Math.round(atStake() * cashPct);
     if (lost > 0) { G.cash = Math.max(0, G.cash - lost); msg += ' Lost ' + fmt(lost) + '.'; }
     var dopeTaken = false;
     Object.keys(G.dope).forEach(function(k){ var rem=Math.ceil((G.dope[k]||0)*dopePct); if(rem>0){G.dope[k]=Math.max(0,(G.dope[k]||0)-rem); dopeTaken=true;} if(!G.dope[k])delete G.dope[k]; });
@@ -2106,7 +2106,7 @@ function resolveFight(enemy, gang, rivalPower, willWin, myDef, heatMult) {
 }
 
 function resolveAmbushRun(enemy) {
-  var cost = Math.round(purse() * 0.10);
+  var cost = Math.round(atStake() * 0.10);
   G.cash = Math.max(0, G.cash - cost);
   addLog('Ran from the ' + enemy.name + '. Lost ' + fmt(cost) + ' getting clear.');
   showModal('GOT AWAY', 'You slipped the ' + enemy.name + ' and disappeared into the crowd. Cost you ' + fmt(cost) + ' to vanish fast.', [{label:'Keep Moving', cls:''}]);
@@ -2268,7 +2268,7 @@ function loseCrewN(n) {
 }
 
 function resolveRun(evt) {
-  var cost=Math.round(purse()*0.10);
+  var cost=Math.round(atStake()*0.10);
   G.cash=Math.max(0,G.cash-cost);
   addLog('Ran from: '+evt.title+'. Lost '+fmt(cost)+' escaping.');
   showModal('GOT AWAY','You slipped away. Cost you '+fmt(cost)+' to disappear fast.',[{label:'Keep Moving',cls:''}]);
@@ -2435,7 +2435,7 @@ function triggerHeatEncounter(countryId, heat) {
 function resolveHeatFight(countryId, rivalPower, winChance, penalty, faction) {
   var won = Math.random() < winChance;
   if (won) {
-    var earn = Math.round(purse() * 0.05);
+    var earn = Math.round(atStake() * 0.05);
     G.cash += earn;
     gainXP(60 + G.level * 8);
     // Win reduces heat a bit
@@ -2445,7 +2445,7 @@ function resolveHeatFight(countryId, rivalPower, winChance, penalty, faction) {
     addLog('Heat encounter won vs ' + faction.name + ' in ' + countryId);
     showModal('⚡ HELD THEM OFF', msg, [{label:'Stay Sharp', cls:'p'}]);
   } else {
-    var lost = Math.round(purse() * penalty.cashPct);
+    var lost = Math.round(atStake() * penalty.cashPct);
     G.cash = Math.max(0, G.cash - lost);
     if (penalty.dopePct) { Object.keys(G.dope).forEach(function(k){ var r=Math.ceil((G.dope[k]||0)*penalty.dopePct); G.dope[k]=Math.max(0,(G.dope[k]||0)-r); if(!G.dope[k])delete G.dope[k]; }); }
     if (G.crew > 0) {
@@ -2461,7 +2461,7 @@ function resolveHeatFight(countryId, rivalPower, winChance, penalty, faction) {
 }
 
 function resolveHeatRun(countryId, penalty) {
-  var cost = Math.round(purse() * 0.15);
+  var cost = Math.round(atStake() * 0.15);
   G.cash = Math.max(0, G.cash - cost);
   addHeat(countryId, 5); // running emboldens them slightly
   addLog('Ran from heat encounter. Lost ' + fmt(cost));
@@ -2534,7 +2534,7 @@ function resolveInterpolFight(winChance) {
 }
 
 function resolveInterpolJail() {
-  var fine = Math.round(purse() * 0.5);
+  var fine = Math.round(atStake() * 0.5);
   G.dope = {};
   wipeInv();
   loseCrewN(G.crew);
@@ -2604,8 +2604,8 @@ var BORDER_EVENTS = [
       venezuela:   'SEBIN drug interdiction dogs patrol Maiquetía airport with their handlers around the clock. The dog sat. The handler smiled. In Venezuela that smile means a conversation is about to get very expensive.'
     },
     penalty: function() {
-      // Seize 30-60% of dope held
-      var pct = 0.30 + Math.random() * 0.30;
+      // Seize 15-35% of dope held
+      var pct = 0.15 + Math.random() * 0.20;
       var lost = 0;
       Object.keys(G.dope).forEach(function(k) {
         var take = Math.ceil((G.dope[k]||0) * pct);
@@ -2617,8 +2617,8 @@ var BORDER_EVENTS = [
         ? fmtN(lost) + ' units of product confiscated at the border.'
         : 'Officers found traces but nothing seized — you got lucky on quantity.';
     },
-    bribeLabel: function(co) { var pct = 0.08 * bribeScale(); return 'Tip the Handler — ' + fmt(Math.round(purse() * pct)); },
-    bribeAmt: function() { return Math.round(purse() * 0.08 * bribeScale()); },
+    bribeLabel: function(co) { var pct = 0.08 * bribeScale(); return 'Tip the Handler — ' + fmt(Math.round(atStake() * pct)); },
+    bribeAmt: function() { return Math.round(atStake() * 0.08 * bribeScale()); },
     noCanAfford: function() { return G.cash < Math.round(G.cash * 0.08) || dopeHeld() === 0; }
   },
   // — UNDECLARED FUNDS —
@@ -2635,13 +2635,13 @@ var BORDER_EVENTS = [
       venezuela:   'SENIAT customs agents pulled you from the international queue. Bolivar controls and hard currency restrictions make any undeclared cash a severe offense. Two agents are counting your money on a steel table.'
     },
     penalty: function() {
-      var pct = 0.25 + Math.random() * 0.25;
-      var lost = Math.round(purse() * pct);
+      var pct = 0.15 + Math.random() * 0.15;
+      var lost = Math.round(atStake() * pct);
       G.cash = Math.max(0, G.cash - lost);
       return fmt(lost) + ' seized as undeclared funds. No charges filed — this time.';
     },
-    bribeLabel: function(co) { var pct = 0.12 * bribeScale(); return 'Pay Off the Inspector — ' + fmt(Math.round(purse() * pct)); },
-    bribeAmt: function() { return Math.round(purse() * 0.12 * bribeScale()); },
+    bribeLabel: function(co) { var pct = 0.12 * bribeScale(); return 'Pay Off the Inspector — ' + fmt(Math.round(atStake() * pct)); },
+    bribeAmt: function() { return Math.round(atStake() * 0.12 * bribeScale()); },
     noCanAfford: function() { return false; }
   },
   // — ARMS / CONTRABAND CHECK —
@@ -2668,13 +2668,13 @@ var BORDER_EVENTS = [
         if (!G.inv[target.id]) delete G.inv[target.id];
         return target.name + ' confiscated at the border. No arrest — not this time.';
       } else {
-        var fine = Math.round(purse() * 0.10);
+        var fine = Math.round(atStake() * 0.10);
         G.cash = Math.max(0, G.cash - fine);
         return 'Nothing found but they hit you with a processing fine of ' + fmt(fine) + '.';
       }
     },
-    bribeLabel: function(co) { var pct = 0.10 * bribeScale(); return 'Grease the Officer — ' + fmt(Math.round(purse() * pct)); },
-    bribeAmt: function() { return Math.round(purse() * 0.10 * bribeScale()); },
+    bribeLabel: function(co) { var pct = 0.10 * bribeScale(); return 'Grease the Officer — ' + fmt(Math.round(atStake() * pct)); },
+    bribeAmt: function() { return Math.round(atStake() * 0.10 * bribeScale()); },
     noCanAfford: function() { return false; }
   }
 ];
@@ -2748,7 +2748,7 @@ function triggerBorderEncounter(destCountryId) {
 
 function borderJail(co, reason) {
   // Jail at border: lose all dope & regular inv, 50% cash fine, keep level/crew/xp + special items
-  var fine = Math.round(purse() * 0.50);
+  var fine = Math.round(atStake() * 0.30);
   G.dope = {};
   wipeInv();
   G.cash = Math.max(0, G.cash - fine);

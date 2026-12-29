@@ -21,7 +21,7 @@ function enter(tab,id){if(currentTab!==tab||!INSIDE)showTab(tab);INSIDE={tab:tab
 function leave(){var i=INSIDE;INSIDE=null;render();var e=i&&document.getElementById((i.tab==='projects'?'proj-':'fac-')+i.id);if(e)e.scrollIntoView({block:'center'});}
 // one card per place, all the same size: picture, one line, a door
 function doorCard(tab,id,dom,st,pic,line,go){return '<div class="est '+st+'" id="'+dom+'" onclick="enter(\''+tab+'\',\''+id+'\')">'+pic+'<div class="door"><span>'+line+'</span><button class="btn '+(go?'s':'')+'">'+(st==='own'||st==='max'?'Enter':'Look')+'</button></div></div>';}
-function insidePage(dom,st,back,pic,body,others){return '<div class="inside '+st+'" id="'+dom+'"><div class="hero">'+pic+'<button class="bk" onclick="leave()">'+back+'</button></div>'+body+'</div><div class="thms '+(others.length===5?'five':'')+' hop">'+others.join('')+'</div>';}
+function insidePage(dom,st,back,pic,body,others){return '<div class="inside '+st+'" id="'+dom+'"><div class="hero">'+pic+'</div>'+body+'</div><div class="thms '+(others.length===5?'five':'')+' hop">'+others.join('')+'</div>';}
 function stagesRow(list,now){return '<div class="stg" style="grid-template-columns:repeat('+list.length+',1fr)">'+list.map(function(x,i){return '<div class="'+(i<now?'had':'')+(i===now-1?' cur':'')+'"><div class="mini"><i style="background-image:url('+artOf(x.art)+')"></i>'+(i<now?'':'<span class="fence"></span>')+'</div><span>'+x.name+'</span></div>';}).join('')+'</div>';}
 function hrs(h){return h<1?Math.max(1,Math.round(h*60))+' min':Math.round(h)+'h';}
 function facFull(f){var s=G.facilities[f.id];return Math.max(0,facilityCap(f,s)-(s.pending||0))/facilityRate(f,s);} // hours until it has no room left
@@ -129,7 +129,7 @@ var _pbE=projectBuild;projectBuild=function(pid,ti){var b=projectTier(pid),s=sho
 
 /* ── projects ── what each stage gives you, in plain words */
 var PERK={p1:['Hides 300 units no cop can touch. With drivers, it fills itself','Hides 3,000 units, so your facilities run much longer without you','Hides 50,000 units, and your crew sells from it by itself'],
- p2:['$50,000 nobody can take','$5,000,000 nobody can take','$500,000,000 safe, and you can spend it any time'],
+ p2:['Money in here can\'t be taken by anybody. It holds more as you level up','Five times the room, and it keeps growing with you','More room than you\'ll ever need, and you can spend it any time'],
  p3:['Everything you grow goes straight to the Vault, out of sight. They also carry 150 units for you, and nobody can seize that','They carry 2,000 units for you, and deals can go straight to the Bank and back','They carry 40,000 units for you, and everything moves through the safe side first'],
  p4:['+500 influence that never goes away','30% fewer crew lost on jobs and fights','About +5 influence every hour, forever'],
  p5:['10% fewer police busts','18% fewer busts, 20% fewer tax visits, half the bail','25% fewer busts, half the tax visits, almost no bail']};

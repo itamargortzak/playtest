@@ -9,6 +9,8 @@
 var DRUGS = [
   {id:'weed',    name:'Weed',    home:'usa',         base:150},
   {id:'cocaine', name:'Cocaine', home:'venezuela',   base:600},
+  {id:'crystal', name:'Crystal', home:'japan',       base:820},
+  {id:'tusi',    name:'Tusi',    home:'venezuela',   base:1150},
   {id:'x',       name:'E / X',   home:'netherlands', base:300},
   {id:'acid',    name:'Acid',    home:'usa',         base:225},
   {id:'speed',   name:'Speed',   home:'india',       base:250},

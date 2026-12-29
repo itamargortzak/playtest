@@ -152,10 +152,10 @@ insert into public.dw_items(id, atk, def, price) values
   ('ak47',175,0,170000),
   ('flame',230,0,218000),
   ('sniper',300,0,282000),
-  ('m2b',420,0,510000),
-  ('minigun',700,0,1000000),
-  ('tank',1500,500,5100000),
-  ('warjet',3500,1000,20000000),
+  ('m2b',560,0,510000),
+  ('minigun',1150,0,1000000),
+  ('tank',3200,500,5100000),
+  ('warjet',9000,1000,20000000),
   ('helmet',0,3,2100),
   ('vest',0,5,3500),
   ('stab_vest',0,7,4800),
@@ -165,12 +165,12 @@ insert into public.dw_items(id, atk, def, price) values
   ('bodyarmour',0,17,11400),
   ('kevlar_gloves',0,21,14000),
   ('kevlar',0,28,18600),
-  ('ballistic_mask',0,33,52500),
+  ('ballistic_mask',0,33,30000),
   ('shield',3,48,35600),
   ('tactical_helmet',0,70,46200),
-  ('spider_silk_vest',0,105,111400),
+  ('spider_silk_vest',0,105,82000),
   ('ceramic_plate',0,150,96000),
-  ('exosuit',18,260,245200),
+  ('exosuit',18,260,205000),
   ('reactive_armor',12,420,267700),
   ('car',6,1,12000),
   ('motorbike',12,0,18000),
@@ -810,4 +810,4 @@ revoke all on function public.dw_hash(text), public.dw_num(jsonb, text, float8),
 revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text), public.dw_gang(uuid, text, text, text, jsonb, text) from public;
 grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text), public.dw_gang(uuid, text, text, text, jsonb, text) to anon, authenticated;
 notify pgrst, 'reload schema';
-select 'Dope Wars is ready, version 31' as result;
+select 'Dope Wars is ready, version 35' as result;

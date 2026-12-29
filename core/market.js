@@ -23,9 +23,4 @@ var _dsM=doSell;doSell=function(id,p){var u=flood(id).u,d=G.deals;_dsM(id,p);var
 function dealAt(id){return LIVE[id]||priceWithDemand(id,dealCountry,dealCity);}
 function maxBuyNow(id){var p=dealAt(id);if(G.cartel&&G.cartel.turf.indexOf(dealCity)>=0)p=Math.round(p*0.95);return Math.min(Math.floor((typeof bankRouteActive==='function'&&bankRouteActive()?G.cash+(G.bank||0):G.cash)/p),totalStorage()-dopeHeld());}
 setInterval(function(){if(!G||document.hidden||currentTab!=='deal'||dealStep!=='deal'||modalOpen())return;
-  DRUGS.forEach(function(d){var e=document.getElementById('lp_'+d.id);if(!e)return;var p=priceWithDemand(d.id,dealCountry,dealCity),o=LIVE[d.id];if(p===o)return;LIVE[d.id]=p;sumUp(d.id);e.innerHTML=fmt(p)+'<i class="'+(p>o?'up':'dn')+'">'+(p>o?'\u25B2':'\u25BC')+'</i>';});},4000);
-// what you'll really get, before you press Sell: the typed amount, or everything you hold
-function sumTxt(id){var h=G.dope[id]||0;if(!h||tutShow())return '';var e=document.getElementById('qty_'+id),v=Math.floor(Number(e?e.value:1)),q=v>1&&v<=h?v:h,got=sellEach(id,dealAt(id),q)*q,paid=(G.paid||{})[id],d=paid?got-Math.round(paid)*q:0;
-  return (q===h?'Selling all '+fmtN(h):'Selling '+fmtN(q))+' brings <b>'+fmt(got)+'</b>'+(paid&&Math.abs(d)>=1?', <b class="'+(d>0?'good':'bad')+'">'+fmt(Math.abs(d))+(d>0?' more':' less')+'</b> than you paid':'')+'.';}
-function sumUp(id){var e=document.getElementById('sum_'+id);if(e)e.innerHTML=sumTxt(id);}
-var _smq=setMaxQty;setMaxQty=function(id){_smq.apply(this,arguments);sumUp(id);};
+  DRUGS.forEach(function(d){var e=document.getElementById('lp_'+d.id);if(!e)return;var p=priceWithDemand(d.id,dealCountry,dealCity),o=LIVE[d.id];if(p===o)return;LIVE[d.id]=p;e.innerHTML=fmt(p)+'<i class="'+(p>o?'up':'dn')+'">'+(p>o?'\u25B2':'\u25BC')+'</i>';});},4000);

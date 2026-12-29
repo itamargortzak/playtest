@@ -7,7 +7,7 @@ function dayCash(){return 2000+1500*Math.pow(G.level,3.3);}
 function purse(){return Math.min(G.cash,dayCash());}
 
 /* ── DOPE ── [price at home, best clean return in %, police attention, level where somebody will sell it to you]. Dearer dope earns more and burns hotter. */
-var DOPE={weed:[40,110,0.6,1],acid:[75,130,0.75,2],speed:[130,150,0.9,4],x:[220,170,1.05,7],opium:[380,190,1.2,10],cocaine:[600,215,1.4,14]};
+var DOPE={weed:[40,110,0.6,1],acid:[75,130,0.75,2],speed:[130,150,0.9,4],x:[220,170,1.05,7],opium:[380,190,1.2,10],cocaine:[600,215,1.4,14],crystal:[800,215,1.55,22],tusi:[1050,215,1.7,32]};
 var STREET_CUT=0.10;
 DRUGS.forEach(function(d){d.base=DOPE[d.id][0];});
 DRUGS.sort(function(a,b){return a.base-b.base;});
@@ -98,14 +98,13 @@ function pickCrew(req){var r=Object.assign({},G.crewRoster),use={},ids=CREW_TYPE
   for(var k in (req||{}))for(var n=0;n<req[k];n++){var i=ids.slice(ids.indexOf(k)).find(function(x){return r[x]>0;});if(!i)return null;r[i]--;use[i]=(use[i]||0)+1;}return use;}
 var _cr=consumeCrewReq;consumeCrewReq=function(req){_cr(pickCrew(req)||req);};
 
-/* ── FACILITIES ── units per hour at levels 1 to 13. Every step earns itself back faster than the one before: 12 hours for the build, about 6 for the last upgrade,
-   crew included, and a little faster again in every next business (weed is quickest, it's the first one). FAC_WORTH is what a unit really brings after the street cut. */
+/* ── FACILITIES ── units per hour at levels 1 to 13. Every step earns itself back faster than the one before, crew included. FAC_WORTH is what a unit really brings after the street cut. */
 [20,30,42,56,74,96,122,152,188,230,278,332,400].forEach(function(n,i){FAC_BASE_OUTPUT[i]=n;});
-var FAC_WORTH={},FAC_PACE={fac_weed:0.65,fac_acid:1,fac_speed:0.97,fac_x:0.94,fac_opium:0.91,fac_cocaine:0.88};
+var FAC_WORTH={},FAC_PACE={fac_weed:0.8,fac_acid:1.5,fac_speed:2.1,fac_x:2.9,fac_opium:3.3,fac_cocaine:3.8};
 function crewCost(q){return Object.keys(q||{}).reduce(function(a,k){return a+q[k]*CREW_TYPES.find(function(c){return c.id===k;}).cost;},0);}
 function facWorth(f){return FAC_WORTH[f.id]||(FAC_WORTH[f.id]=0.9*COUNTRIES.reduce(function(a,c){return a+listPrice(f.drug,c.id);},0)/COUNTRIES.length);}
 function neat(n){var m=Math.pow(10,Math.max(1,Math.floor(Math.log(n)/Math.LN10)-1));return Math.round(n/m)*m;}
-function facValue(f,L){return (facilityRate(f,{level:L})-(L>1?facilityRate(f,{level:L-1}):0))*facWorth(f)*FAC_PACE[f.id]*(12-5.5*(L-1)/12);} // money and crew together
+function facValue(f,L){return (facilityRate(f,{level:L})-(L>1?facilityRate(f,{level:L-1}):0))*facWorth(f)*FAC_PACE[f.id]*(12-5.5*(L-1)/12);} // money and crew together. The later the business, the longer it takes to earn itself back, but every step in it is faster than the last
 function facCrew(f,L,q){ // the kind of people the plan asks for, but never more than about a third of the price
   if(!q)return q;var v=facValue(f,L),k=Object.keys(q)[0],i=CREW_TYPES.findIndex(function(c){return c.id===k;});while(i>0&&CREW_TYPES[i].cost>0.4*v)i--;
   var o={};o[CREW_TYPES[i].id]=Math.max(1,Math.min(k===CREW_TYPES[i].id?q[k]:q[k]+3,Math.floor(0.33*v/CREW_TYPES[i].cost)));return o;}
@@ -148,7 +147,7 @@ function reqChips(j){
   return h?'<div class="reqs">'+h+'</div>':'';}
 
 // Old saves: new prices, once
-var _ue=updateBar;updateBar=function(){if(G&&G.econ!==14){G.econ=14;G.prices=buildPrices();G.paid={};save();}healCrew();return _ue.apply(this,arguments);};
+var _ue=updateBar;updateBar=function(){if(G&&G.econ!==15){if(G.econ!==14)G.paid={};G.econ=15;G.prices=buildPrices();var _bo=G.buyoffs&&G.buyoffs.status;G.buyoffs=buildBuyoffs();if(_bo)Object.keys(_bo).forEach(function(c){G.buyoffs.status[c]=_bo[c];});save();}healCrew();return _ue.apply(this,arguments);};
 
 /* ── PROJECTS ── the first tier is for beginners, the last one is for legends. [level, cash, items, crew, dope] and what claiming it pays */
 var PROJ={p1:[[3,3500,{helmet:1},{thug:1},{}],15,40],p2:[[6,12000,{pistol:1,vest:1},{thug:1},{}],18,45],p3:[[4,5000,{car:1},{thug:1},{}],21,48],
@@ -166,10 +165,10 @@ var BUNK_TIRED=600,BUNK_CUT=0.5;
 function bunkerRate(){return bunkerCrewTotal()?80+15*bunkerCrewTotal():0;}
 function growRate(){return FACILITIES.reduce(function(a,f){var s=(G.facilities||{})[f.id];return a+(s?facilityRate(f,s):0);},0);}
 
-/* STORAGE, one scale for the whole game. The store sells room by the unit and the cops can take it. The Vault and the drivers cost less per unit and are yours for good. */
+/* STORAGE, one scale for the whole game. A big store pays for itself in one or two full trips at its level, never in a fraction of one. The store sells room by the unit and the cops can take it. The Vault and the drivers cost less per unit and are yours for good. */
 [['shoe','Shoe Compartment',1,5,250],['jeans','Hidden Jeans Pocket',1,10,600],['backpack','Backpack',2,30,2100],['gymbag','Gym Bag',4,60,5000],['trunk','Trunk Compartment',7,120,12500]].forEach(function(a,i){
   ITEMS.splice(ITEMS.findIndex(function(x){return x.id==='stash';}),0,{id:a[0],name:a[1],cat:'storage',atk:0,def:0,inf:0,stor:a[3],cost:a[4],base:a[4],lvl:a[2]});});
-[['stash',300,40000],['containers',800,140000],['warehouse',2000,450000],['distcenter',5000,1400000],['hub',10000,3500000],['terminal',22000,9000000],['port',60000,30000000]].forEach(function(a){var i=ITEMS.find(function(x){return x.id===a[0];});i.stor=a[1];i.cost=i.base=a[2];});
+[['stash',300,48000],['containers',800,240000],['warehouse',2000,1100000],['distcenter',5000,5000000],['hub',10000,16000000],['terminal',22000,55000000],['port',60000,220000000]].forEach(function(a){var i=ITEMS.find(function(x){return x.id===a[0];});i.stor=a[1];i.cost=i.base=a[2];});
 (function(){var v=projectDef('p1').tiers,b=projectDef('p2').tiers,c=projectDef('p3').tiers;v[0].vaultCap=300;v[1].vaultCap=3000;v[2].vaultCap=50000;v[1].cost.cash=200000;b[1].cost.cash=500000;c[1].cost.cash=900000;})();
 // what this much room would cost in the store at your level
 function storeWorth(u){var i=ITEMS.filter(function(x){return x.cat==='storage'&&x.lvl<=Math.max(3,G.level);}).sort(function(a,b){return a.base/a.stor-b.base/b.stor;})[0];return Math.round(u*i.base/i.stor/100)*100;}

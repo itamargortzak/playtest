@@ -4,7 +4,7 @@ function runChance(){return Math.min(0.85,0.40+(rideOf()?0.15:0)+0.002*pts('toug
 
 /* police */
 policeInteraction=function(deal){
-  var co=COUNTRIES.find(function(c){return c.id===G.country;}),pay=Math.max(50,Math.round(deal*Math.min(0.3,0.1*G.level)*(perk('charisma',10)?0.8:1))),ride=rideOf(),run=runChance(),talk=talkChance(),bag=Math.round(deal*0.25),held=dopeHeld(),b=[];
+  var co=COUNTRIES.find(function(c){return c.id===G.country;}),pay=Math.max(50,Math.round(deal*Math.min(0.2,0.1*G.level)*(perk('charisma',10)?0.8:1))),ride=rideOf(),run=runChance(),talk=talkChance(),bag=Math.round(deal*0.25),held=dopeHeld(),b=[];
   var free=function(log){clearConflict();G.streak++;addLog(log);checkMissions();save();updateBar();render();};
   var bribe=function(n){return {label:'Bribe him: '+fmt(n)+gut('bribe',1-co.failRate*4),cb:function(){bribeCop(n,co);save();updateBar();render();}};};
   var runB={label:'Run for it'+(ride?' to the '+ride.name:'')+gut('run',run),cb:function(){
@@ -23,7 +23,7 @@ policeInteraction=function(deal){
 
 /* tax man */
 irsInteraction=function(amount){
-  var pay=Math.round(amount*0.2*bribeScale()),risk=Math.min(0.03+Math.min(G.cash/5e6,1)*0.15*bribeScale(),0.65),books=Math.min(0.85,talkChance()+0.05),b=[];
+  var pay=Math.round(amount*0.15),risk=0.08,books=Math.min(0.85,talkChance()+0.05),b=[];
   if(G.inv.politician)b.push({label:'Call the politician\nThe file disappears.',cls:'p',cb:function(){if(!--G.inv.politician)delete G.inv.politician;clearConflict();addLog('Politician bought off. IRS investigation killed.');}});
   if(G.cash>=pay)b.push({label:'Settle for '+fmt(pay)+gut('tax',1-risk*2.5),cb:function(){irsPayBribe(pay,risk);}});
   b.push({label:'Show him the other books'+gut('talk',books),cb:function(){if(Math.random()<books){clearConflict();G.talked=(G.talked||0)+1;addLog('The IRS believed the other books.');say('booksok',{},'p');}else irsPayBribe(0,1);}});

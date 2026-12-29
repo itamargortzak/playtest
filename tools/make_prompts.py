@@ -106,6 +106,7 @@ sheet('Boss Alter Egos','bosses',"Same 5 faces and clothes as the attached pictu
 sheet('Your crew, sharp','crew',"Same 6 men, faces and clothes as the attached picture, as sharp portraits. 1024x1024: 3x3 grid, thin green dividers. Chest-up, near-black, green rim light, painterly, no text. Last 3 cells empty.",['street thug, hoodie, fist up','dealer, track jacket','soldier, tactical vest','hitman, suit, silenced pistol','captain, suit, cigar','underboss, grey hair, vest'],'grid',['item_'+k for k in('thug','dealer','soldier','hitman','captain','underboss')])
 sheet('Local bosses','alter_egos',P+' Last 3 cells empty.',['skinny man, two phones','old Spaniard, straw hat','tall blond, fur collar','Japanese man, neck tattoo','smiling man, floral shirt','slick man, glass eye'],'grid',['rival_%d'%i for i in range(6)])
 for t,c in K:sheet(t,'alter_egos',A,[x[1] for x in c],'grid',['crest_'+x[0] for x in c])
+sheet('New dope','icons',G+' Last 7 cells empty.',['open bag of glassy blue-white shards','open bag of neon pink powder, gold spoon'],'grid',['item_crystal','item_tusi'])
 sheet('Cartel graffiti','NOTHING, just the prompt',Z,[x[1] for x in T],'grid',['tag_'+x[0] for x in T])
 sheet('City walls','jobs',Y,['red brick, one lamp above','dark brick, pipes at the edges','painted brick, peeling green, wet'],'banners',['wall_0','wall_1','wall_2'],['TOP','MIDDLE','BOTTOM'])
 for t,c in X:sheet(t,'icons',G,[x[1] for x in c],'grid',[x[0] for x in c])

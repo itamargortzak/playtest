@@ -60,3 +60,6 @@ var _pbT=peopleBlock;peopleBlock=function(){var h=_pbT();return G.palRoom?h.repl
 /* the arrow: an empty city you can afford */
 var _guT=guides;guides=function(){var g=_guT();if(tutShow()||!NET.turf||!NET.cartel||!canDeclare()||!canClaim())return g;var f=[];COUNTRIES.forEach(function(c){f=f.concat(c.cities.filter(function(x){return !turfOf(x);}));});
   if(f.length)g.push({tab:'cartel',text:'The vault can pay for a city. Take one',pre:function(){gangTab=3;},find:function(){return document.querySelector('.turfr.free .btn');}});return g;};
+
+// Fights always have something to suggest, so they never blink and never drag you past the tabs. The advice stays behind the question mark.
+var _guF=guides;guides=function(){var g=_guF();if(tutShow())return g;var f=g.filter(function(x){return x.tab==='fights';});f.forEach(function(x){x.loud=false;});return g.filter(function(x){return x.loud;}).concat(g.filter(function(x){return !x.loud;}));};

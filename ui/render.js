@@ -126,7 +126,6 @@ function renderDeal(el) {
     });
   } else if (dealStep === 'city') {
     var co2 = COUNTRIES.find(function(c){return c.id===dealCountry;});
-    html += '<div style="margin-bottom:10px"><button class="btn sm" onclick="dealStep=\'country\';window._navScrollTop=true;render()">&#8592; Back</button></div>';
     html += '<div class="note" style="margin-bottom:8px">'+co2.flag+' '+co2.name+' — pick a city. Prices vary slightly between cities.</div>';
     co2.cities.forEach(function(city) {
       var boughtOff = G.buyoffs.status[city];
@@ -151,8 +150,7 @@ function renderDeal(el) {
     var cp2 = cityPrices(dealCity);
     var held = dopeHeld();
     var cap = totalStorage();
-    html += '<div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="dealStep=\'city\';window._navScrollTop=true;render()">&#8592; Back</button></div>';
-    html += '<div class="dealAt">'+dealCity+', '+COUNTRIES.find(function(c){return c.id===dealCountry;}).name+'</div>'+cityWall(dealCity)+pockets()+'<div class="note" style="margin-bottom:10px">Selling costs a '+Math.round(100*streetCut())+'% street cut. The more you sell in one country, the less it pays there for a few hours.'+((G.cartel&&G.cartel.turf.indexOf(dealCity)>=0)?' Your turf: 5% off when buying.':toll(dealCity)?' '+turfOf(dealCity).name+' takes another 3%.':'')+'</div>';
+    html += cityWall(dealCity)+pockets()+'<div class="note" style="margin-bottom:10px">Selling costs a '+Math.round(100*streetCut())+'% street cut. The more you sell in one country, the less it pays there for a few hours.'+((G.cartel&&G.cartel.turf.indexOf(dealCity)>=0)?' Your turf: 5% off when buying.':toll(dealCity)?' '+turfOf(dealCity).name+' takes another 3%.':'')+'</div>';
     DRUGS.forEach(function(d) {
       var price = priceWithDemand(d.id, dealCountry, dealCity);
       var pressure = getDemandPressure(dealCountry, dealCity, d.id);
@@ -171,11 +169,11 @@ function renderDeal(el) {
           '<span style="font-size:10px;min-width:50px;color:'+(isUp?'var(--green2)':'var(--red2)')+'">'+(pct?(isUp?'▲':'▼')+pct+'%':'')+'</span>' +
           demandIndicator +
           '<span style="font-size:10px;color:var(--ink3)">Held: '+dopeQty+floodTag(d.id)+'</span>' +
-        '</div>' + dealHint(d.id, price) + '<div class="hint sumx" id="sum_'+d.id+'">'+sumTxt(d.id)+'</div>' +
+        '</div>' + dealHint(d.id, price) +
         '<div class="drow-bot">' +
           '<button class="btn sm s" onclick="setMaxQty(\''+d.id+'\',maxBuyNow(\''+d.id+'\'),'+dopeQty+',\'buy\')">MAX</button>' +
           '<button class="btn sm s" onclick="doBuy(\''+d.id+'\',dealAt(\''+d.id+'\'))">Buy</button>' +
-          '<input type="number" id="qty_'+d.id+'" min="1" value="1" oninput="sumUp(\''+d.id+'\')" style="width:46px;text-align:center"/>' +
+          '<input type="number" id="qty_'+d.id+'" min="1" value="1" style="width:46px;text-align:center"/>' +
           '<button class="btn sm d" onclick="doSell(\''+d.id+'\',dealAt(\''+d.id+'\'))">Sell</button>' +
           '<button class="btn sm d" onclick="setMaxQty(\''+d.id+'\','+maxBuy+','+dopeQty+',\'sell\')">MAX</button>' +
         '</div>' +
@@ -264,6 +262,7 @@ function doSell(drugId, price) {
   var held = G.dope[drugId]||0;
   if (qty > held) { showModal('NOT ENOUGH', 'You only have ' + held + ' units.', [{label:'Back'}]); return; }
   var earned = price * qty;
+  G.stake = earned; // trouble after this sale can only reach this sale
   // Convoy T2 bank-routing: proceeds go to bank up to its cap, overflow to wallet.
   var routedSell = (typeof bankRouteActive === 'function') && bankRouteActive();
   if (routedSell) {

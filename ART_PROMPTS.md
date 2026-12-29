@@ -33,6 +33,15 @@ Match attached style: photoreal boss portraits, chest-up, near-black, green rim 
 ```
 `python3 tools/cut_sheet.py SHEET grid crest_wolf crest_shark crest_boar crest_gorilla crest_bull crest_panther crest_kraken crest_dragon crest_lion`
 
+## New dope
+Attach: icons.jpg
+```
+Match attached style. 1024x1024: 3x3 grid, thin green dividers. One bold object per cell, near-black, green rim light, no text. Last 7 cells empty.
+1. open bag of glassy blue-white shards
+2. open bag of neon pink powder, gold spoon
+```
+`python3 tools/cut_sheet.py SHEET grid item_crystal item_tusi`
+
 ## Cartel graffiti
 Attach: NOTHING, just the prompt.jpg
 ```

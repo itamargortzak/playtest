@@ -1,4 +1,4 @@
-REMAINING ART, most needed first. 18 sheets.
+REMAINING ART, most needed first. 19 sheets.
 For each one: attach the picture it names, paste the prompt, save the result.
 Save them in the order you made them. No renaming, no cutting.
 
@@ -38,7 +38,17 @@ Match attached style: photoreal boss portraits, chest-up, near-black, green rim 
 
 
 ============================================================
-3. Cartel graffiti
+3. New dope
+ATTACH: icons.jpg
+============================================================
+
+Match attached style. 1024x1024: 3x3 grid, thin green dividers. One bold object per cell, near-black, green rim light, no text. Last 7 cells empty.
+1. open bag of glassy blue-white shards
+2. open bag of neon pink powder, gold spoon
+
+
+============================================================
+4. Cartel graffiti
 ATTACH: NOTHING, just the prompt
 ============================================================
 
@@ -55,7 +65,7 @@ ATTACH: NOTHING, just the prompt
 
 
 ============================================================
-4. City walls
+5. City walls
 ATTACH: jobs.jpg
 ============================================================
 
@@ -66,7 +76,7 @@ BOTTOM: painted brick, peeling green, wet
 
 
 ============================================================
-5. Jobs 9: Cigarette Smuggling Route, Empty the Strip Club Safe, Bank Robbery
+6. Jobs 9: Cigarette Smuggling Route, Empty the Strip Club Safe, Bank Robbery
 ATTACH: jobs.jpg
 ============================================================
 
@@ -77,7 +87,7 @@ BOTTOM: Marble bank vault, round door open, duffel bags of cash
 
 
 ============================================================
-6. Jobs 10: Rob a Record Label Vault, Knock Over a Pawn Shop King, Funeral Home Shuffle
+7. Jobs 10: Rob a Record Label Vault, Knock Over a Pawn Shop King, Funeral Home Shuffle
 ATTACH: jobs.jpg
 ============================================================
 
@@ -88,7 +98,7 @@ BOTTOM: Hearse, coffin sliding out, taped bricks under the satin
 
 
 ============================================================
-7. Jobs 11: Tear Apart a Local Gang, Grand Theft Auto Ring, Shake Down the Fish Market
+8. Jobs 11: Tear Apart a Local Gang, Grand Theft Auto Ring, Shake Down the Fish Market
 ATTACH: jobs.jpg
 ============================================================
 
@@ -99,7 +109,7 @@ BOTTOM: Fish market slab, giant tuna, cooler stuffed with cash
 
 
 ============================================================
-8. Jobs 12: Raid an Auction House, Hijack an Embassy Diplomat, Casino Heist
+9. Jobs 12: Raid an Auction House, Hijack an Embassy Diplomat, Casino Heist
 ATTACH: jobs.jpg
 ============================================================
 
@@ -110,7 +120,7 @@ BOTTOM: Casino vault, towers of chips and cash on a cart
 
 
 ============================================================
-9. Jobs 13: Assassinate a Rival Boss, Cartel Initiation Brawl, Cartel Warehouse Raid
+10. Jobs 13: Assassinate a Rival Boss, Cartel Initiation Brawl, Cartel Warehouse Raid
 ATTACH: jobs.jpg
 ============================================================
 
@@ -121,7 +131,7 @@ BOTTOM: Desert cartel warehouse, blown gate, brick pallets inside
 
 
 ============================================================
-10. Jobs 14: Storm an Oligarch’s Yacht, Swap the Evidence Room, Broker a Black Market Arms Deal
+11. Jobs 14: Storm an Oligarch’s Yacht, Swap the Evidence Room, Broker a Black Market Arms Deal
 ATTACH: jobs.jpg
 ============================================================
 
@@ -132,7 +142,7 @@ BOTTOM: Hangar, open crates of rifles and launchers, scales, cash
 
 
 ============================================================
-11. Jobs 15: Heist a Diamond Exchange, Lift a Senator’s Black Book, Government Depository Heist
+12. Jobs 15: Heist a Diamond Exchange, Lift a Senator’s Black Book, Government Depository Heist
 ATTACH: jobs.jpg
 ============================================================
 
@@ -143,7 +153,7 @@ BOTTOM: Flooded underground vault, giant steel door, gold pallets
 
 
 ============================================================
-12. Jobs 16: Steal RPGs from the Military, Hijack a Night Train, Buy a Prison Wing
+13. Jobs 16: Steal RPGs from the Military, Hijack a Night Train, Buy a Prison Wing
 ATTACH: jobs.jpg
 ============================================================
 
@@ -154,7 +164,7 @@ BOTTOM: Prison cell with chandelier, velvet armchair, rent ledger
 
 
 ============================================================
-13. Jobs 17: Government Armory Heist, Sink a Rival Freighter, Mercenary Coup Contract
+14. Jobs 17: Government Armory Heist, Sink a Rival Freighter, Mercenary Coup Contract
 ATTACH: jobs.jpg
 ============================================================
 
@@ -165,7 +175,7 @@ BOTTOM: Presidential desk, torn flag, war map, helicopter outside
 
 
 ============================================================
-14. Jobs 18: Rob the Federal Reserve, Submarine Drug Run, Slay a Drug Lord on his Island
+15. Jobs 18: Rob the Federal Reserve, Submarine Drug Run, Slay a Drug Lord on his Island
 ATTACH: jobs.jpg
 ============================================================
 
@@ -176,7 +186,7 @@ BOTTOM: Storm island villa, broken gate, ivory revolver on sand
 
 
 ============================================================
-15. Jobs 19: Empty the World Bank Reserve, Take the Diamond Mine, Destroy a Rival Empire
+16. Jobs 19: Empty the World Bank Reserve, Take the Diamond Mine, Destroy a Rival Empire
 ATTACH: jobs.jpg
 ============================================================
 
@@ -187,7 +197,7 @@ BOTTOM: Burning seaside mansion, warship guns in the foreground
 
 
 ============================================================
-16. Jobs 20: Rig a National Election, Topple an Old World Crime Dynasty, Steal a Satellite
+17. Jobs 20: Rig a National Election, Topple an Old World Crime Dynasty, Steal a Satellite
 ATTACH: jobs.jpg
 ============================================================
 
@@ -198,7 +208,7 @@ BOTTOM: Satellite strapped to a flatbed truck, bolt cutters
 
 
 ============================================================
-17. Jobs 21: Buy Out a Navy, Empty a Swiss Vault, Topple a Small Government
+18. Jobs 21: Buy Out a Navy, Empty a Swiss Vault, Topple a Small Government
 ATTACH: jobs.jpg
 ============================================================
 
@@ -209,7 +219,7 @@ BOTTOM: One tank by a small palace, beach towel on the turret
 
 
 ============================================================
-18. Jobs 22: Redraw the Border, Hold a Continent for Ransom
+19. Jobs 22: Redraw the Border, Hold a Continent for Ransom
 ATTACH: jobs.jpg
 ============================================================
 

@@ -9,14 +9,14 @@ function odds(a,d){a=Math.pow(Math.max(0,a),3);d=Math.pow(Math.max(0,d),3);retur
 for(var i=MISSIONS.length-1;i>=0;i--)if(MISSIONS[i].hidden)MISSIONS.splice(i,1);
 
 // Bosses: [defense, crew needed], spread so each one is a new climb
-var BOSS={usa:[11000,60],japan:[20000,85],netherlands:[35000,110],egypt:[55000,135],india:[80000,160],venezuela:[120000,190]};
+var BOSS={usa:[12000,60],japan:[22000,85],netherlands:[60000,110],egypt:[100000,135],india:[160000,160],venezuela:[300000,190]};
 // Jobs that paid ~10x their neighbours: [cash, influence]
 var JOB_FIX={j20:[300000,170],j40:[450000,230],j4:[400000,200],j41:[700000,330],j42:[600000,300],j46:[5000000,1100],j47:[7000000,1500]};
 JOBS.forEach(function(j){var f=JOB_FIX[j.id];if(f){j.reward.cash=f[0];j.reward.inf=f[1];}});
-// Curves for rival crews, [level, value]. Attack is what your defense must stop, defense is what your power must beat.
+// Curves for rival crews, [level, value], measured on simulated players: a well-geared player beats an average crew of his level about two times in three. Attack is what your defense must stop, defense is what your power must beat.
 function curve(t,L){L=Math.max(t[0][0],L);for(var i=1;i<t.length;i++){var a=t[i-1],b=t[i];if(L<=b[0]||i===t.length-1)return Math.round(a[1]*Math.pow(b[1]/a[1],(L-a[0])/(b[0]-a[0])));}}
-var RIVAL_ATK=[[1,35],[5,65],[10,180],[20,800],[30,2400],[40,4200],[50,7000],[60,12000]];
-var RIVAL_DEF=[[1,20],[5,60],[10,250],[16,2500],[21,8000],[30,35000],[40,100000],[50,350000],[60,1000000]];
+var RIVAL_ATK=[[1,35],[5,65],[10,190],[13,550],[19,1600],[24,3000],[28,4800],[32,7800],[37,9500],[41,12000],[50,18000],[60,30000]];
+var RIVAL_DEF=[[1,20],[5,60],[10,280],[13,1100],[16,3200],[19,8000],[24,21000],[28,65000],[32,150000],[37,380000],[41,850000],[45,1300000],[50,2600000],[60,8000000]];
 Object.keys(RIVAL_FIGHTS).forEach(function(k){RIVAL_FIGHTS[k].stages.forEach(function(s){if(s.tier==='boss'){s.def=BOSS[k][0];s.reqCrew=BOSS[k][1];}s.baseXP=s.reward.xp;});});
 ITEMS.forEach(function(it){it.base=it.cost;});
 JOBS.forEach(function(j){j.baseXP=j.reward.xp||0;j.baseCash=j.reward.cash||0;j.baseInf=j.reward.inf||0;});
@@ -88,7 +88,7 @@ function badQty(id){var e=document.getElementById('qty_'+id),v=Number(e?e.value:
 doBuy=function(id,p){if(!badQty(id))_buy(id,G.cartel&&G.cartel.turf.indexOf(G.city)>=0?Math.round(p*0.95):p);};
 // Flooding: every unit sold in a country lowers what the next one pays there. Half recovers every 2 hours.
 function depth(id){return (300+150*Math.pow(1.15,G.level))*(THIRST[id]||1);}
-var THIRST={weed:1.6,acid:1.5,speed:1.4,x:1.3,opium:1.1,cocaine:0.7}; // fewer people can afford the good stuff // units a country takes before the price halves: grows with your name
+var THIRST={weed:1.6,acid:1.5,speed:1.4,x:1.3,opium:1.1,cocaine:0.7,crystal:0.65,tusi:0.55}; // fewer people can afford the good stuff // units a country takes before the price halves: grows with your name
 function flood(id){G.sold=G.sold||{};var k=G.country+id,x=G.sold[k]||{u:0,t:Date.now()},n=Date.now();return G.sold[k]={u:x.u*Math.pow(0.5,(n-x.t)/(2*HOUR)),t:n};}
 // A full load costs you about 5% of the price, never a disaster. Only load after load after load in the same country drags it down, and never under 60%.
 function room4(id){return Math.max(6*depth(id),3*totalStorage());}
