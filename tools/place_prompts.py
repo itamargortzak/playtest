@@ -1,5 +1,5 @@
 """Writes PLACE_PROMPTS.txt: the ten art sheets for places, dope and cartel faces. They need no attached picture.
-Every sheet comes as a full prompt (400 words at most) and a short one (400 characters at most). IDS says how tools/cut_sheet.py names the pieces, top to bottom."""
+Only the short prompts (400 characters at most) go in the file, the long ones stay here as notes. IDS says how tools/cut_sheet.py names the pieces, top to bottom."""
 import os
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 def place(light,rows,kind):
@@ -77,9 +77,9 @@ COMPOSITION: chest-up, facing the camera or turned slightly, the head large and 
 
 PORTRAITS, left to right, top to bottom:
 """+num(FACE)+"\n\nAVOID: text, letters, logos, weapons, smiling, cartoon style, famous characters and bright backgrounds.","3x3 grid of portraits, thin green lines between. Photoreal animal-headed crime bosses, chest-up, black background, neon-green rim light, dead serious. No text.\n"+num(['pigeon, purple tracksuit','rat, leather coat','bulldog, gold chain','crow, black suit','goat, fur coat','rooster, red silk shirt','hyena, tropical shirt','cobra, white suit','wolf, grey overcoat'])))
-L='='*64;out=['TEN SHEETS, most useful first. No pictures to attach.\n','Each one comes twice: FULL (under 400 words) and SHORT (under 400 letters).','Use FULL. If your tool cuts it off, use SHORT.','Save every picture the way it comes out. I cut and place them.\n']
+L='='*48;out=['TEN SHEETS, most useful first. No pictures to attach. Every prompt is under 400 letters.\nSave every picture the way it comes out. I cut and place them.']
 order=[2,3,0,1,4,5,6,7,8,9]
 for n,i in enumerate(order):
     t,ids,a,b=full[i];w=len(a.split());assert w<=400 and len(b)<=400,(t,w,len(b));print(n+1,t,w,'words /',len(b),'letters')
-    out.append(f'\n{L}\n{n+1}. {t.upper()}\n{L}\n\n----- FULL -----\n\n{a}\n\n----- SHORT -----\n\n{b}\n')
+    out.append(f'\n{L}\n{n+1}. {t}\n{L}\n\n{b}\n')
 open(os.path.join(R,'PLACE_PROMPTS.txt'),'w').write('\n'.join(out));IDS={full[i][0]:full[i][1] for i in order}
