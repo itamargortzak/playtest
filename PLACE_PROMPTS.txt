@@ -5,7 +5,7 @@ Save every picture the way it comes out. I cut and place them.
 1. USA cities
 ================================================
 
-1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, violet night haze, green rim light. Subject center-right, left third dark. No text, no faces.
+1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, real film photo, dark Cyberpunk mood, near-black #030a03, violet night haze, green rim light. Subject center-right, left third dark. No text, no faces.
 TOP: Brooklyn Bridge, foggy skyline, wet cobbles
 MIDDLE: LA hills, palms, city lights, parked lowrider
 BOTTOM: Chicago elevated train, snow, oil-drum fire
@@ -15,7 +15,7 @@ BOTTOM: Chicago elevated train, snow, oil-drum fire
 2. Japan cities
 ================================================
 
-1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, magenta rain, green rim light. Subject center-right, left third dark. No text, no faces.
+1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, real film photo, dark Cyberpunk mood, near-black #030a03, magenta rain, green rim light. Subject center-right, left third dark. No text, no faces.
 TOP: Tokyo Tower over neon alley, vending machines
 MIDDLE: Osaka Dotonbori canal, neon in black water
 BOTTOM: Kyoto Yasaka Pagoda, lantern lane, wet steps
@@ -25,7 +25,7 @@ BOTTOM: Kyoto Yasaka Pagoda, lantern lane, wet steps
 3. Countryside 1: USA, Japan, Netherlands
 ================================================
 
-1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, moonlit mist, green rim light. Subject center-right, left third dark. No text, no faces.
+1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, real film photo, dark Cyberpunk mood, near-black #030a03, moonlit mist, green rim light. Subject center-right, left third dark. No text, no faces.
 TOP: Monument Valley, desert road, dead gas station
 MIDDLE: Mount Fuji, still lake, old wooden boathouse
 BOTTOM: Dutch windmills, foggy canal, tarped boat
@@ -35,7 +35,7 @@ BOTTOM: Dutch windmills, foggy canal, tarped boat
 4. Countryside 2: Egypt, India, Venezuela
 ================================================
 
-1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, moonlit haze, green rim light. Subject center-right, left third dark. No text, no faces.
+1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, real film photo, dark Cyberpunk mood, near-black #030a03, moonlit haze, green rim light. Subject center-right, left third dark. No text, no faces.
 TOP: Giza pyramids, amber dunes, half-hidden jeep
 MIDDLE: Taj Mahal over misty river, crates in rowboat
 BOTTOM: Angel Falls, black jungle, canoe, oil lamp
@@ -45,7 +45,7 @@ BOTTOM: Angel Falls, black jungle, canoe, oil lamp
 5. Netherlands cities
 ================================================
 
-1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, teal fog, green rim light. Subject center-right, left third dark. No text, no faces.
+1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, real film photo, dark Cyberpunk mood, near-black #030a03, teal fog, green rim light. Subject center-right, left third dark. No text, no faces.
 TOP: Amsterdam canal, gabled houses, dark houseboat
 MIDDLE: Rotterdam Erasmus Bridge, cranes, containers
 BOTTOM: The Hague Binnenhof on pond, black limousine
@@ -55,7 +55,7 @@ BOTTOM: The Hague Binnenhof on pond, black limousine
 6. Egypt cities
 ================================================
 
-1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, amber dust, green rim light. Subject center-right, left third dark. No text, no faces.
+1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, real film photo, dark Cyberpunk mood, near-black #030a03, amber dust, green rim light. Subject center-right, left third dark. No text, no faces.
 TOP: Cairo Tower, Nile, bazaar alley with lanterns
 MIDDLE: Alexandria Qaitbay fortress, waves, crates
 BOTTOM: Luxor Karnak columns, obelisk, old motorbike
@@ -65,7 +65,7 @@ BOTTOM: Luxor Karnak columns, obelisk, old motorbike
 7. India cities
 ================================================
 
-1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, orange smog, green rim light. Subject center-right, left third dark. No text, no faces.
+1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, real film photo, dark Cyberpunk mood, near-black #030a03, orange smog, green rim light. Subject center-right, left third dark. No text, no faces.
 TOP: Mumbai Gateway of India, flooded jetty, taxi
 MIDDLE: Delhi Red Fort, tangled cables, auto-rickshaw
 BOTTOM: Kolkata Howrah Bridge, tram rails, yellow taxi
@@ -75,7 +75,7 @@ BOTTOM: Kolkata Howrah Bridge, tram rails, yellow taxi
 8. Venezuela cities
 ================================================
 
-1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, humid green night, green rim light. Subject center-right, left third dark. No text, no faces.
+1024x1024, 3 stacked panels 1024x341, thin green dividers. Dark crime-game look, real film photo, dark Cyberpunk mood, near-black #030a03, humid green night, green rim light. Subject center-right, left third dark. No text, no faces.
 TOP: Caracas hillside barrio, Avila mountain, stairs
 MIDDLE: Maracaibo lake bridge, oil derricks, lightning
 BOTTOM: Valencia bullring, truck yard, yellow lamp
@@ -85,18 +85,18 @@ BOTTOM: Valencia bullring, truck yard, yellow lamp
 9. New dope and the Fixer
 ================================================
 
-1024x1024, 2x2 grid of square inventory-icon cells, thin dark green dividers. Photorealistic, razor sharp, near-black #030a03, slight 3/4 angle, neon green rim light, lit top-left. ONE bare object per cell, centered, even margins. No bags, no text.
-1. Three magic mushrooms, golden caps
-2. Small heap of hot-pink powder
-3. One white bar pill with three grooves
-4. Scuffed old burner flip phone
+1024x1024, 2x2 grid, thin dark green dividers. Real macro photos of glossy objects floating in a pure black void, high contrast, soft neon green light on the edges, slight 3/4 angle. One object per cell, centered. No surface, no table, no drawn outlines, no illustration, no text.
+1. three magic mushrooms
+2. heap of hot-pink powder
+3. one white bar pill, grooved
+4. worn burner flip phone
 
 
 ================================================
 10. Cartel emblems
 ================================================
 
-1024x1024, 3x3 grid, thin green dividers. Cartel emblems, aged gold and black steel, engraved like old tattoos, photorealistic, razor sharp, near-black #030a03, green rim light. Bold, centered. No text, no people.
+1024x1024, 3x3 grid, thin green dividers. Cartel emblems, aged gold and black steel, engraved, real macro photo, floating in pure black, high contrast, soft green edge light. Bold, centered. No surface, no drawn outlines, no text, no people.
 1. crowned skull
 2. coiled cobra
 3. scorpion
