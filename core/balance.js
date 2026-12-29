@@ -54,7 +54,7 @@ var _render=render;render=function(){reprice();return _render.apply(this,argumen
 
 gainXP=function(amt){G.xp+=amt;G.xpNext=needXP(G.level);
   while(G.xp>=G.xpNext){G.xp-=G.xpNext;G.level++;G.xpNext=needXP(G.level);G.skillPoints=(G.skillPoints||0)+5;G.skillsGranted=(G.skillsGranted||0)+5;
-    showModal('LEVEL UP!','You reached Level '+G.level+'. You earned 5 Skill Points \u2014 tap your Level in the top bar to spend them. '+newPlug(G.level),[{label:'Keep Going',cls:'p'}]);}};
+    levelUp(G.level);}};
 // Deal XP is capped at 15% of a day's XP
 function dealXP(earned){var d=new Date().toDateString();if(G.dealDay!==d){G.dealDay=d;G.dealXPToday=0;}
   var x=Math.max(0,Math.min(Math.round(earned/50),Math.round(0.15*dayXP(G.level))-G.dealXPToday));G.dealXPToday+=x;return x;}

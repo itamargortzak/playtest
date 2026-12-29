@@ -2,7 +2,7 @@
    SOUND: put files in a sounds folder and fill in the paths, e.g. cash:'sounds/cash.mp3'. Empty = silent. */
 var SOUNDS={cash:'',bigcash:'',spend:'',levelup:'',hit:'',win:'',siren:'',jumped:''};
 function playSound(n){if(!SOUNDS[n])return;try{var a=new Audio(SOUNDS[n]);a.play().catch(function(){});}catch(e){}}
-var calmFx=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var calmFx=false; // the switch in Settings decides (setCalm in ui/atmos.js)
 function fx(cls,html,ms){var old=document.querySelector('.fx.'+cls.split(' ')[0]);if(old)old.remove();var d=document.createElement('div');d.className='fx '+cls;d.innerHTML=html||'';document.getElementById('app').appendChild(d);setTimeout(function(){d.remove();},ms);}
 var _seen=null,_barJ=updateBar,_cnt=0;
 updateBar=function(){

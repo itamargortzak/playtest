@@ -44,5 +44,5 @@ var _showG=_show;_show=function(){_showG.apply(this,arguments);document.querySel
 
 /* FACE-OFF: you on the left, them on the right, only the two numbers that decide the fight */
 function versus(mine,a,theirs,b,who,sub,small){var k=a>=1.25*b?'good':a>=0.8*b?'mid':'bad',p=Math.max(8,Math.min(92,100*a/Math.max(1,a+b))),L={power:'Attack',defense:'Defense'};
-  function side(c,t,ic,v,s){return '<div class="'+c+'"><span>'+t+'</span><div>'+icon(ic,small?22:44)+'<b>'+(v>=1e5?fmtShort(v).replace('$',''):fmtN(v))+'</b></div>'+(small?'':'<small>'+L[ic]+(s?', '+s:'')+'</small>')+'</div>';}
+  function side(c,t,ic,v,s){return '<div class="'+c+'"><span>'+t+'</span><div>'+icon(ic,small?22:44)+'<b'+(v>=1000?' class="lng"':'')+'>'+(v>=1e5?fmtShort(v).replace('$',''):fmtN(v))+'</b></div>'+(small?'':'<small>'+L[ic]+(s?', '+s:'')+'</small>')+'</div>';}
   return '<div class="vs '+k+(small?' sm':'')+'">'+side('me','You',mine,a,'')+'<i>VS</i>'+side('foe',who||'Them',theirs,b,sub?sub.toLowerCase():'')+'<div class="tug"><u style="width:'+p+'%"></u></div></div>';}

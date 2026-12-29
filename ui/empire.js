@@ -26,7 +26,7 @@ function stagesRow(list,now){return '<div class="stg" style="grid-template-colum
 function hrs(h){return h<1?Math.max(1,Math.round(h*60))+' min':Math.round(h)+'h';}
 function facFull(f){var s=G.facilities[f.id];return Math.max(0,facilityCap(f,s)-(s.pending||0))/facilityRate(f,s);} // hours until it has no room left
 // How long everything keeps growing if you walk away now: own room first, then the Vault takes the extra
-function runsFor(){var own=FACILITIES.filter(function(f){return (G.facilities||{})[f.id];});if(!own.length)return 0;var room=Math.max(0,vaultCap()-vaultHeld()),lo=Math.max.apply(null,own.map(facFull)),hi=lo+5000;
+function runsFor(){var own=FACILITIES.filter(function(f){return (G.facilities||{})[f.id];});if(!own.length)return 0;var room=projectHas('p3',1)?Math.max(0,vaultCap()-vaultHeld()):0,lo=Math.max.apply(null,own.map(facFull)),hi=lo+5000;
   function over(t){return own.reduce(function(a,f){return a+facilityRate(f,G.facilities[f.id])*Math.max(0,t-facFull(f));},0);}
   if(!room)return lo;lo=0;for(var i=0;i<40;i++){var m=(lo+hi)/2;if(over(m)>room)hi=m;else lo=m;}return lo;}
 function facUp(f,s){var nc=facilityNextCost(f,s);return nc!==null&&G.cash>=nc&&hasCrewFor(facilityNextCrewReq(f,s));}
@@ -37,37 +37,44 @@ renderFacilities=function(el){
   var have=0,rate=0,wait=0,cap=0,full=null;
   FACILITIES.forEach(function(f){var s=(G.facilities||{})[f.id];if(!s)return;have++;rate+=facilityRate(f,s);cap+=Math.floor(facilityCap(f,s));wait+=Math.floor(s.pending||0);var h=facFull(f);if(full===null||h<full)full=h;});
   var room=Math.max(0,totalStorage()-dopeHeld()),vr=Math.max(0,vaultCap()-vaultHeld()),h='<div class="stitle">Facilities</div><div class="emp">';
-  h+=have?'<div class="big"><b>'+fmtN(rate)+'</b><span>units an hour, day and night</span></div>'+meter('Waiting for you',wait,cap,wait>=cap?'bad':wait>=cap*0.8?'mid':'')+
-      '<p>'+(vaultCap()?(vr?'Extra goes to '+vaultName()+'. Everything keeps growing for <b>'+hrs(runsFor())+'</b> without you.':vaultName()+' is packed. '+(wait>=cap?'Nothing grows until you make room.':'The first one stops in '+hrs(full)+'.')):
-        wait>=cap?'Everything is full. Nothing grows until you collect.':'First one is full in '+hrs(full)+', then it stops. <a onclick="enter(\'projects\',\'p1\')">The Vault</a> could take the extra.')+(wait>room?' Your pockets only have room for '+fmtN(room)+'.':'')+'</p>'+(FACILITIES.some(function(f){return pileOf(f)>PILE;})?'<p class="open1">'+(projectHas('p3',1)?'It\'s piling up in the open. Make room in the Vault.':vaultCap()?'It\'s piling up in the open, and people talk. <a onclick="enter(\'projects\',\'p3\')">Drivers</a> would hide it for you.':'It\'s piling up in the open, and people talk. Collect it before somebody else does.')+'</p>':'')+
+  h+=have?'<div class="big"><b>'+fmtN(rate)+'</b><span>units an hour, day and night</span></div><div class="mix">'+FACILITIES.filter(function(f){return (G.facilities||{})[f.id];}).map(function(f){return '<span>'+clean(f.drug,30)+'<b>'+fmtN(facilityRate(f,G.facilities[f.id]))+'</b></span>';}).join('')+'</div>'+meter('Waiting for you',wait,cap,wait>=cap?'bad':wait>=cap*0.8?'mid':'')+
+      '<p>'+(projectHas('p3',1)?(vr?'Your drivers take it all to '+vaultName()+'. Everything keeps growing for <b>'+hrs(runsFor())+'</b> without you.':vaultName()+' is packed, so it waits here. '+(wait>=cap?'Nothing grows until you make room.':'The first one stops in '+hrs(full)+'.')):
+        (wait>=cap?'Everything is full. Nothing grows until you collect.':'First one is full in '+hrs(full)+', then it stops.')+(vaultCap()?' <a onclick="enter(\'projects\',\'p3\')">Get drivers</a> and it all goes to the Vault by itself.':' A <a onclick="enter(\'projects\',\'p1\')">Vault</a> and drivers would keep it going without you.'))+(wait>room?' Your pockets only have room for '+fmtN(room)+'.':'')+'</p>'+(FACILITIES.some(function(f){return pileOf(f)>PILE;})?'<p class="open1">'+(projectHas('p3',1)?'It\'s piling up in the open. Make room in the Vault.':vaultCap()?'It\'s piling up in the open, and people talk. <a onclick="enter(\'projects\',\'p3\')">Drivers</a> would hide it for you.':'It\'s piling up in the open, and people talk. Collect it before somebody else does.')+'</p>':'')+
       (wait?'<button class="btn s" onclick="collectAllFacilities()">Collect '+fmtN(Math.min(wait,room)||wait)+'</button>':'')
     :'<div class="big none"><b>0</b><span>units an hour. You only earn when you\'re awake.</span></div>';
   h+='</div><div class="places">'+FACILITIES.map(function(f,i){var s=(G.facilities||{})[f.id],st=facState(f),pr=FACILITIES[i-1],ps=pr&&(G.facilities||{})[pr.id];
-    return doorCard('facilities',f.id,'fac-'+f.id,st,facPic(f,st),s?'<b class="good">'+fmtN(facilityRate(f,s))+'</b> '+drugOf(f).name+' an hour<br>'+(facUp(f,s)?'You can afford an upgrade':fmtN(Math.floor(s.pending||0))+' waiting'):
+    return doorCard('facilities',f.id,'fac-'+f.id,st,facPic(f,st),s?'<em class="dic">'+clean(f.drug,34)+'</em><b class="good">'+fmtN(facilityRate(f,s))+'</b> '+drugOf(f).name+' an hour<br>'+(facUp(f,s)?'You can afford an upgrade':fmtN(Math.floor(s.pending||0))+' waiting'):
       st==='ready'?'You can build this now':st==='next'?fmt(f.build)+' to get in':ps&&ps.level>=13?'Needs a bigger name':'Max out the '+pr.name+' first',st==='ready'||(s&&facUp(f,s)));}).join('')+'</div>';
   el.innerHTML=h;};
+// how fast it earns itself back, in plain words
+function pays(rate,f,cost){var h=cost/Math.max(1,rate*(drugOf(f).base||1)*0.8);return h<96?'<p class="back">Pays for itself in about '+(h<24?Math.max(1,Math.round(h))+' hours':Math.round(h/24)+' days')+'.</p>':'';}
 function facInside(f){
   var s=(G.facilities||{})[f.id],i=FACILITIES.indexOf(f),st=facState(f),L=s?s.level:0,si=s?facilityStageIdx(L):0,g=f.stages[si],room=Math.max(0,totalStorage()-dopeHeld()),o='';
   if(s){var r=facilityRate(f,s),c=Math.floor(facilityCap(f,s)),w=Math.min(c,Math.floor(s.pending||0)),nc=facilityNextCost(f,s),vr=Math.max(0,vaultCap()-vaultHeld());
-    o+='<div class="emp"><div class="fx2"><div><b>'+fmtN(r)+'</b><span>'+drugOf(f).name+' an hour</span></div>'+meter('Waiting',w,c,w>=c?'bad':'')+'</div><button class="btn '+(w?'s':'')+'" '+(w?'':'disabled')+' onclick="collectFacility(\''+f.id+'\')">'+(w?'Collect '+fmtN(Math.min(w,room)||w):projectHas('p3',1)&&vr?'The drivers took it all':'Nothing yet')+'</button></div>'+
-      '<div class="emp pair" onclick="enter(\'projects\',\'p1\')"><i style="background-image:url('+artOf(projectDef('p1').tiers[Math.max(0,projectTier('p1')-1)].art)+')"></i><p>'+(vaultCap()?(projectHas('p3',1)?'Your drivers take everything to <b>'+vaultName()+'</b>.':'When this is full, the extra goes to <b>'+vaultName()+'</b>.')+' '+(vr?'Room for '+fmtN(vr)+' more there.':'It\'s packed. Take something out.'):'When this is full, it stops. Build <b>The Vault</b> and the extra goes there.')+'</p></div>';
+    o+='<div class="emp"><div class="fx2 dopx">'+clean(f.drug,62)+'<div><b>'+fmtN(r)+'</b><span>'+drugOf(f).name+' an hour</span></div>'+meter('Waiting',w,c,w>=c?'bad':'')+'</div><button class="btn '+(w?'s':'')+'" '+(w?'':'disabled')+' onclick="collectFacility(\''+f.id+'\')">'+(w?'Collect '+fmtN(Math.min(w,room)||w):projectHas('p3',1)&&vr?'The drivers took it all':'Nothing yet')+'</button></div>'+
+      '<div class="emp pair" onclick="enter(\'projects\',\''+(vaultCap()&&!projectHas('p3',1)?'p3':'p1')+'\')"><i style="background-image:url('+artOf(vaultCap()&&!projectHas('p3',1)?'p3_t1':projectDef('p1').tiers[Math.max(0,projectTier('p1')-1)].art)+')"></i><p>'+(projectHas('p3',1)?'Your drivers take everything to <b>'+vaultName()+'</b>. '+(vr?'Room for '+fmtN(vr)+' more there.':'It\'s packed. Take something out.'):vaultCap()?'You carry it to the Vault yourself. <b>Drivers</b> would do it for you, day and night.':'When this is full, it stops. Build <b>The Vault</b>, get drivers, and it never has to.')+'</p></div>';
     if(L<13){var n={level:L+1},ns=facilityStageIdx(L+1),can=facUp(f,s);
-      o+='<div class="emp nxt"><h4>Level '+(L+1)+'</h4><span>Makes <b class="good">'+fmtN(facilityRate(f,n))+'</b> an hour'+(ns>si?' and moves you to <b>'+f.stages[ns].name+'</b>':'')+'</span>'+facilityNeeds(nc,facilityNextCrewReq(f,s))+'<button class="btn '+(can?'p':'')+'" '+(can?'':'disabled')+' onclick="upgradeFacility(\''+f.id+'\')">Upgrade</button></div>';}
+      o+='<div class="emp nxt"><h4>Level '+(L+1)+'</h4><span>Makes <b class="good">'+fmtN(facilityRate(f,n))+'</b> an hour'+(ns>si?' and moves you to <b>'+f.stages[ns].name+'</b>':'')+'</span>'+facilityNeeds(nc,facilityNextCrewReq(f,s))+pays(facilityRate(f,n)-facilityRate(f,s),f,nc)+'<button class="btn '+(can?'p':'')+'" '+(can?'':'disabled')+' onclick="upgradeFacility(\''+f.id+'\')">Upgrade</button></div>';}
   }else if(st==='far'){var pr=FACILITIES[i-1],ps=pr&&(G.facilities||{})[pr.id],pl=ps?ps.level:0;
     o+='<div class="emp gate"><p>'+(pl<13?'Nobody trusts you with this until your '+pr.name+' is maxed.':'The people behind this want a bigger name.')+'</p>'+(pl<13?meter(pr.name+' level',pl,13):'')+needs([needLevel(f.unlockLvl)])+'</div>';
-  }else o+='<div class="emp nxt"><p class="fl">'+g.desc+'</p><span>Starts at <b class="good">'+fmtN(facilityRate(f,{level:1}))+'</b> '+drugOf(f).name+' an hour</span>'+facilityNeeds(f.build,facilityNextCrewReq(f,null))+'<button class="btn '+(st==='ready'?'p':'')+'" '+(st==='ready'?'':'disabled')+' onclick="buildFacility(\''+f.id+'\')">Build it</button></div>';
+  }else o+='<div class="emp nxt"><p class="fl">'+g.desc+'</p><span>Starts at <b class="good">'+fmtN(facilityRate(f,{level:1}))+'</b> '+drugOf(f).name+' an hour</span>'+facilityNeeds(f.build,facilityNextCrewReq(f,null))+pays(facilityRate(f,{level:1}),f,f.build)+'<button class="btn '+(st==='ready'?'p':'')+'" '+(st==='ready'?'':'disabled')+' onclick="buildFacility(\''+f.id+'\')">Build it</button></div>';
   return insidePage('fac-'+f.id,st,'Facilities',facPic(f,st),o+stagesRow(f.stages,s?si+1:0),FACILITIES.map(function(x){var q=(G.facilities||{})[x.id];return thumb('facilities',x.id,facState(x)+(x===f?' here':''),getSprite(x.drug,40),q?facilityStageIdx(q.level)+1:0,4);}));}
 
 /* ── the Vault and the facilities work together ── a full facility sends its extra to the Vault, so you earn for longer while you're gone */
 facilityCap=function(f,s){return facilityRate(f,s)*24;};
+var VAN=10*60000; // after you take something out, the van needs a while for the next round. Otherwise the shelves refill the second you turn around
+function vanWait(){return Math.max(0,(G.vanAt||0)-Date.now());}
+var _vwVan=vaultWithdraw;vaultWithdraw=function(id,q){if(projectHas('p3',1))G.vanAt=Date.now()+VAN;_vwVan(id,q);};
+function waiting(){return FACILITIES.reduce(function(a,f){var s=(G.facilities||{})[f.id];return a+(s?Math.floor(s.pending||0):0);},0);}
+function allCap(){return FACILITIES.reduce(function(a,f){var s=(G.facilities||{})[f.id];return a+(s?Math.floor(facilityCap(f,s)):0);},0);}
 var SHIFT=null;
 tickFacilities=function(){
   if(!G||!G.facilities)return;var now=Date.now(),made=0,put=0,lost=0,gap=0,
     sells=projectHas('p1',3)&&projectHas('p3',1)?Math.min(Math.floor(bunkerRate()*Math.max(0,now-(G.lastAutoSellAt||now))/3600000),bunkerCrewTotal()*BUNK_TIRED):0, // what the Bunker sold meanwhile made room too
-    room=vaultCap()?Math.max(0,vaultCap()+sells-vaultHeld()):0,room0=room,ex=0,drv=projectHas('p3',1);
+    drv=projectHas('p3',1),room=drv&&vaultCap()&&!vanWait()?Math.max(0,vaultCap()+sells-vaultHeld()):0,room0=room,ex=0; // no drivers, nobody carries anything
   FACILITIES.slice().reverse().forEach(function(f){var s=G.facilities[f.id];if(!s)return; // the best dope gets the shelf first
     var dh=Math.max(0,now-(s.lastTickAt||now))/3600000,m=dh*facilityRate(f,s),c=facilityCap(f,s);ex=Math.max(ex,dh-Math.max(0,PILE-(s.pending||0)/facilityRate(f,s)));gap=Math.max(gap,dh);made+=m;s.pending=(s.pending||0)+m;s.lastTickAt=now;
-    var mv=Math.min(room,Math.floor(Math.max(0,drv?s.pending:s.pending-c)));if(mv){s.pending-=mv;G.vault[f.drug]=(G.vault[f.drug]||0)+mv;room-=mv;put+=mv;}
+    var mv=Math.min(room,Math.floor(s.pending));if(mv){s.pending-=mv;G.vault[f.drug]=(G.vault[f.drug]||0)+mv;room-=mv;put+=mv;}
     var top=room>0?c+0.999:c;if(s.pending>top){lost+=s.pending-top;s.pending=top;}});
   if(drv&&growRate())ex=Math.min(ex,gap-room0/growRate()-PILE); // nothing lies around while the drivers have somewhere to go
   rollFacRaid(ex);
@@ -121,9 +128,9 @@ var _pbE=projectBuild;projectBuild=function(pid,ti){var b=projectTier(pid),s=sho
   try{_pbE(pid,ti);}finally{showModal=s;}};
 
 /* ── projects ── what each stage gives you, in plain words */
-var PERK={p1:['Hides 200 units no cop can touch, and takes the extra when your facilities are full','Hides 1,500 units, so your facilities run much longer without you','Hides 15,000 units, and your crew sells from it by itself'],
+var PERK={p1:['Hides 300 units no cop can touch. With drivers, it fills itself','Hides 3,000 units, so your facilities run much longer without you','Hides 50,000 units, and your crew sells from it by itself'],
  p2:['$50,000 nobody can take','$5,000,000 nobody can take','$500,000,000 safe, and you can spend it any time'],
- p3:['Everything you grow goes straight to the Vault, out of sight. They also carry for you: 25% bigger pockets','Deals can go straight to the Bank and back, and your pockets are 50% bigger','Everything moves through the safe side first, and your pockets are twice as big'],
+ p3:['Everything you grow goes straight to the Vault, out of sight. They also carry 150 units for you, and nobody can seize that','They carry 2,000 units for you, and deals can go straight to the Bank and back','They carry 40,000 units for you, and everything moves through the safe side first'],
  p4:['+500 influence that never goes away','30% fewer crew lost on jobs and fights','About +5 influence every hour, forever'],
  p5:['10% fewer police busts','18% fewer busts, 20% fewer tax visits, half the bail','25% fewer busts, half the tax visits, almost no bail']};
 function projState(p,ti){if(projectTier(p.id)>ti)return ti===2?'max':'own';if(!projectSlotIsNext(p.id,ti))return 'far';return projectMissingReqs(p.id,ti).length?'next':'ready';}
@@ -139,10 +146,11 @@ function vaultAll(inn){DRUGS.slice().sort(function(a,b){return b.base-a.base;}).
 function clean(k,px){return getSprite(k,px).replace(/ data-tip="[^"]*"/g,'');}
 function useVault(){
   var held=vaultHeld(),cap=vaultCap(),pr=Math.max(0,totalStorage()-dopeHeld()),vr=Math.max(0,cap-held),mine=DRUGS.filter(function(d){return (G.dope[d.id]||0)+(G.vault[d.id]||0)>=1;}),own=FACILITIES.filter(function(f){return (G.facilities||{})[f.id];}),
-    h='<div class="emp">'+meter('Inside',held,cap,held>=cap?'mid':'')+(mine.length?mine.map(function(d){return mover('v_'+d.id,clean(d.id,34),d.name,'On you','Inside',G.dope[d.id]||0,G.vault[d.id]||0,pr,vr,function(n){vaultDeposit(d.id,n);},function(n){vaultWithdraw(d.id,n);});}).join('')+
+    h='<div class="emp">'+meter('In the Vault',held,cap,held>=cap?'mid':'')+(projectHas('p3',1)&&own.length?meter('Still at the facilities',waiting(),allCap(),'')+'<p class="van">'+(vanWait()?waiting()?'The van is out. The next load comes in '+Math.ceil(vanWait()/60000)+' min.':'The van is out.':vr?'The drivers bring everything the moment it\'s ready.':'The Vault is full. The rest waits at the facilities until there\'s room.')+'</p>':'')+(mine.length?mine.map(function(d){return mover('v_'+d.id,clean(d.id,34),d.name,'On you','Inside',G.dope[d.id]||0,G.vault[d.id]||0,pr,vr,function(n){vaultDeposit(d.id,n);},function(n){vaultWithdraw(d.id,n);});}).join('')+
       '<div class="two"><button class="btn s" '+(dopeHeld()&&vr?'':'disabled')+' onclick="vaultAll(true)">Hide it all</button><button class="btn" '+(held&&pr?'':'disabled')+' onclick="vaultAll(false)">Take what fits</button></div>':'<p>Empty. Smells of fabric softener.</p>')+'</div>';
-  h+='<div class="emp"><h4>Who fills it</h4>'+(own.length?own.map(function(f){return '<div class="feed" onclick="enter(\'facilities\',\''+f.id+'\')">'+clean(f.drug,30)+'<span><b>'+f.name+'</b>'+(projectHas('p3',1)?'Everything comes here':facFull(f)<=0.02?'Full. Sending the extra here now':'Sends the extra here in '+hrs(facFull(f)))+'</span><em>'+fmtN(facilityRate(f,G.facilities[f.id]))+'/h</em></div>';}).join('')+'<p>'+(vr?'Leave now and everything keeps growing for <b>'+hrs(runsFor())+'</b>.':'No room left. Anything extra is lost until you take something out.')+'</p>'
-    :'<p>Nobody yet. Build a <a onclick="enter(\'facilities\',\'fac_weed\')">Weed Grow-Op</a>: when it runs out of room, the extra comes here and it keeps growing while you sleep.</p>')+'</div>';
+  h+='<div class="emp"><h4>Who fills it</h4>'+(own.length?own.map(function(f){return '<div class="feed" onclick="enter(\'facilities\',\''+f.id+'\')">'+clean(f.drug,30)+'<span><b>'+f.name+'</b>'+(projectHas('p3',1)?fmtN(Math.floor(G.facilities[f.id].pending||0))+' waiting there':'Nobody carries it here')+'</span><em>'+fmtN(facilityRate(f,G.facilities[f.id]))+'/h</em></div>';}).join('')+(projectHas('p3',1)?'<p>'+(vr?'Leave now and everything keeps growing for <b>'+hrs(runsFor())+'</b>.':'No room left. When the facilities are full too, nothing grows until you take something out.')+'</p>'
+      :'<p>This only works with drivers. They pick up everything you grow, bring it here, and make your pockets bigger too.</p><button class="btn p" onclick="enter(\'projects\',\'p3\')">Get drivers</button>')
+    :'<p>Nobody yet. Build a <a onclick="enter(\'facilities\',\'fac_weed\')">Weed Grow-Op</a>: with drivers, everything it makes comes here by itself while you sleep.</p>')+'</div>';
   if(projectTier('p1')>2){var free=Math.max(0,crewCap()-G.crew),men=CREW_TYPES.filter(function(c){return (G.crewRoster[c.id]||0)+(G.bunkerCrew[c.id]||0)>=1;});
     h+='<div class="emp"><h4>Who sells from it</h4><p>'+(projectHas('p3',1)?(bunkerCrewTotal()?'They sell <b>'+fmtN(bunkerRate())+'</b> an hour, day and night. You grow <b>'+fmtN(growRate())+'</b>. Everybody takes a cut, so you see half the street price, and now and then somebody doesn\'t come back.':'Nobody\'s selling. Send somebody up the mountain.'):'You need drivers from The Convoy first.')+'</p>'+men.map(function(c){return mover('b_'+c.id,clean(c.id,34),c.name,'With you','Selling',G.crewRoster[c.id]||0,G.bunkerCrew[c.id]||0,free,1e9,function(n){bunkerLoad(c.id,n);},function(n){bunkerUnload(c.id,n);});}).join('')+'</div>';}
   return h;}
@@ -156,7 +164,7 @@ renderProjects=function(el){
   if(typeof tickProjects==='function'){tickFacilities();tickProjects();}if(INSIDE&&INSIDE.tab==='projects'){el.innerHTML=projInside(projectDef(INSIDE.id));return;}
   var T=projectTier,ic=function(k){return clean(k,26);},built=PROJECTS.reduce(function(a,p){return a+T(p.id);},0);
   function row(k,i,yes,no,sub){return T(k)?lineNow(1,i,yes,PERK[k][T(k)-1]):lineNow(0,i,no,sub);}
-  el.innerHTML='<div class="stitle">Projects</div><div class="emp"><ul class="nowl">'+row('p1',ic('stash'),'Safe dope','No safe place for dope','One bad bust and it\'s all gone')+row('p3',ic('van'),'Drivers','No drivers','You carry everything yourself')+row('p2',ic('money'),'Safe cash','No safe place for cash','Every dollar you have is in your pocket')+
+  el.innerHTML='<div class="stitle">Projects</div><div class="emp"><ul class="nowl">'+row('p1',ic('stash'),'Safe dope','No safe place for dope','One bad bust and it\'s all gone')+row('p3',ic('van'),'Drivers','No drivers','Nothing reaches the Vault by itself, and your pockets stay small')+row('p2',ic('money'),'Safe cash','No safe place for cash','Every dollar you have is in your pocket')+
     row('p4',own('crew',26)||ic('thug'),'Family','No family','Nobody on the block would hide you')+row('p5',ic('judge'),'Lawyers','No lawyer','The cops do whatever they want')+'</ul><p>'+(built?built+' of 15 built.':'Nothing built yet.')+' All five get their first stage before any of them gets a second.</p></div><div class="places">'+
     tierOrder(0).map(function(p){var n=T(p.id),st=n?(n>2?'max':'own'):projState(p,0),show=p.tiers[Math.max(0,n-1)],up=n<3&&projState(p,n)==='ready';
       return doorCard('projects',p.id,'proj-'+p.id,st,place(st,show.art,p.name,show.name,n,3),projLine(p,st)+(n&&up?'<br><b class="good">Next stage is ready</b>':''),up);}).join('')+'</div>';};
@@ -166,7 +174,7 @@ function projInside(p){
   if(n<3){var t=p.tiers[n],s=projState(p,n);
     o+='<div class="emp nxt '+s+'"><h4>'+(n?'Next: ':'')+t.name+'</h4><p class="fl">'+t.flavor+'</p><span><b class="good">'+PERK[p.id][n]+'</b></span>';
     if(s==='far'){var b=blocker(p.id,n);o+='<p class="gatep">'+(b&&b.p.id!==p.id?'First you need <a onclick="enter(\'projects\',\''+b.p.id+'\')">'+b.t.name+'</a>.':'')+'</p>'+needs([needLevel(t.unlockLvl)]);}
-    else o+=projectNeeds(t)+'<button class="btn '+(s==='ready'?'p':'')+'" data-pid="'+p.id+'" '+(s==='ready'?'':'disabled')+' onclick="projectBuild(\''+p.id+'\','+n+')">Build it</button>';
+    else o+=projectNeeds(t)+(p.id==='p1'||p.id==='p3'?'<p class="back">The same room costs about '+fmt(storeWorth(p.id==='p1'?t.vaultCap:CONVOY_ROOM[n+1]))+' in the store, and there the cops can take it.</p>':'')+'<button class="btn '+(s==='ready'?'p':'')+'" data-pid="'+p.id+'" '+(s==='ready'?'':'disabled')+' onclick="projectBuild(\''+p.id+'\','+n+')">Build it</button>';
     o+='</div>';}
   return insidePage('proj-'+p.id,st,'Projects',place(st,show.art,p.name,show.name,n,3),o+stagesRow(p.tiers,n),tierOrder(0).map(function(x){var q=projectTier(x.id);return thumb('projects',x.id,(q?(q>2?'max':'own'):projState(x,0))+(x===p?' here':''),'<i style="background-image:url('+artOf(x.tiers[Math.max(0,q-1)].art)+')"></i>',q,3);}));}
 setProjectStep=function(step,pid){if(pid)enter('projects',pid);else showTab('projects');};
@@ -176,3 +184,15 @@ var _cfR=collectFacility;collectFacility=function(id,q){if(G.facRaid){showFacRai
 var _caR=collectAllFacilities;collectAllFacilities=function(){if(G.facRaid){showFacRaid();return;}_caR();};
 var _ufR=upgradeFacility;upgradeFacility=function(id){if(G.facRaid){showFacRaid();return;}_ufR(id);};
 
+
+/* HOME: what works while you sleep, always in view */
+function nightCard(){
+  if(tutShow()&&G.tut<7)return '';var rate=growRate(),w=waiting(),nx=projectNextSlot(),np=nx&&projectDef(nx.pid),nt=np&&np.tiers[nx.tierIdx],built=PROJECTS.reduce(function(a,p){return a+projectTier(p.id);},0),nf=FACILITIES.find(function(f){return !(G.facilities||{})[f.id];});
+  var last=FACILITIES.filter(function(f){return (G.facilities||{})[f.id];}).pop(),fa=last?last.stages[facilityStageIdx(G.facilities[last.id].level)].art:FACILITIES[0].stages[0].art,pa=nt?nt.art:'p1_t3',ok=nt&&!projectMissingReqs(nx.pid,nx.tierIdx).length;
+  function door(tab,art,head,big,line,hot){return '<button class="nd'+(hot?' hot':'')+'" onclick="showTab(\''+tab+'\')"><i style="background-image:url('+artOf(art)+')"></i><span>'+head+'</span><b>'+big+'</b><small>'+line+'</small></button>';}
+  return '<div class="stitle">While you sleep</div><div class="night">'+
+    door('facilities',fa,'Facilities',rate?fmtN(rate)+' an hour':'Nothing yet',rate?(w?fmtN(w)+' units waiting':projectHas('p3',1)?'Drivers bring it to the Vault':'Growing'):nf.name+' for '+fmt(nf.build),!rate?G.cash>=nf.build:w>=0.5*allCap())+
+    door('projects',pa,'Projects',built+' of 15',nt?(ok?'Ready: ':'Next: ')+nt.name:'All built',ok)+'</div>';}
+var _homeNight=renderHome;renderHome=function(el){_homeNight(el);var x=el.querySelector('.xpl');if(x)x.insertAdjacentHTML('afterend',nightCard());};
+var _invSafe=renderInv;renderInv=function(el){_invSafe(el);if(invTab!=='storage')return;var s=el.querySelector('.shop'),d=projectTier('p1')&&projectTier('p3'),id=projectTier('p1')?'p3':'p1',t=projectDef(id).tiers[0];
+  if(s)s.insertAdjacentHTML('beforebegin','<div class="emp pair" onclick="enter(\'projects\',\''+id+'\')"><i style="background-image:url('+artOf(t.art)+')"></i><p>'+(d?'Everything here can be taken in a raid. What the drivers carry and what\'s in the Vault can\'t.':'Cops can take all of this in a raid. <b>'+projectDef(id).name+'</b> gives you '+(id==='p1'?t.vaultCap:CONVOY_ROOM[1])+' units for '+fmt(t.cost.cash)+', and nobody can touch it.')+'</p></div>');};

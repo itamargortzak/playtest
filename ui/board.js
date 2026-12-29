@@ -42,7 +42,7 @@ function playersBlock(){
   var h='<div class="stitle">Real players</div>';
   if(!NET.on||!NET.board)return h+netNote();
   if(G.level<UNLOCK)return h+'<div class="note">Real players leave you alone until level '+UNLOCK+', and you leave them alone too.</div>';
-  var list=NET.owed.filter(function(p){return !p.block;}).concat(NET.shown.map(findPlayer).filter(function(p){return p&&!p.block&&!p.owes;})),sh=NET.me.shield;
+  var list=realTargets(),sh=NET.me.shield;
   h+=netNote()+'<div class="note">'+(sh>0?own('shield',26)+'You got robbed, so nobody can touch you for '+(sh>3600?Math.ceil(sh/3600)+'h':Math.ceil(sh/60)+' min')+'. Swing first and that\'s over.':'These are real people. They can hit you while you sleep, and take a tenth of the cash in your pocket.')+'</div>';
   if(!list.length)h+='<div class="note">Nobody worth robbing right now. Everybody is either too small, too fresh or already cleaned out.</div>';
   h+='<div class="rivals">'+list.map(function(p){
@@ -52,7 +52,8 @@ function playersBlock(){
   if(NET.targets.length>3)h+='<button class="btn" style="width:100%;margin-top:8px" onclick="moreTargets()">Look for others</button>';
   return h;
 }
-var _rfN=renderFights;renderFights=function(el){_rfN(el);el.insertAdjacentHTML('afterbegin',playersBlock());};
+function realTargets(){return !NET.on||!NET.board||G.level<UNLOCK?[]:NET.owed.filter(function(p){return !p.block;}).concat(NET.shown.map(findPlayer).filter(function(p){return p&&!p.block&&!p.owes;}));}
+var _rhN=renderHits;renderHits=function(el){_rhN(el);if(G.level>=UNLOCK)el.querySelector('.ftabs').insertAdjacentHTML('afterend',playersBlock());};
 
 // Install on the phone
 var _inst=null;

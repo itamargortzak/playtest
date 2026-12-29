@@ -138,3 +138,15 @@ var _rtO=rivalsTick;rivalsTick=function(){awayWindow(_rtO,/WHILE YOU WERE AWAY/)
 var _naO=netApply;netApply=function(fs){awayWindow(function(){_naO(fs);},/You Got Hit|They Tried You/);};
 var _ceO=checkEscapedConflict;checkEscapedConflict=function(){var b=snap(),s=showModal;showModal=function(t,x,n,o){if(!/WEASELED/.test(t))return s(t,x,n,o);
     s(t,'',n,{out:'loss',art:outArt('weasel',getFightArt('street_crew'),'RAT','loss'),story:x.split('\n\n')[0],stats:ledger(b)});};try{_ceO();}finally{showModal=s;}};
+
+/* LEVEL UP: what just opened, with pictures. Tap one to go there. */
+function levelUp(L){
+  var o=[],add=function(pic,t,s,go){o.push('<button onclick="document.getElementById(\'mwrap\').classList.remove(\'open\');'+go+'">'+pic+'<span><b>'+t+'</b><small>'+s+'</small></span></button>');},cl=function(k){return getSprite(k,44).replace(/ data-tip="[^"]*"/g,'');};
+  DRUGS.forEach(function(d){if(DOPE[d.id][3]===L)add(cl(d.id),d.name,'The suppliers will talk to you now','showTab(\'deal\')');});
+  FACILITIES.forEach(function(f){if(f.unlockLvl===L)add(cl(f.drug),f.name,'New facility','enter(\'facilities\',\''+f.id+'\')');});
+  PROJECTS.forEach(function(p){p.tiers.forEach(function(t){if(t.unlockLvl===L)add('<i style="background-image:url('+artOf(t.art)+')"></i>',t.name,'New stage of '+p.name,'enter(\'projects\',\''+p.id+'\')');});});
+  CREW_TYPES.forEach(function(c){if(c.lvl===L)add(cl(c.id),c.name,'New people to hire','showTab(\'crew\')');});
+  ITEMS.forEach(function(i){if(i.lvl===L)add(cl(i.id),i.name,'In the store','getIt(\''+i.id+'\')');});
+  var n=JOBS.filter(function(j){return j.lvl===L&&!j.honest;}).length;if(n)add(icon('jobs',44),n+' new job'+(n>1?'s':''),'See the Jobs page','showTab(\'jobs\')');
+  var more=o.length-5;showModal('LEVEL UP!','',[{label:'Keep Going',cls:'p'}],{story:'Level '+L+'. You\'re '+(/^[aeiou]/i.test(rankName())?'an ':'a ')+rankName()+' now, with 5 new skill points to spend.',
+    stats:o.length?'<div class="opened"><h4>Just opened</h4>'+o.slice(0,5).join('')+(more>0?'<p>And '+more+' more.</p>':'')+'</div>':''});}

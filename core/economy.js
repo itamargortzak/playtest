@@ -16,7 +16,6 @@ function listPrice(id,country){var d=DRUGS.find(function(x){return x.id===id;}),
   return d.base*(1+DIST[d.home][country]/far*((1+DOPE[id][1]/100)/(1-STREET_CUT)-1));}
 calcPrice=function(id,country,i){var k=country+id;if(!i||!_jit[k])_jit[k]=0.92+Math.random()*0.16;return Math.max(1,Math.round(listPrice(id,country)*[0.98,1,1.02][i||0]*_jit[k]));};
 function connected(id){return G.level>=DOPE[id][3];}
-function newPlug(L){var d=DRUGS.find(function(x){return DOPE[x.id][3]===L;});return d?'<b class="good">The '+d.name+' people will sell to you now.</b>':'New gear may be in the store.';}
 function dopeHeat(id){return DOPE[id]?DOPE[id][2]:1;}
 function streetCut(){return perk('swag',10)?0.07:STREET_CUT;}
 function bestMarket(id){return COUNTRIES.slice().sort(function(a,b){return listPrice(id,b.id)-listPrice(id,a.id);})[0];}
@@ -41,7 +40,8 @@ function countryHint(c){
     o.push('Your '+d.name+': <b class="'+(g>=0?'good">+':'bad">\u2212')+fmt(Math.abs(g))+' each</b>');});
   if(!o.length)return '';
   return o.length?'<div class="hint">'+o.join('<br>')+'</div>':'';}
-var _stE=totalStorage;totalStorage=function(){return Math.round((_stE()+10*(G.level-1))*[1,1.25,1.5,2][projectTier('p3')]);}; // drivers carry too. // pockets get deeper as you grow
+var CONVOY_ROOM=[0,150,2000,40000]; // what the drivers carry for you. Nobody can seize it
+var _stE=totalStorage;totalStorage=function(){return _stE()+10*(G.level-1)+CONVOY_ROOM[projectTier('p3')];}; // pockets get deeper as you grow
 dealXP=function(earned){var d=new Date().toDateString();if(G.dealDay!==d){G.dealDay=d;G.dealXPToday=0;}
   var cap=0.3*dayXP(G.level),x=Math.max(0,Math.min(Math.round(earned/12),Math.round(cap)-G.dealXPToday));G.dealXPToday+=x;return x;};
 
@@ -99,7 +99,8 @@ function pickCrew(req){var r=Object.assign({},G.crewRoster),use={},ids=CREW_TYPE
 var _cr=consumeCrewReq;consumeCrewReq=function(req){_cr(pickCrew(req)||req);};
 
 /* ── FACILITIES ── units per hour at levels 1 to 13 */
-[8,13,20,30,45,65,90,120,155,195,240,290,350].forEach(function(n,i){FAC_BASE_OUTPUT[i]=n;});
+[12,18,26,37,52,72,96,126,160,200,245,295,350].forEach(function(n,i){FAC_BASE_OUTPUT[i]=n;});
+[['fac_weed',1200,2200],['fac_acid',12000,8000],['fac_speed',50000,18000],['fac_x',180000,40000],['fac_opium',500000,85000],['fac_cocaine',1300000,180000]].forEach(function(a){var f=FACILITIES.find(function(x){return x.id===a[0];});f.build=a[1];f.costBase=a[2];}); // the first floors are cheap, the penthouse isn't
 
 /* ── JOBS ── gear stacks with the level, and everything on the list can be bought by then */
 var JOB_GEAR={j12:{bat:2},j13:{brass_knuckles:2},j25:{bat:2},j2:{pistol:2},j32:{knife:2},j35:{bat:3},j14:{pistol:3,car:1},j15:{pistol:4,vest:4,car:1},j16:{vest:3},j26:{knife:3,car:1},j33:{pistol:2},j36:{knife:2,tactical_gloves:2},
@@ -138,8 +139,8 @@ function reqChips(j){
 var _ue=updateBar;updateBar=function(){if(G&&G.econ!==14){G.econ=14;G.prices=buildPrices();G.paid={};save();}healCrew();return _ue.apply(this,arguments);};
 
 /* ── PROJECTS ── the first tier is for beginners, the last one is for legends. [level, cash, items, crew, dope] and what claiming it pays */
-var PROJ={p1:[[3,6000,{pistol:1,vest:1,helmet:1},{thug:1},{}],15,40],p2:[[6,20000,{pistol:2,vest:2,bat:2},{thug:2},{}],18,45],p3:[[4,9000,{car:1,helmet:1},{thug:1},{}],21,48],
-  p4:[[9,90000,{brass_knuckles:5,helmet:5},{thug:4,dealer:1},{weed:40}],24,55],p5:[[12,180000,{sculpture:1,painting:1,pistol:2,vest:2},{dealer:2},{}],27,58]};
+var PROJ={p1:[[3,3500,{helmet:1},{thug:1},{}],15,40],p2:[[6,12000,{pistol:1,vest:1},{thug:1},{}],18,45],p3:[[4,5000,{car:1},{thug:1},{}],21,48],
+  p4:[[9,45000,{brass_knuckles:3,helmet:3},{thug:3},{weed:40}],24,55],p5:[[12,110000,{sculpture:1,painting:1,pistol:2,vest:2},{dealer:2},{}],27,58]};
 Object.keys(PROJ).forEach(function(k){var t=projectDef(k).tiers,a=PROJ[k][0];t[0].unlockLvl=a[0];t[0].cost={cash:a[1],items:a[2],crew:a[3],dope:a[4]};t[1].unlockLvl=PROJ[k][1];t[2].unlockLvl=PROJ[k][2];});
 [['m100',2000,1200],['m102',6000,2500],['m101',12000,6000],['m103',25000,12000],['m104',45000,25000]].forEach(function(a){var m=MISSIONS.find(function(x){return x.id===a[0];});m.reward.cash=a[1];m.reward.xp=m.baseXP=a[2];});
 
@@ -152,3 +153,11 @@ projectNextSlot=function(){if(!G||!G.projects)return null;for(var t=0;t<3;t++){v
 var BUNK_TIRED=600,BUNK_CUT=0.5;
 function bunkerRate(){return bunkerCrewTotal()?80+15*bunkerCrewTotal():0;}
 function growRate(){return FACILITIES.reduce(function(a,f){var s=(G.facilities||{})[f.id];return a+(s?facilityRate(f,s):0);},0);}
+
+/* STORAGE, one scale for the whole game. The store sells room by the unit and the cops can take it. The Vault and the drivers cost less per unit and are yours for good. */
+[['shoe','Shoe Compartment',1,5,250],['jeans','Hidden Jeans Pocket',1,10,600],['backpack','Backpack',2,30,2100],['gymbag','Gym Bag',4,60,5000],['trunk','Trunk Compartment',7,120,12500]].forEach(function(a,i){
+  ITEMS.splice(ITEMS.findIndex(function(x){return x.id==='stash';}),0,{id:a[0],name:a[1],cat:'storage',atk:0,def:0,inf:0,stor:a[3],cost:a[4],base:a[4],lvl:a[2]});});
+[['stash',300,40000],['containers',800,140000],['warehouse',2000,450000],['distcenter',5000,1400000],['hub',10000,3500000],['terminal',22000,9000000],['port',60000,30000000]].forEach(function(a){var i=ITEMS.find(function(x){return x.id===a[0];});i.stor=a[1];i.cost=i.base=a[2];});
+(function(){var v=projectDef('p1').tiers,b=projectDef('p2').tiers,c=projectDef('p3').tiers;v[0].vaultCap=300;v[1].vaultCap=3000;v[2].vaultCap=50000;v[1].cost.cash=200000;b[1].cost.cash=500000;c[1].cost.cash=900000;})();
+// what this much room would cost in the store at your level
+function storeWorth(u){var i=ITEMS.filter(function(x){return x.cat==='storage'&&x.lvl<=Math.max(3,G.level);}).sort(function(a,b){return a.base/a.stor-b.base/b.stor;})[0];return Math.round(u*i.base/i.stor/100)*100;}

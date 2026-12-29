@@ -14,16 +14,16 @@ function guides(){
   if(G.level>=3&&G.cash+(G.bank||0)<50*G.level*G.level&&G.crew<=0.25*cap)
     add('jobs','Down bad? This work is always open',q('[data-jid=j51]'),1);
   var pv=NET.owed.find(function(p){return !p.block;});
-  if(pv&&G.level>=UNLOCK)add('fights',pv.name+' robbed you. Get your money back',q('#p-'+pv.id+' .btn'),1);
+  if(pv&&G.level>=UNLOCK)add('fights',pv.name+' robbed you. Get your money back',q('#p-'+pv.id+' .btn'),1,function(){fightTab=0;});
   var g=G.rivals&&G.level>=UNLOCK?Object.keys(G.rivals.grudge||{})[0]:null;
-  if(g!=null)add('fights',RIVALS[g][0]+' robbed you. Time for payback',q('#rival-'+g+' button'),1);
+  if(g!=null)add('fights',RIVALS[g][0]+' robbed you. Time for payback',q('#rival-'+g+' button'),1,function(){fightTab=0;});
   FACILITIES.forEach(function(f){var s=G.facilities&&G.facilities[f.id];if(!s)return;var c=facilityCap(f,s);
     if(c&&(s.pending||0)>=0.5*c)add('facilities',f.name+' has '+fmtN(Math.floor(s.pending))+' units waiting',q('.emp .btn.s'),1);});
   var best=null;
   Object.keys(RIVAL_FIGHTS).forEach(function(c){RIVAL_FIGHTS[c].stages.forEach(function(s,i){
     if(rivalStageState(c,i)==='available'&&i===((G.fightProgress||{})[c]||0)&&(!best||s.def<best.s.def))best={s:s,c:c,i:i};});});
   var o=best?odds(totalPower(),best.s.def):0;
-  if(best&&G.crew>=best.s.reqCrew&&o>=0.5)add('fights','You can take '+best.s.name,q('#ladder-'+best.c+' .go'),1,function(){fightPick[best.c]=best.i;});
+  if(best&&G.crew>=best.s.reqCrew&&o>=0.5)add('fights','You can take '+best.s.name,q('#ladder-'+best.c+' .go'),1,function(){fightTab=1;fightPick[best.c]=best.i;});
   if(!G.cartel&&!cartelMissing().length)add('cartel','You have what it takes to start a cartel',q('#cartelNameIn'),1);
   var hire=CREW_TYPES.filter(function(c){return G.level>=c.lvl&&c.cost*3<=G.cash;}).pop(),room=cap-G.crew;
   if(hire&&room>=Math.max(1,0.1*cap))add('crew','Room for '+room+' more crew',q('[data-hire='+hire.id+']'),1);
@@ -39,7 +39,7 @@ function guides(){
   if(def<0.8*foe&&G.level>=3)add('inv','You\'re food out here: '+fmtN(def)+' defense, they hit with '+fmtN(foe),function(){
     var a=[].slice.call(document.querySelectorAll('#main .gearc .btn:not([disabled])'));return a[0];},0,function(){invTab='armor';});
   if(best&&G.crew<best.s.reqCrew)add('inv','Next target '+best.s.name+' needs '+best.s.reqCrew+' crew. Influence buys slots',q('#main .gearc .btn:not([disabled])'),0,function(){invTab='asset';});
-  else if(best)add('fights','Next target: '+best.s.name+'. '+oddsWord(o),q('#ladder-'+best.c),0,function(){fightPick[best.c]=best.i;});
+  else if(best)add('fights','Next target: '+best.s.name+'. '+oddsWord(o),q('#ladder-'+best.c),0,function(){fightTab=1;fightPick[best.c]=best.i;});
   if(!out.length)add('jobs','Run jobs and grow the empire',q('#main .fold .btn'));
   return out;
 }

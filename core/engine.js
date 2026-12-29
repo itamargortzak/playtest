@@ -624,25 +624,7 @@ function tickProjects() {
   if (!G || !G.projects) return;
   var now = Date.now();
 
-  // P3T1 — facility output streams straight into the Vault as it produces.
-  // Implementation: after tickFacilities() has accrued .pending, drain whole
-  // units into the vault up to remaining capacity.
-  if (projectHas('p3', 1) && projectHas('p1', 1) && G.facilities) {
-    var spaceLeft = vaultCap() - vaultHeld();
-    if (spaceLeft > 0) {
-      FACILITIES.forEach(function(fac){
-        var st = G.facilities[fac.id];
-        if (!st) return;
-        var whole = Math.floor(st.pending || 0);
-        if (whole <= 0) return;
-        if (whole > spaceLeft) whole = spaceLeft;
-        st.pending -= whole;
-        G.vault[fac.drug] = (G.vault[fac.drug] || 0) + whole;
-        spaceLeft -= whole;
-        if (spaceLeft <= 0) return;
-      });
-    }
-  }
+  // Facility dope reaches the Vault in tickFacilities() (ui/empire.js), carried by the drivers
 
   // P4T3 — slow protected-influence trickle.
   if (projectHas('p4', 3)) {
