@@ -85,18 +85,18 @@ BOTTOM: Valencia bullring, truck yard, yellow lamp
 9. New dope and the Fixer
 ================================================
 
-1024x1024, 2x2 grid, thin green dividers. Dark crime-game inventory icons, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, green rim light, top-left light. One object centered, filling the cell. No text.
-1. Cluster of magic mushrooms, golden caps
-2. Baggie of hot-pink powder, tiny gold spoon
-3. Orange pill bottle, white bars spilling
-4. Old burner phone on a fat cash roll
+1024x1024, 2x2 grid of square inventory-icon cells, thin dark green dividers. Photorealistic, razor sharp, near-black #030a03, slight 3/4 angle, neon green rim light, lit top-left. ONE bare object per cell, centered, even margins. No bags, no text.
+1. Three magic mushrooms, golden caps
+2. Small heap of hot-pink powder
+3. One white bar pill with three grooves
+4. Scuffed old burner flip phone
 
 
 ================================================
 10. Cartel emblems
 ================================================
 
-1024x1024, 3x3 grid, thin green dividers. Cartel emblems, aged gold and black steel, engraved like old tattoos, photoreal-painterly Diablo 2 mood, near-black #030a03, green rim light. Bold, centered. No text, no people.
+1024x1024, 3x3 grid, thin green dividers. Cartel emblems, aged gold and black steel, engraved like old tattoos, photorealistic, razor sharp, near-black #030a03, green rim light. Bold, centered. No text, no people.
 1. crowned skull
 2. coiled cobra
 3. scorpion
