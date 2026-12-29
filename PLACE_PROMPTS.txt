@@ -82,32 +82,27 @@ BOTTOM: Valencia bullring, truck yard, yellow lamp
 
 
 ================================================
-9. All nine kinds of dope
+9. New dope and the Fixer
 ================================================
 
-1024x1024, 3x3 grid, 341x341 cells, thin green dividers. Dark crime-game icons, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, green rim light. One centered prop each. No text.
-1. bag of green buds
-2. blotter art sheet
-3. bag of blue crystals
-4. purple smiley pills
-5. poppy, dark resin
-6. cut white brick
-7. dried mushrooms
-8. pink powder, gold spoon
-9. tipped pill bottle
+1024x1024, 2x2 grid, thin green dividers. Dark crime-game inventory icons, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, green rim light, top-left light. One object centered, filling the cell. No text.
+1. Cluster of magic mushrooms, golden caps
+2. Baggie of hot-pink powder, tiny gold spoon
+3. Orange pill bottle, white bars spilling
+4. Old burner phone on a fat cash roll
 
 
 ================================================
-10. Cartel faces
+10. Cartel emblems
 ================================================
 
-1024x1024, 3x3 grid, 341x341 cells, thin green dividers. Dark crime-game icons, photoreal-painterly Diablo 2/Cyberpunk mood, near-black #030a03, green rim light. Serious animal-headed mob bosses, chest-up. No text.
-1. pigeon, tracksuit
-2. rat, leather coat
-3. bulldog, gold chain
-4. crow, black suit
-5. goat, fur coat
-6. rooster, red silk
-7. hyena, loud shirt
-8. cobra, white suit
-9. wolf, overcoat
+1024x1024, 3x3 grid, thin green dividers. Cartel emblems, aged gold and black steel, engraved like old tattoos, photoreal-painterly Diablo 2 mood, near-black #030a03, green rim light. Bold, centered. No text, no people.
+1. crowned skull
+2. coiled cobra
+3. scorpion
+4. dagger, rose
+5. wolf head
+6. crossed revolvers
+7. burning dice
+8. raven, key
+9. bull head
