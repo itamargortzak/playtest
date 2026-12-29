@@ -18,7 +18,7 @@ function renderHome(el) {
     return h?'<div class="stitle">'+title+'</div><div class="trophy-grid">'+h+'</div>':'';};
   var cat = function(cs){return ITEMS.filter(function(i){return cs.indexOf(i.cat)>=0;}).map(function(i){return i.id;});};
   el.innerHTML =
-    '<div class="hero"><div class="sky">'+(SKIES[G.country]||'')+'</div><div class="ht"><b>'+G.city+'</b><span>'+rankName()+(G.cartel?', head of '+G.cartel.name:'')+'</span></div>'+
+    '<div class="hero"><div class="sky">'+(SKIES[G.country]||'')+'</div><div class="ht"><b>'+G.city+'</b><span>'+rankName()+(G.cartel?(G.cartel.guest?', runs with ':', head of ')+G.cartel.name:'')+'</span></div>'+
       '<div class="line"></div></div>'+
     '<div class="tiles">'+tile('Crew',G.crew+' / '+crewCap(),'crew')+tile('Influence',fmtN(totalInfluence()),'inv')+tile('Attack',fmtN(totalAttack()),'inv')+tile('Dope',fmtN(dopeHeld())+' / '+fmtN(totalStorage()),'deal')+'</div>'+
     '<div class="xpl"><span>'+fmtN(G.xp)+' of '+fmtN(G.xpNext)+' XP to level '+(G.level+1)+'</span><div class="xbar"><div class="xfill" style="width:'+Math.min(100,100*G.xp/G.xpNext)+'%"></div></div></div>'+
@@ -903,7 +903,7 @@ function renderJobs(el) {
     if (j.reward.item) tags += '<span class="tag '+(doneOnce?'ts':'tw')+'">'+(doneOnce?'\u2605 CLAIMED':'\u2605 RARE')+'</span>';
     if (j.risk > 0) tags += riskTag(jr);
     if (overLimit) tags += '<span class="tag tr">\u26A0 TOO HOT, LAY LOW 24H</span>';
-    var inner = jobBanner(j, tags, locked) + '<div class="jdesc">'+j.desc+'</div>' + reqChips(j) + rewardIcons(j.reward) + (overreachable && !locked ? spotLine(j) : '');
+    var inner = jobBanner(j, tags, locked) + '<div class="jdesc">'+j.desc+'</div>' + reqChips(j) + rewardIcons(j.reward) + (overreachable && !locked ? spotLine(j) : '') + (locked ? '' : helpBtn(j.reqItems,j.reqCrew));
     mc.innerHTML = inner;
 
     var btn = document.createElement('button');

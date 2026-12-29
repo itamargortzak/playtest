@@ -174,7 +174,7 @@ function projInside(p){
   if(n<3){var t=p.tiers[n],s=projState(p,n);
     o+='<div class="emp nxt '+s+'"><h4>'+(n?'Next: ':'')+t.name+'</h4><p class="fl">'+t.flavor+'</p><span><b class="good">'+PERK[p.id][n]+'</b></span>';
     if(s==='far'){var b=blocker(p.id,n);o+='<p class="gatep">'+(b&&b.p.id!==p.id?'First you need <a onclick="enter(\'projects\',\''+b.p.id+'\')">'+b.t.name+'</a>.':'')+'</p>'+needs([needLevel(t.unlockLvl)]);}
-    else o+=projectNeeds(t)+(p.id==='p1'||p.id==='p3'?'<p class="back">The same room costs about '+fmt(storeWorth(p.id==='p1'?t.vaultCap:CONVOY_ROOM[n+1]))+' in the store, and there the cops can take it.</p>':'')+'<button class="btn '+(s==='ready'?'p':'')+'" data-pid="'+p.id+'" '+(s==='ready'?'':'disabled')+' onclick="projectBuild(\''+p.id+'\','+n+')">Build it</button>';
+    else o+=projectNeeds(t)+helpBtn(t.cost.items,0)+(p.id==='p1'||p.id==='p3'?'<p class="back">The same room costs about '+fmt(storeWorth(p.id==='p1'?t.vaultCap:CONVOY_ROOM[n+1]))+' in the store, and there the cops can take it.</p>':'')+'<button class="btn '+(s==='ready'?'p':'')+'" data-pid="'+p.id+'" '+(s==='ready'?'':'disabled')+' onclick="projectBuild(\''+p.id+'\','+n+')">Build it</button>';
     o+='</div>';}
   return insidePage('proj-'+p.id,st,'Projects',place(st,show.art,p.name,show.name,n,3),o+stagesRow(p.tiers,n),tierOrder(0).map(function(x){var q=projectTier(x.id);return thumb('projects',x.id,(q?(q>2?'max':'own'):projState(x,0))+(x===p?' here':''),'<i style="background-image:url('+artOf(x.tiers[Math.max(0,q-1)].art)+')"></i>',q,3);}));}
 setProjectStep=function(step,pid){if(pid)enter('projects',pid);else showTab('projects');};

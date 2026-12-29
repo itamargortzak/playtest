@@ -1,6 +1,6 @@
 /* ONLINE: scoreboard and fights between real players. The server (server/setup.sql) rolls every fight and enforces the limits.
    With online-config.js empty, or no internet, the game simply plays on its own. */
-var VERSION=27;
+var VERSION=28;
 var NET={on:!!(typeof ONLINE!=='undefined'&&ONLINE.url&&ONLINE.key),state:'',me:null,board:null,targets:[],owed:[],shown:[],ack:[],busy:false,again:false,fighting:false};
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return [].slice.call(a);}
 function hex(n){return rnd(n).map(function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
@@ -45,7 +45,7 @@ function restoreGame(raw){
     keepId({id:d.id,secret:sec,code:code,told:true});location.reload();return true;
   }).catch(function(e){console.warn('restore:',e.message);say('no_signal2');return false;});
 }
-function onNetTab(){return currentTab==='board'||currentTab==='fights';}
+function onNetTab(){return currentTab==='board'||currentTab==='fights'||currentTab==='cartel';}
 function netSync(){
   if(!NET.on||!G||NET.fighting||NET.state==='moved')return Promise.resolve();
   if(NET.busy){NET.again=true;return NET.busy;}
@@ -55,6 +55,7 @@ function netSync(){
     NET.me=d.me;NET.owed=d.owed;if(d.board){NET.board=d.board;NET.targets=d.targets;pickTargets(false);}
     if(d.me.shield>0)rv().shield=Math.max(rv().shield,Date.now()+d.me.shield*1000); // computer crews respect it too
     if(d.saved)NET.saved=Date.now();if(d.social)setSocial(d.social);
+    setGang(d);flushOps();
     netApply(d.fights);
   }).catch(function(e){NET.state=/bad secret/.test(e.message)?'moved':'down';console.warn('online:',e.message);}).then(function(){
     NET.busy=false;if(G){updateBar();if((onNetTab()||currentTab==='crew')&&!modalOpen())render();}
@@ -91,11 +92,11 @@ function attackPlayer(id){
   Promise.resolve(NET.busy).then(function(){return netCall('dw_attack',{p_target:id});}).then(function(d){
     if(G!==was)return;
     if(d.block)say('no_'+d.block,{n:p?p.name:'He'});
-    else{rv().shield=0;netApply([d.fight]);}
+    else{rv().shield=0;netApply([d.fight]);if(d.social)setSocial(d.social);}
   }).catch(function(e){NET.state='down';console.warn('online:',e.message);say('no_signal');})
   .then(function(){NET.fighting=false;netSync();});
 }
-function findPlayer(id){var S=NET.social||{};return NET.owed.concat(NET.targets,NET.board||[],S.friends||[],S.asks||[]).find(function(p){return p.id===id;});}
+function findPlayer(id){var S=NET.social||{};return NET.owed.concat(NET.targets,NET.board||[],S.friends||[],S.asks||[],NET.hits||[],(NET.cartel||{}).people||[],(NET.cartel||{}).asks||[],(NET.look||{}).people||[]).find(function(p){return p.id===id;});}
 // Three faces at a time. They stay put until you ask for others or they become off limits
 function pickTargets(fresh){
   var owed=NET.owed.map(function(p){return p.id;}),ok=NET.targets.map(function(p){return p.id;}).filter(function(i){return owed.indexOf(i)<0;});

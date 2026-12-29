@@ -43,8 +43,8 @@ function profileBody(p,gear,extra){
 function showMe(){var p=NET.on&&NET.board&&findPlayer(netId().id),x=Object.assign({},p||{},netStats());delete x.ago;showModal(G.name,'',[{label:'Looking Good',cls:'p'}],{stats:profileBody(x,gearNow()),out:'win'});}
 openProfile=function(id){
   var p=findPlayer(id);if(!p)return;if(id===netId().id)return showMe();
-  var x=(p.block?'<div class="note" style="text-align:center">'+WHY[p.block]+'</div>':(p.owes?'<div class="owes" style="text-align:center">Robbed you. Payback is double</div>':'')+versus('power',totalPower(),'defense',p.defense,p.name)),b=[];
-  if(!p.block)b.push({label:p.owes?'Revenge':'Attack',cls:p.owes?'d':'s',cb:function(){attackPlayer(id);}});palButtons(p).forEach(function(z){b.push(z);});b.push({label:'Leave It'});
+  var x=(p.bounty?'<div class="owes" style="text-align:center;color:#ffd166">'+fmt(p.bounty)+' on his head</div>':'')+(p.block?'<div class="note" style="text-align:center">'+WHY[p.block]+'</div>':(p.owes?'<div class="owes" style="text-align:center">Robbed you. Payback is double</div>':'')+versus('power',totalPower(),'defense',p.defense,p.name)),b=[];
+  if(!p.block)b.push({label:p.owes?'Revenge':'Attack',cls:p.owes?'d':'s',cb:function(){attackPlayer(id);}});palButtons(p).forEach(function(z){b.push(z);});if(NET.hits&&p.level>=5&&G.level>=5)b.push({label:'Put money on his head',cb:function(){postHit(id);}});if(p.cid&&NET.cartels)b.push({label:'See his cartel',cb:function(){openGang(p.cid);}});b.push({label:'Leave It'});
   showModal(p.name,'',b,{stats:profileBody(p,null,x),out:'win'});
   var put=function(h){var e=document.getElementById('pwall');if(e&&modalOpen()&&document.getElementById('mT').textContent===p.name)e.innerHTML=h;};
   netPost('dw_look',{p_target:id}).then(function(g){put(wall(g&&typeof g==='object'?g:{}));}).catch(function(e){put('<div class="ptl">'+(/PGRST202/.test(e.message)?'His gear shows up here once the server is updated.':'Curtains closed. Try again in a bit.')+'</div>');});};
