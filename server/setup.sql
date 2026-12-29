@@ -76,11 +76,23 @@ create table if not exists public.dw_members(
   given float8 not null default 0, today float8 not null default 0, day date not null default current_date, joined timestamptz not null default now());
 create index if not exists dw_members_cartel on public.dw_members(cartel);
 create table if not exists public.dw_asks(cartel bigint not null references public.dw_cartels(id) on delete cascade, player uuid not null references public.dw_players(id) on delete cascade, at timestamptz not null default now(), primary key (cartel, player));
-create table if not exists public.dw_wars(
+drop table if exists public.dw_wars; -- the quick robberies of version 28, replaced by real wars
+alter table public.dw_cartels add column if not exists hand uuid; -- the boss's Right Hand may declare too
+-- RUMBLES: a declares war on b. prep (12 h, people sign up), fight (24 h, 3 attacks each), then done. off: tribute was paid
+create table if not exists public.dw_rumbles(
   id bigint generated always as identity primary key, a bigint not null references public.dw_cartels(id) on delete cascade, b bigint not null references public.dw_cartels(id) on delete cascade,
-  striker uuid, won boolean not null, loot float8 not null default 0, avenged boolean not null default false, at timestamptz not null default now());
-create index if not exists dw_wars_a on public.dw_wars(a, at);
-create index if not exists dw_wars_b on public.dw_wars(b, at);
+  state text not null default 'prep', at timestamptz not null default now(), fight_at timestamptz not null default now() + interval '12 hours', end_at timestamptz not null default now() + interval '36 hours',
+  accepted boolean not null default false, payback boolean not null default false, sa int not null default 0, sb int not null default 0, winner bigint, loot float8 not null default 0, glory int not null default 0);
+create index if not exists dw_rumbles_a on public.dw_rumbles(a, id desc);
+create index if not exists dw_rumbles_b on public.dw_rumbles(b, id desc);
+create table if not exists public.dw_fighters(
+  rumble bigint not null references public.dw_rumbles(id) on delete cascade, player uuid not null references public.dw_players(id) on delete cascade, cartel bigint not null,
+  auto boolean not null default false, atk float8 not null default 0, hold float8 not null default 0, val int not null default 0, weak int not null default 0, down boolean not null default false,
+  pts int not null default 0, left_ int not null default 3, cut float8 not null default 0, at timestamptz not null default now(), primary key (rumble, player));
+create table if not exists public.dw_blows(
+  id bigint generated always as identity primary key, rumble bigint not null references public.dw_rumbles(id) on delete cascade,
+  who uuid not null references public.dw_players(id) on delete cascade, target uuid not null references public.dw_players(id) on delete cascade, won boolean not null, pts int not null, at timestamptz not null default now());
+create index if not exists dw_blows_r on public.dw_blows(rumble, id desc);
 create table if not exists public.dw_clog(id bigint generated always as identity primary key, cartel bigint not null references public.dw_cartels(id) on delete cascade, txt text not null, at timestamptz not null default now());
 create index if not exists dw_clog_c on public.dw_clog(cartel, id desc);
 insert into public.dw_items(id, atk, def, price) values
@@ -135,8 +147,8 @@ insert into public.dw_items(id, atk, def, price) values
 on conflict (id) do update set atk = excluded.atk, def = excluded.def, price = excluded.price;
 alter table public.dw_help enable row level security; alter table public.dw_helped enable row level security; alter table public.dw_bounties enable row level security;
 alter table public.dw_ops enable row level security; alter table public.dw_items enable row level security; alter table public.dw_cartels enable row level security;
-alter table public.dw_members enable row level security; alter table public.dw_asks enable row level security; alter table public.dw_wars enable row level security; alter table public.dw_clog enable row level security;
-revoke all on public.dw_help, public.dw_helped, public.dw_bounties, public.dw_ops, public.dw_items, public.dw_cartels, public.dw_members, public.dw_asks, public.dw_wars, public.dw_clog from public, anon, authenticated;
+alter table public.dw_members enable row level security; alter table public.dw_asks enable row level security; alter table public.dw_rumbles enable row level security; alter table public.dw_fighters enable row level security; alter table public.dw_blows enable row level security; alter table public.dw_clog enable row level security;
+revoke all on public.dw_help, public.dw_helped, public.dw_bounties, public.dw_ops, public.dw_items, public.dw_cartels, public.dw_members, public.dw_asks, public.dw_rumbles, public.dw_fighters, public.dw_blows, public.dw_clog from public, anon, authenticated;
 
 -- Nobody touches the tables directly. The game may only call dw_sync, dw_attack, dw_crew, dw_gang, dw_look and dw_restore below.
 alter table public.dw_players enable row level security;
@@ -253,23 +265,27 @@ language sql stable set search_path = public, pg_temp as $$
     (select coalesce(sum(i.atk * k.value::float8), 0) atk, coalesce(sum(i.def * k.value::float8), 0) def from jsonb_each_text(c.stock) k join dw_items i on i.id = k.key) a,
     (select coalesce(sum(p.power), 1) p, coalesce(sum(p.defense), 1) d from dw_members x join dw_players p on p.id = x.player where x.cartel = c.id) m $$;
 
+-- They won against us in the last four days and we haven't gone back for it yet
 create or replace function public.dw_cowes(mine bigint, them bigint) returns boolean language sql stable set search_path = public, pg_temp as
-$$ select exists(select 1 from dw_wars where a = them and b = mine and won and not avenged and at > now() - interval '48 hours') $$;
+$$ select exists(select 1 from dw_rumbles x where x.state = 'done' and x.winner = them and mine in (x.a, x.b) and mine <> them and x.end_at > now() - interval '4 days'
+  and not exists(select 1 from dw_rumbles y where y.a = mine and y.b = them and y.id > x.id)) $$;
+create or replace function public.dw_busy(c bigint) returns boolean language sql stable set search_path = public, pg_temp as
+$$ select exists(select 1 from dw_rumbles where state in ('prep', 'fight') and c in (a, b)) $$;
+create or replace function public.dw_rest(c bigint) returns float8 language sql stable set search_path = public, pg_temp as
+$$ select greatest(0, coalesce((select extract(epoch from max(end_at) + interval '24 hours' - now()) from dw_rumbles where state in ('done', 'off') and c in (a, b)), 0)) $$;
 
 create or replace function public.dw_cblock(me public.dw_players, mine public.dw_cartels, t public.dw_cartels) returns text
 language sql stable set search_path = public, pg_temp as $$
   select case
     when mine.id is null then 'none' when mine.id = t.id then 'self'
-    when (select count(*) from dw_wars where striker = me.id and at > now() - interval '24 hours') >= 3 then 'you'
-    when (select count(*) from dw_wars where a = mine.id and at > now() - interval '24 hours') >= least(15, 3 + (select count(*) from dw_members where cartel = mine.id)) then 'tired'
-    when (select count(*) from dw_wars where a = mine.id and b = t.id and at > now() - interval '24 hours') >= 5 then 'five'
-    when (select count(*) from dw_wars where b = t.id and won and at > now() - interval '24 hours') >= 4 then 'broken'
-    when dw_cowes(mine.id, t.id) then ''
-    when dw_league(t.cash) < dw_league(mine.cash) then 'small'
+    when dw_busy(mine.id) then 'busy' when dw_rest(mine.id) > 0 then 'rest' when dw_busy(t.id) then 'tbusy'
+    when dw_cowes(mine.id, t.id) then ''                                  -- payback goes through the shield, any league
+    when dw_league(t.cash) < dw_league(mine.cash) then 'small'            -- no bullying
     when t.shield_until > now() then 'shield' else '' end $$;
 
+-- What a clear win takes. A narrow one takes half of it.
 create or replace function public.dw_cloot(mine public.dw_cartels, t public.dw_cartels) returns float8 language sql stable set search_path = public, pg_temp as
-$$ select floor(least(0.08 * t.cash * case when dw_cowes(mine.id, t.id) then 1.5 else 1 end, greatest(1e6, 2 * mine.cash))) $$;
+$$ select floor(least(0.2 * t.cash * case when dw_cowes(mine.id, t.id) then 1.25 else 1 end, greatest(1e6, 3 * mine.cash))) $$;
 
 create or replace function public.dw_gcard(me public.dw_players, mine public.dw_cartels, c public.dw_cartels) returns jsonb
 language sql stable set search_path = public, pg_temp as $$
@@ -279,15 +295,96 @@ language sql stable set search_path = public, pg_temp as $$
     'block', dw_cblock(me, mine, c), 'owes', coalesce(dw_cowes(mine.id, c.id), false), 'loot', case when mine.id is null then 0 else dw_cloot(mine, c) end)
   from dw_players b, dw_force(c) f where b.id = c.boss $$;
 
+-- Sign-up is over: even sides. The strongest who didn't sign up fill the empty places and defend while they sleep.
+create or replace function public.dw_lineup(r bigint) returns void language plpgsql set search_path = public, pg_temp as $$
+declare w dw_rumbles; n int; g dw_cartels; aa float8; dd float8;
+begin
+  select * into w from dw_rumbles where id = r;
+  delete from dw_fighters f where f.rumble = r and not exists(select 1 from dw_members m where m.player = f.player and m.cartel = f.cartel);
+  n := greatest(1, least(15, (select max(k) from (select count(*) k from dw_fighters where rumble = r group by cartel) z), (select count(*) from dw_members where cartel = w.a), (select count(*) from dw_members where cartel = w.b)));
+  for g in select * from dw_cartels where id in (w.a, w.b) loop
+    delete from dw_fighters where rumble = r and cartel = g.id and player not in
+      (select f.player from dw_fighters f join dw_players p on p.id = f.player where f.rumble = r and f.cartel = g.id order by p.power desc limit n);
+    insert into dw_fighters(rumble, player, cartel, auto)
+      select r, m.player, g.id, true from dw_members m join dw_players p on p.id = m.player where m.cartel = g.id and not exists(select 1 from dw_fighters f where f.rumble = r and f.player = m.player)
+      order by p.power desc limit greatest(0, n - (select count(*) from dw_fighters where rumble = r and cartel = g.id));
+    select coalesce(sum(i.atk * k.value::float8), 0), coalesce(sum(i.def * k.value::float8), 0) into aa, dd from jsonb_each_text(g.stock) k join dw_items i on i.id = k.key;
+    -- everybody carries an equal share of the arsenal. The war room sharpens the attack, the walls help to hold
+    update dw_fighters f set atk = (p.power + aa / n) * (1 + 0.1 * g.war), hold = (1.1 * (p.power + aa / n) + p.defense + dd / n) * (1 + 0.1 * g.walls) from dw_players p where p.id = f.player and f.rumble = r and f.cartel = g.id;
+    -- worth 10 points for the weakest up to 30 for the strongest
+    update dw_fighters f set val = z.v from (select player, case when n = 1 then 20 else 10 + round(20.0 * (row_number() over (order by hold, player) - 1) / (n - 1)) end v from dw_fighters where rumble = r and cartel = g.id) z where f.rumble = r and f.player = z.player;
+  end loop;
+  update dw_rumbles set state = 'fight' where id = r;
+end $$;
+
+create or replace function public.dw_finish(r bigint) returns void language plpgsql set search_path = public, pg_temp as $$
+declare w dw_rumbles; win dw_cartels; los dw_cartels; ws int; ls int; mx float8; v float8 := 0; gl int; ex float8; tot float8; pa float8; pb float8;
+begin
+  select * into w from dw_rumbles where id = r;
+  pa := w.sa; pb := w.sb;
+  if w.sa = w.sb and w.sa > 0 then -- same points: fewer attacks wins, then whoever got there first
+    select pa - count(*) filter (where f.cartel = w.a) * 0.001 - coalesce(extract(epoch from max(z.at) filter (where f.cartel = w.a and z.won) - w.at), 0) * 1e-10,
+      pb - count(*) filter (where f.cartel = w.b) * 0.001 - coalesce(extract(epoch from max(z.at) filter (where f.cartel = w.b and z.won) - w.at), 0) * 1e-10 into pa, pb
+      from dw_blows z join dw_fighters f on f.rumble = z.rumble and f.player = z.who where z.rumble = r;
+  end if;
+  if pa = pb then
+    update dw_rumbles set state = 'done', end_at = least(end_at, now()) where id = r;
+    insert into dw_clog(cartel, txt) select g.id, 'The war with ' || o.name || ' ended even, ' || w.sa || ' each' from dw_cartels g join dw_cartels o on o.id in (w.a, w.b) and o.id <> g.id where g.id in (w.a, w.b);
+    update dw_cartels set shield_until = now() + interval '24 hours' where id in (w.a, w.b);
+    return;
+  end if;
+  select * into win from dw_cartels where id = case when pa > pb then w.a else w.b end for update;
+  select * into los from dw_cartels where id = case when pa > pb then w.b else w.a end for update;
+  ws := greatest(w.sa, w.sb); ls := least(w.sa, w.sb); mx := greatest(1, (select sum(val) from dw_fighters where rumble = r and cartel = los.id));
+  -- 10% of their vault for a narrow win up to 20% for a walkover, a quarter more for payback
+  v := floor(least(los.cash * (0.1 + 0.1 * least(1, (ws - ls) / mx)) * case when w.payback and win.id = w.a then 1.25 else 1 end, greatest(1e6, 3 * win.cash)));
+  ex := 1 / (1 + 10 ^ ((los.glory - win.glory) / 400.0)); gl := greatest(2, round(40 * (1 - ex) * case when w.accepted then 1.5 else 1 end));
+  tot := (select sum(pts) from dw_fighters where rumble = r and cartel = win.id);
+  update dw_fighters set cut = floor(v * 0.3 * pts / tot) where rumble = r and cartel = win.id and tot > 0;
+  update dw_cartels set cash = cash - v, glory = greatest(0, glory - gl), losses = losses + 1, shield_until = now() + interval '48 hours' where id = los.id;
+  update dw_cartels set cash = cash + v - (select coalesce(sum(cut), 0) from dw_fighters where rumble = r and cartel = win.id), glory = glory + gl, wins = wins + 1, shield_until = now() + interval '24 hours' where id = win.id;
+  insert into dw_gifts(giver, taker, kind, x) select win.boss, player, 'spoils', cut::bigint::text from dw_fighters where rumble = r and cartel = win.id and cut >= 1;
+  insert into dw_clog(cartel, txt) values (win.id, 'We beat ' || los.name || ' ' || ws || ' to ' || ls || case when ws = ls then ', with fewer attacks,' else '' end || ' and took ' || dw_short(v)), (los.id, win.name || ' beat us ' || ws || ' to ' || ls || ' and took ' || dw_short(v));
+  update dw_rumbles set state = 'done', winner = win.id, loot = v, glory = gl, end_at = least(end_at, now()) where id = r;
+end $$;
+
+-- Moves a war along when its time has come. Runs whenever somebody from either side checks in.
+create or replace function public.dw_advance(c bigint) returns void language plpgsql set search_path = public, pg_temp as $$
+declare w dw_rumbles;
+begin
+  for w in select * from dw_rumbles where c in (a, b) and state in ('prep', 'fight') loop
+    if w.state = 'prep' and now() >= w.fight_at then perform dw_lineup(w.id); w.state := 'fight'; end if;
+    if w.state = 'fight' and (now() >= w.end_at or not exists(select 1 from dw_fighters f where f.rumble = w.id and f.left_ > 0
+      and exists(select 1 from dw_members m where m.player = f.player and m.cartel = f.cartel) and exists(select 1 from dw_fighters e where e.rumble = w.id and e.cartel <> f.cartel and not e.down))) then perform dw_finish(w.id); end if;
+  end loop;
+end $$;
+
+-- The war as one side sees it: the one that's on, or the last one for a day after it ended
+create or replace function public.dw_front(me public.dw_players, c public.dw_cartels) returns jsonb language sql stable set search_path = public, pg_temp as $$
+  select jsonb_build_object('id', w.id, 'state', w.state, 'att', w.a = c.id, 'accepted', w.accepted, 'payback', w.payback,
+    'them', jsonb_build_object('id', t.id, 'name', t.name, 'league', dw_league(t.cash), 'ego', b.ego, 'boss', b.name, 'money', t.cash),
+    'fight_in', greatest(0, round(extract(epoch from w.fight_at - now()))), 'end_in', greatest(0, round(extract(epoch from w.end_at - now()))),
+    'tribute', floor(case when w.b = c.id then c.cash else t.cash end * 0.05),
+    'us', case when w.a = c.id then w.sa else w.sb end, 'they', case when w.a = c.id then w.sb else w.sa end,
+    'used', (select count(*) from dw_blows z join dw_fighters f on f.rumble = z.rumble and f.player = z.who where z.rumble = w.id and f.cartel = c.id), 'theyused', (select count(*) from dw_blows z join dw_fighters f on f.rumble = z.rumble and f.player = z.who where z.rumble = w.id and f.cartel = t.id),
+    'won', case when w.winner is null then null else w.winner = c.id end, 'loot', w.loot, 'glory', w.glory,
+    'theirs', (select count(*) from dw_fighters f where f.rumble = w.id and f.cartel = t.id),
+    'line', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'ego', p.ego, 'level', p.level, 'us', f.cartel = c.id, 'auto', f.auto, 'atk', round(f.atk), 'hold', round(f.hold * 0.88 ^ f.weak), 'val', f.val, 'weak', f.weak, 'down', f.down, 'pts', f.pts, 'left', f.left_, 'cut', f.cut) order by f.val desc, p.power desc), '[]')
+      from dw_fighters f join dw_players p on p.id = f.player where f.rumble = w.id and (w.state <> 'prep' or f.cartel = c.id)),
+    'blows', (select coalesce(jsonb_agg(jsonb_build_object('who', x.n, 'target', x.t, 'won', x.won, 'us', x.cartel = c.id, 'pts', x.pts, 'ago', round(extract(epoch from now() - x.at))) order by x.id desc), '[]')
+      from (select z.*, p.name n, q.name t, f.cartel from dw_blows z join dw_players p on p.id = z.who join dw_players q on q.id = z.target join dw_fighters f on f.rumble = z.rumble and f.player = z.who where z.rumble = w.id order by z.id desc limit 25) x))
+  from dw_rumbles w join dw_cartels t on t.id = case when w.a = c.id then w.b else w.a end join dw_players b on b.id = t.boss
+  where c.id in (w.a, w.b) and (w.state in ('prep', 'fight') or w.end_at > now() - interval '24 hours') order by w.id desc limit 1 $$;
+
 create or replace function public.dw_people(me public.dw_players, c bigint) returns jsonb language sql stable set search_path = public, pg_temp as $$
-  select coalesce(jsonb_agg(dw_card(me, p) || jsonb_build_object('given', m.given, 'boss', p.id = g.boss) order by p.id = g.boss desc, m.given desc), '[]')
+  select coalesce(jsonb_agg(dw_card(me, p) || jsonb_build_object('given', m.given, 'boss', p.id = g.boss, 'hand', p.id is not distinct from g.hand) order by p.id = g.boss desc, m.given desc), '[]')
   from dw_members m join dw_players p on p.id = m.player join dw_cartels g on g.id = m.cartel where m.cartel = c $$;
 
 -- My own cartel, from the inside
 create or replace function public.dw_home(me public.dw_players) returns jsonb language sql stable set search_path = public, pg_temp as $$
   select dw_gcard(me, c, c) || jsonb_build_object('isBoss', c.boss = me.id, 'given', m.given, 'daily', 20000.0 * least(me.level, 60) ^ 2 - case when m.day = current_date then m.today else 0 end,
     'stock', c.stock, 'walls', c.walls, 'war', c.war, 'rooms', c.rooms, 'people', dw_people(me, c.id), 'shield', greatest(0, round(extract(epoch from c.shield_until - now()))),
-    'payday', c.paid_at < now() - interval '20 hours', 'mywars', 3 - least(3, (select count(*) from dw_wars where striker = me.id and at > now() - interval '24 hours')),
+    'payday', c.paid_at < now() - interval '20 hours', 'isHand', c.hand is not distinct from me.id, 'rest', round(dw_rest(c.id)), 'front', dw_front(me, c),
     'rank', 1 + (select count(*) from dw_cartels o where (dw_league(o.cash), o.glory) > (dw_league(c.cash), c.glory)),
     'asks', case when c.boss = me.id then (select coalesce(jsonb_agg(dw_card(me, p)), '[]') from dw_asks a join dw_players p on p.id = a.player where a.cartel = c.id) else '[]' end,
     'log', (select coalesce(jsonb_agg(jsonb_build_object('t', l.txt, 'ago', round(extract(epoch from now() - l.at))) order by l.id desc), '[]') from (select * from dw_clog where cartel = c.id order by id desc limit 15) l))
@@ -307,6 +404,8 @@ begin
   select g.* into c from dw_cartels g join dw_members m on m.cartel = g.id where m.player = p for update of g;
   if c.id is null then return; end if;
   delete from dw_members where player = p;
+  delete from dw_fighters f using dw_rumbles w where w.id = f.rumble and w.state = 'prep' and f.player = p and f.cartel = c.id;
+  update dw_cartels set hand = null where id = c.id and hand = p;
   if c.boss = p then
     select player into heir from dw_members where cartel = c.id order by given desc, joined limit 1;
     if heir is null then delete from dw_cartels where id = c.id; return; end if;
@@ -360,6 +459,8 @@ begin
   -- a boss who is gone for two weeks loses the chair to whoever gave most
   update dw_cartels c set boss = (select m.player from dw_members m join dw_players p on p.id = m.player where m.cartel = c.id and p.seen > now() - interval '7 days' order by m.given desc limit 1)
     where c.id = (select cartel from dw_members where player = me.id) and (select seen from dw_players where id = c.boss) < now() - interval '14 days';
+  if exists(select 1 from dw_rumbles w join dw_members m on m.cartel in (w.a, w.b) where m.player = me.id and w.state in ('prep', 'fight') and now() >= case w.state when 'prep' then w.fight_at else w.end_at end)
+    and pg_try_advisory_xact_lock(727275) then perform dw_advance((select cartel from dw_members where player = me.id)); end if;
   return jsonb_build_object('social', dw_social(me), 'cartel', dw_home(me), 'cartels', case when p_list then dw_board(me) end,
     'hits', case when p_list then (select coalesce(jsonb_agg(dw_card(me, p) order by z.s desc), '[]') from
       (select target, sum(amount) s from dw_bounties where not closed and at > now() - interval '72 hours' group by target order by 2 desc limit 20) z join dw_players p on p.id = z.target) end,
@@ -458,7 +559,7 @@ begin
   return dw_social(me) || jsonb_build_object('why', why);
 end $$;
 
--- CARTELS from the phone. what: found, join, leave, give, spend, payday, yes, no, kick, door, pass, war, look
+-- CARTELS from the phone. what: found, join, leave, give, look, in, out, blow, war, accept, tribute, spend, payday, yes, no, kick, door, pass, hand
 create or replace function public.dw_gang(p_id uuid, p_secret text, p_what text, p_target text default '', p_x jsonb default '{}', p_code text default '') returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare me dw_players; them dw_players; c dw_cartels; t dw_cartels; m dw_members; why text := ''; v float8 := 0; q float8; n int; fa record; fd record; win boolean; ex float8; gl int; extra jsonb := '{}'; nm text;
@@ -469,6 +570,7 @@ begin
   if jsonb_typeof(coalesce(p_x, '{}')) <> 'object' then p_x := '{}'; end if;
   select * into m from dw_members where player = me.id;
   select * into c from dw_cartels where id = m.cartel for update;
+  if c.id is not null then perform dw_advance(c.id); select * into c from dw_cartels where id = c.id; end if;
   if p_target ~ '^[0-9]{1,15}$' then select * into t from dw_cartels where id = p_target::bigint for update; end if;
   if p_target ~ '^[0-9a-f-]{36}$' then select * into them from dw_players where id = p_target::uuid; end if;
 
@@ -511,31 +613,54 @@ begin
       end if;
     end if;
 
+  elsif p_what in ('in', 'out') then
+    select id into n from dw_rumbles where c.id in (a, b) and state = 'prep' limit 1;
+    if n is null then why := 'wlate'; elsif p_what = 'in' then insert into dw_fighters(rumble, player, cartel) values (n, me.id, c.id) on conflict do nothing;
+    else delete from dw_fighters where rumble = n and player = me.id; end if;
+
+  elsif p_what = 'blow' and not exists(select 1 from dw_ops where player = me.id and code = p_code) then
+    select w.id into n from dw_rumbles w where c.id in (w.a, w.b) and w.state = 'fight' and now() < w.end_at limit 1;
+    select * into fa from dw_fighters f where f.rumble = n and f.player = me.id and f.cartel = c.id;
+    select * into fd from dw_fighters f where f.rumble = n and f.player = them.id and f.cartel <> c.id;
+    if n is null then why := 'wover'; elsif fa.player is null then why := 'wnotin'; elsif fa.left_ < 1 then why := 'wspent'; elsif fd.player is null then why := 'cgone'; elsif fd.down then why := 'wdown';
+    elsif dw_once(me.id, p_code) then
+      ex := fd.hold * 0.88 ^ fd.weak; q := least(0.95, greatest(0.05, fa.atk ^ 2 / (fa.atk ^ 2 + ex ^ 2))); win := random() < q;
+      gl := case when win then fd.val else 0 end;
+      -- a miss still softens him up, and pays 3 points in the split
+      update dw_fighters set left_ = left_ - 1, pts = pts + case when win then fd.val else 3 end where rumble = n and player = me.id;
+      update dw_fighters set down = win, weak = weak + (not win)::int where rumble = n and player = them.id;
+      update dw_rumbles set sa = sa + case when a = c.id then gl else 0 end, sb = sb + case when b = c.id then gl else 0 end where id = n;
+      insert into dw_blows(rumble, who, target, won, pts) values (n, me.id, them.id, win, gl);
+      extra := jsonb_build_object('blow', jsonb_build_object('won', win, 'pts', gl, 'name', them.name, 'ego', them.ego, 'atk', round(fa.atk), 'hold', round(ex), 'after', round(ex * 0.88)));
+      perform dw_advance(c.id);
+    end if;
+
+  -- the boss or his Right Hand
+  elsif p_what in ('war', 'accept', 'tribute') and me.id <> c.boss and me.id is distinct from c.hand then why := 'chand';
   elsif p_what = 'war' then
     if t.id is null then why := 'cgone'; else why := dw_cblock(me, c, t); if why <> '' then why := 'w' || why; end if; end if;
     if why = '' then
-      select * into fa from dw_force(c); select * into fd from dw_force(t);
-      win := random() < (fa.atk + 0.75 * me.power) ^ 3 / ((fa.atk + 0.75 * me.power) ^ 3 + fd.def ^ 3);
-      ex := 1 / (1 + 10 ^ ((t.glory - c.glory) / 400.0)); v := case when win then dw_cloot(c, t) else 0 end;
-      gl := greatest(1, round(40 * case when win then 1 - ex else ex end));
-      n := (select count(*) from dw_members where cartel = c.id);
-      update dw_wars set avenged = true where win and a = t.id and b = c.id and won;
-      insert into dw_wars(a, b, striker, won, loot) values (c.id, t.id, me.id, win, v);
-      if win then -- 70% to the cartel, 15% to whoever led it, 15% shared by the others
-        update dw_cartels set cash = cash + floor(v * case when n > 1 then 0.7 else 0.85 end), glory = glory + gl, wins = wins + 1, shield_until = now() where id = c.id;
-        update dw_cartels set cash = greatest(0, cash - v), glory = greatest(0, glory - gl), losses = losses + 1, shield_until = now() + interval '4 hours' where id = t.id;
-        insert into dw_gifts(giver, taker, kind, x) select me.id, player, case when player = me.id then 'led' else 'spoils' end, floor(case when player = me.id then v * 0.15 else v * 0.15 / (n - 1) end)::bigint::text from dw_members where cartel = c.id;
-        insert into dw_clog(cartel, txt) values (c.id, me.name || ' led a hit on ' || t.name || ' and took ' || dw_short(v)), (t.id, c.name || ' hit us and took ' || dw_short(v));
-      else
-        update dw_cartels set glory = greatest(0, glory - gl), losses = losses + 1, shield_until = now() where id = c.id;
-        update dw_cartels set glory = glory + gl, wins = wins + 1 where id = t.id;
-        insert into dw_clog(cartel, txt) values (c.id, me.name || ' led a hit on ' || t.name || ' and it went wrong'), (t.id, 'We threw ' || c.name || ' out the window');
-      end if;
-      extra := jsonb_build_object('war', jsonb_build_object('won', win, 'loot', v, 'glory', gl, 'name', t.name, 'atk', round(fa.atk + 0.75 * me.power), 'def', round(fd.def)));
+      insert into dw_rumbles(a, b, payback) values (c.id, t.id, dw_cowes(c.id, t.id)) returning id into n;
+      insert into dw_fighters(rumble, player, cartel) values (n, me.id, c.id);
+      update dw_cartels set shield_until = now() where id = c.id;
+      insert into dw_clog(cartel, txt) values (c.id, me.name || ' declared war on ' || t.name), (t.id, c.name || ' declared war on us');
+    end if;
+  elsif p_what in ('accept', 'tribute') then
+    select w.id, w.a into n, gl from dw_rumbles w where w.b = c.id and w.state = 'prep' limit 1;
+    if n is null then why := 'wlate';
+    elsif p_what = 'accept' then update dw_rumbles set accepted = true where id = n; insert into dw_fighters(rumble, player, cartel) values (n, me.id, c.id) on conflict do nothing;
+      insert into dw_clog(cartel, txt) values (c.id, me.name || ' accepted the war'), (gl, c.name || ' accepted. Half as much glory on top');
+    else
+      v := floor(c.cash * 0.05);
+      update dw_cartels set cash = cash - v, shield_until = now() + interval '24 hours' where id = c.id; update dw_cartels set cash = cash + v where id = gl;
+      update dw_rumbles set state = 'off', loot = v, end_at = now() where id = n;
+      insert into dw_clog(cartel, txt) values (c.id, me.name || ' paid ' || dw_short(v) || ' to call off the war'), (gl, c.name || ' paid ' || dw_short(v) || ' to be left alone');
     end if;
 
   -- from here on only the boss
   elsif c.boss <> me.id then why := 'cboss';
+  elsif p_what in ('spend', 'payday') and exists(select 1 from dw_rumbles where c.id in (a, b) and (state = 'fight' or state = 'prep' and p_what = 'payday')) then why := 'cwar'; -- no emptying the vault in the middle of a war
+  elsif p_what = 'hand' then update dw_cartels set hand = case when hand is not distinct from them.id then null else them.id end where id = c.id and exists(select 1 from dw_members where player = them.id and cartel = c.id);
   elsif p_what = 'door' then update dw_cartels set open = not open where id = c.id;
   elsif p_what in ('yes', 'no') then
     if p_what = 'yes' and exists(select 1 from dw_asks where cartel = c.id and player = them.id) then
@@ -546,9 +671,9 @@ begin
     if why <> 'cfull' then delete from dw_asks where cartel = c.id and player = them.id; end if;
   elsif p_what = 'kick' then
     if them.id = me.id then why := 'cboss'; elsif exists(select 1 from dw_members where player = them.id and cartel = c.id) then
-      delete from dw_members where player = them.id; insert into dw_clog(cartel, txt) values (c.id, them.name || ' was shown the door'); end if;
+      perform dw_out(them.id); insert into dw_clog(cartel, txt) values (c.id, them.name || ' was shown the door'); end if;
   elsif p_what = 'pass' then
-    if exists(select 1 from dw_members where player = them.id and cartel = c.id) then update dw_cartels set boss = them.id where id = c.id; insert into dw_clog(cartel, txt) values (c.id, them.name || ' is the new boss'); end if;
+    if exists(select 1 from dw_members where player = them.id and cartel = c.id) then update dw_cartels set boss = them.id, hand = null where id = c.id; insert into dw_clog(cartel, txt) values (c.id, them.name || ' is the new boss'); end if;
   elsif p_what in ('spend', 'payday') and exists(select 1 from dw_ops where player = me.id and code = p_code) then why := '';
   elsif p_what = 'spend' then
     nm := p_x->>'k'; n := greatest(1, least(100, dw_num(p_x, 'n', 100)::int));
@@ -593,10 +718,10 @@ end $$;
 revoke all on function public.dw_hash(text), public.dw_num(jsonb, text, float8), public.dw_text(jsonb, text, int), public.dw_gear(jsonb), public.dw_invite(public.dw_players), public.dw_pals(uuid, uuid), public.dw_social(public.dw_players), public.dw_owes(uuid, uuid),
   public.dw_block(public.dw_players, public.dw_players), public.dw_loot(public.dw_players, public.dw_players),
   public.dw_card(public.dw_players, public.dw_players), public.dw_fight(public.dw_fights, uuid),
-  public.dw_save(uuid, text, jsonb, bigint[]), public.dw_once(uuid, text), public.dw_league(float8), public.dw_cap(public.dw_cartels), public.dw_force(public.dw_cartels), public.dw_cowes(bigint, bigint),
+  public.dw_save(uuid, text, jsonb, bigint[]), public.dw_once(uuid, text), public.dw_league(float8), public.dw_cap(public.dw_cartels), public.dw_force(public.dw_cartels), public.dw_cowes(bigint, bigint), public.dw_busy(bigint), public.dw_rest(bigint), public.dw_lineup(bigint), public.dw_finish(bigint), public.dw_advance(bigint), public.dw_front(public.dw_players, public.dw_cartels),
   public.dw_cblock(public.dw_players, public.dw_cartels, public.dw_cartels), public.dw_cloot(public.dw_cartels, public.dw_cartels), public.dw_gcard(public.dw_players, public.dw_cartels, public.dw_cartels),
   public.dw_people(public.dw_players, bigint), public.dw_home(public.dw_players), public.dw_board(public.dw_players), public.dw_short(float8), public.dw_out(uuid) from public, anon, authenticated;
 revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text), public.dw_gang(uuid, text, text, text, jsonb, text) from public;
 grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text), public.dw_gang(uuid, text, text, text, jsonb, text) to anon, authenticated;
 notify pgrst, 'reload schema';
-select 'Dope Wars is ready, version 28' as result;
+select 'Dope Wars is ready, version 29' as result;

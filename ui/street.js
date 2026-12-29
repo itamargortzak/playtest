@@ -17,8 +17,7 @@ var MAIL={
   done:function(g){return ['brass_knuckles',g.x+' got what you paid for','by '+g.who];},
   refund:function(g){G.cash+=+g.x;return ['money','Nobody took your contract','+'+fmt(+g.x)];},
   payday:function(g){G.cash+=+g.x;return ['money','Payday from '+g.who,'+'+fmt(+g.x)];},
-  led:function(g){G.cash+=+g.x;grantBaseInfluence(5);gainXP(Math.round(0.03*dayXP(G.level)));return ['money','Your cut for leading the hit','+'+fmt(+g.x)];},
-  spoils:function(g){G.cash+=+g.x;grantBaseInfluence(2);gainXP(Math.round(0.01*dayXP(G.level)));return ['money',g.who+' led a cartel hit','+'+fmt(+g.x)];},
+  spoils:function(g){G.cash+=+g.x;grantBaseInfluence(5);gainXP(Math.round(0.03*dayXP(G.level)));return ['money','Your cut of the war','+'+fmt(+g.x)];},
   help:function(g){if(g.x==='thug'){if(G.crew<crewCap()){G.crew++;G.crewRoster.thug=(G.crewRoster.thug||0)+1;}else G.cash+=500;return ['thug',g.who+' sent you a man','+1 crew'];}
     var it=ITEMS.find(function(i){return i.id===g.x;});if(!it)return ['money',g.who+' tried to help',''];G.inv[g.x]=(G.inv[g.x]||0)+1;return [g.x,g.who+' came through','+1 '+it.name];}};
 function openMail(d){
@@ -59,7 +58,7 @@ function wantedBlock(){
   if(me)h+='<div class="note bad1">Somebody put '+fmt(me)+' on your head. Sleep in armor.</div>';
   if(!l.length)return h+'<div class="note">No contracts right now. Open anybody\'s profile to put money on his head.</div>';
   return h+'<div class="wanted">'+l.map(function(p){var mine=(NET.social&&NET.social.myhits||[]).filter(function(x){return x.target===p.id;}).reduce(function(a,x){return a+x.amount;},0),pay=p.bounty-mine;
-    return '<div class="want" id="w-'+p.id+'"><div class="egof" onclick="openProfile(\''+p.id+'\')">'+egoArt(faceOf(p))+'</div><b>'+p.name+'</b><strong>'+bigCash(p.bounty)+'</strong>'+versus('power',totalPower(),'defense',p.defense,'Him','',1)+
+    return '<div class="want" id="w-'+p.id+'"><div class="egof" onclick="openProfile(\''+p.id+'\')">'+egoArt(faceOf(p))+'</div><b>'+p.name+'</b><strong>'+bigCash(p.bounty)+'</strong>'+versus('power',totalPower(),'defense',p.defense,'Them','',1)+
       (p.block?'<small>'+WHY[p.block]+'</small>':pay>0?'<button class="btn sm d" onclick="attackPlayer(\''+p.id+'\')">Take the job</button>':'<small>Your own contract</small>')+'</div>';}).join('')+'</div>';}
 var _gX=guides;guides=function(){var g=_gX();if(tutShow())return g;var S=NET.social,up=[];
   if(S&&S.help&&S.help.length&&S.helpleft)up.push({tab:'crew',text:S.help[0].who+' needs '+favorName(S.help[0].item,1)+'. Help out',loud:true,find:function(){return document.querySelector('#help-'+S.help[0].id+' .btn');}});
