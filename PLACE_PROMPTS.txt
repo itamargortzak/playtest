@@ -85,7 +85,7 @@ BOTTOM: Valencia bullring, truck yard, yellow lamp
 9. New dope and the Fixer
 ================================================
 
-1024x1024, 2x2 grid, thin dark green dividers. Real macro photos of glossy objects floating in a pure black void, high contrast, soft neon green light on the edges, slight 3/4 angle. One object per cell, centered. No surface, no table, no drawn outlines, no illustration, no text.
+1024x1024 game inventory sprite sheet, 2x2 grid, thin dark green dividers. Each sprite: one glossy, realistic object floating on pure black, high contrast, soft neon green edge glow, slight 3/4 angle, centered. No surface, no table, no drawn outlines, no text.
 1. three magic mushrooms
 2. heap of hot-pink powder
 3. one white bar pill, grooved
@@ -96,7 +96,7 @@ BOTTOM: Valencia bullring, truck yard, yellow lamp
 10. Cartel emblems
 ================================================
 
-1024x1024, 3x3 grid, thin green dividers. Cartel emblems, aged gold and black steel, engraved, real macro photo, floating in pure black, high contrast, soft green edge light. Bold, centered. No surface, no drawn outlines, no text, no people.
+1024x1024 game sprite sheet, 3x3 grid, thin green dividers. Each sprite: a cartel emblem in aged gold and black steel, engraved, realistic, floating on pure black, high contrast, soft green edge glow, centered. No surface, no drawn outlines, no text, no people.
 1. crowned skull
 2. coiled cobra
 3. scorpion
