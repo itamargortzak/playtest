@@ -234,15 +234,19 @@ language sql stable set search_path = public, pg_temp as $$
     when them.shield_until > now() then 'shield'
     else '' end $$;
 
+-- What a robber has to beat: your armor, and your name. The more influence you have, the more people look out for you.
+create or replace function public.dw_guard(p public.dw_players) returns float8 language sql immutable set search_path = public, pg_temp as
+$$ select p.defense + greatest(0, p.influence)::float8 ^ 1.5 / 95 $$;
+
 create or replace function public.dw_loot(me public.dw_players, them public.dw_players) returns float8
 language sql stable set search_path = public, pg_temp as
-$$ select floor(least(0.10 * them.cash, 2000.0 * me.level * me.level) * case when dw_owes(me.id, them.id) then 2 else 1 end) $$;
+$$ select floor(least(0.10 * them.cash, greatest(2000.0 * me.level ^ 2, 75 * least(me.level, them.level + 3, 60)::float8 ^ 3.3)) * case when dw_owes(me.id, them.id) then 2 else 1 end) $$;
 
 create or replace function public.dw_card(me public.dw_players, p public.dw_players) returns jsonb
 language sql stable set search_path = public, pg_temp as $$
   select jsonb_build_object('id', p.id, 'name', p.name, 'title', p.title, 'cartel', coalesce((select c.name from dw_cartels c join dw_members m on m.cartel = c.id where m.player = p.id), ''), 'cid', (select m.cartel from dw_members m where m.player = p.id), 'level', p.level,
     'bounty', (select coalesce(sum(b.amount), 0) from dw_bounties b where b.target = p.id and not b.closed and b.at > now() - interval '72 hours'),
-    'power', p.power, 'defense', p.defense, 'influence', p.influence, 'crew', p.crew, 'bosses', p.bosses,
+    'power', p.power, 'defense', p.defense, 'guard', round(dw_guard(p)), 'influence', p.influence, 'crew', p.crew, 'bosses', p.bosses,
     'ego', p.ego, 'money', greatest(p.cash, p.money - greatest(0, (select coalesce(sum(f.loot), 0) from dw_fights f where f.defender = p.id and f.won and not f.defender_seen))), 'wins', p.wins, 'losses', p.losses, 'robbed', p.robbed, 'score', round(p.score),
     'ago', round(extract(epoch from now() - p.seen)), 'block', dw_block(me, p), 'owes', dw_owes(me.id, p.id), 'loot', dw_loot(me, p)) $$;
 
@@ -543,7 +547,7 @@ begin
   if why <> '' then return jsonb_build_object('block', why); end if;
   rev := dw_owes(me.id, them.id);
   take := dw_loot(me, them);
-  hit := random() < me.power ^ 3 / (me.power ^ 3 + them.defense ^ 3);
+  hit := random() < me.power ^ 3 / (me.power ^ 3 + dw_guard(them) ^ 3);
   if not hit then take := 0; end if;
   insert into dw_fights(attacker, defender, won, loot, revenge) values (me.id, them.id, hit, take, rev) returning * into f;
   update dw_players set shield_until = now(), wins = wins + hit::int, losses = losses + (not hit)::int where id = me.id;
@@ -806,8 +810,8 @@ revoke all on function public.dw_hash(text), public.dw_num(jsonb, text, float8),
   public.dw_card(public.dw_players, public.dw_players), public.dw_fight(public.dw_fights, uuid),
   public.dw_save(uuid, text, jsonb, bigint[]), public.dw_once(uuid, text), public.dw_league(float8), public.dw_cap(public.dw_cartels), public.dw_force(public.dw_cartels), public.dw_cowes(bigint, bigint), public.dw_busy(bigint), public.dw_rest(bigint), public.dw_lineup(bigint), public.dw_finish(bigint), public.dw_advance(bigint), public.dw_front(public.dw_players, public.dw_cartels),
   public.dw_cblock(public.dw_players, public.dw_cartels, public.dw_cartels), public.dw_cloot(public.dw_cartels, public.dw_cartels), public.dw_gcard(public.dw_players, public.dw_cartels, public.dw_cartels),
-  public.dw_people(public.dw_players, bigint), public.dw_home(public.dw_players), public.dw_board(public.dw_players), public.dw_map(), public.dw_crowd(), public.dw_short(float8), public.dw_out(uuid) from public, anon, authenticated;
+  public.dw_people(public.dw_players, bigint), public.dw_home(public.dw_players), public.dw_guard(public.dw_players), public.dw_board(public.dw_players), public.dw_map(), public.dw_crowd(), public.dw_short(float8), public.dw_out(uuid) from public, anon, authenticated;
 revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text), public.dw_gang(uuid, text, text, text, jsonb, text) from public;
 grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text), public.dw_gang(uuid, text, text, text, jsonb, text) to anon, authenticated;
 notify pgrst, 'reload schema';
-select 'Dope Wars is ready, version 35' as result;
+select 'Dope Wars is ready, version 38' as result;

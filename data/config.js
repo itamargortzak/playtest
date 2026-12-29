@@ -210,30 +210,30 @@ var MISSIONS = [
   {id:'m50', name:'First Toke',         desc:'Build your first Weed Grow-Op.',                                      type:'facilityTier', facility:'fac_weed',    minLevel:1,  reward:{cash:1000,    xp:200,    item:'weed_pipe'},        diff:'Starter'},
   {id:'m51', name:'Big Boy Bud',        desc:'Reach 2nd tier (Backyard Patch) on the Weed Grow-Op.',                type:'facilityTier', facility:'fac_weed',    minLevel:4,  reward:{cash:5000,    xp:1000,   item:'weed_nug'},         diff:'Easy'},
   {id:'m52', name:'Cup Day',            desc:'Reach 3rd tier (Dummy Apartment) on the Weed Grow-Op.',               type:'facilityTier', facility:'fac_weed',    minLevel:7,  reward:{cash:25000,   xp:5000,   item:'weed_cup'},         diff:'Medium'},
-  {id:'m53', name:'Snoop Approved',     desc:'Reach 4th tier (Concealed Field) on the Weed Grow-Op.',               type:'facilityTier', facility:'fac_weed',    minLevel:10, reward:{cash:100000,  xp:25000,  item:'weed_blunt'},       diff:'Hard'},
+  {id:'m53', name:'Uncle Smoke Approved',     desc:'Reach 4th tier (Concealed Field) on the Weed Grow-Op.',               type:'facilityTier', facility:'fac_weed',    minLevel:10, reward:{cash:100000,  xp:25000,  item:'weed_blunt'},       diff:'Hard'},
   // ACID
   {id:'m54', name:'Mind Expanded',      desc:'Build your first Acid Cookhouse.',                                    type:'facilityTier', facility:'fac_acid',    minLevel:1,  reward:{cash:2000,    xp:400,    item:'acid_tape'},        diff:'Starter'},
   {id:'m55', name:'Bicycle Day',        desc:'Reach 2nd tier (Garage Lab) on the Acid Cookhouse.',                  type:'facilityTier', facility:'fac_acid',    minLevel:4,  reward:{cash:10000,   xp:2000,   item:'acid_poster'},      diff:'Easy'},
-  {id:'m56', name:'Owsley\'s Heir',     desc:'Reach 3rd tier (Warehouse Cookhouse) on the Acid Cookhouse.',         type:'facilityTier', facility:'fac_acid',    minLevel:7,  reward:{cash:50000,   xp:10000,  item:'acid_notebook'},    diff:'Medium'},
+  {id:'m56', name:'Professor O\'s Heir',     desc:'Reach 3rd tier (Warehouse Cookhouse) on the Acid Cookhouse.',         type:'facilityTier', facility:'fac_acid',    minLevel:7,  reward:{cash:50000,   xp:10000,  item:'acid_notebook'},    diff:'Medium'},
   {id:'m57', name:'Wonderland Wall',    desc:'Reach 4th tier (Underground Lab) on the Acid Cookhouse.',             type:'facilityTier', facility:'fac_acid',    minLevel:10, reward:{cash:200000,  xp:50000,  item:'acid_mural'},       diff:'Hard'},
   // SPEED
   {id:'m58', name:'Bowl Cooker',        desc:'Build your first Speed Lab.',                                         type:'facilityTier', facility:'fac_speed',   minLevel:1,  reward:{cash:3000,    xp:600,    item:'speed_bowl'},       diff:'Starter'},
   {id:'m59', name:'Snack Run',          desc:'Reach 2nd tier (Trailer Lab) on the Speed Lab.',                      type:'facilityTier', facility:'fac_speed',   minLevel:4,  reward:{cash:15000,   xp:3000,   item:'speed_funions'},    diff:'Easy'},
-  {id:'m60', name:'Heisenberg Honor',   desc:'Reach 3rd tier (Industrial Park Lab) on the Speed Lab.',              type:'facilityTier', facility:'fac_speed',   minLevel:7,  reward:{cash:75000,   xp:15000,  item:'speed_hat'},        diff:'Medium'},
+  {id:'m60', name:'The Chemist\'s Honor',   desc:'Reach 3rd tier (Industrial Park Lab) on the Speed Lab.',              type:'facilityTier', facility:'fac_speed',   minLevel:7,  reward:{cash:75000,   xp:15000,  item:'speed_hat'},        diff:'Medium'},
   {id:'m61', name:'Pure Blue Maker',    desc:'Reach 4th tier (Mountain Compound) on the Speed Lab.',                type:'facilityTier', facility:'fac_speed',   minLevel:10, reward:{cash:300000,  xp:75000,  item:'speed_crystal'},    diff:'Hard'},
   // E/X
   {id:'m62', name:'Pacifier Memories', desc:'Build your first E / X Pill Mill.',                                    type:'facilityTier', facility:'fac_x',       minLevel:1,  reward:{cash:5000,    xp:1000,   item:'x_pacifier'},       diff:'Starter'},
   {id:'m63', name:'Stamp of Fame',      desc:'Reach 2nd tier (Club Backroom) on the E / X Pill Mill.',              type:'facilityTier', facility:'fac_x',       minLevel:4,  reward:{cash:25000,   xp:5000,   item:'x_die'},            diff:'Easy'},
-  {id:'m64', name:'Berghain VIP',       desc:'Reach 3rd tier (Boutique Pill Mill) on the E / X Pill Mill.',         type:'facilityTier', facility:'fac_x',       minLevel:7,  reward:{cash:125000,  xp:25000,  item:'x_stamp'},          diff:'Medium'},
+  {id:'m64', name:'Bunker Club VIP',       desc:'Reach 3rd tier (Boutique Pill Mill) on the E / X Pill Mill.',         type:'facilityTier', facility:'fac_x',       minLevel:7,  reward:{cash:125000,  xp:25000,  item:'x_stamp'},          diff:'Medium'},
   {id:'m65', name:'Designer Hit',       desc:'Reach 4th tier (Pharma-Grade Plant) on the E / X Pill Mill.',         type:'facilityTier', facility:'fac_x',       minLevel:10, reward:{cash:500000,  xp:125000, item:'x_blister'},        diff:'Hard'},
   // OPIUM
   {id:'m66', name:'Ancient Smoke',      desc:'Build your first Opium Refinery.',                                    type:'facilityTier', facility:'fac_opium',   minLevel:1,  reward:{cash:8000,    xp:1600,   item:'opium_pipe'},       diff:'Starter'},
-  {id:'m67', name:'Triad Tea',          desc:'Reach 2nd tier (Hill Tribe Field) on the Opium Refinery.',            type:'facilityTier', facility:'fac_opium',   minLevel:4,  reward:{cash:40000,   xp:8000,   item:'opium_teaset'},     diff:'Easy'},
+  {id:'m67', name:'Hilltop Tea',          desc:'Reach 2nd tier (Hill Tribe Field) on the Opium Refinery.',            type:'facilityTier', facility:'fac_opium',   minLevel:4,  reward:{cash:40000,   xp:8000,   item:'opium_teaset'},     diff:'Easy'},
   {id:'m68', name:'Hill King',          desc:'Reach 3rd tier (Hidden Valley Plantation) on the Opium Refinery.',    type:'facilityTier', facility:'fac_opium',   minLevel:7,  reward:{cash:200000,  xp:40000,  item:'opium_headdress'},  diff:'Medium'},
   {id:'m69', name:'Pharaoh\'s Stash', desc:'Reach 4th tier (Cartel Refinery) on the Opium Refinery.',               type:'facilityTier', facility:'fac_opium',   minLevel:10, reward:{cash:800000,  xp:200000, item:'opium_jar'},        diff:'Hard'},
   // COCAINE
   {id:'m70', name:'Decorated Spoon',    desc:'Build your first Coca Refinery.',                                     type:'facilityTier', facility:'fac_cocaine', minLevel:1,  reward:{cash:15000,   xp:3000,   item:'cocaine_spoon'},    diff:'Starter'},
-  {id:'m71', name:'Pablo\'s Approval', desc:'Reach 2nd tier (Riverbank Camp) on the Coca Refinery.',                type:'facilityTier', facility:'fac_cocaine', minLevel:4,  reward:{cash:75000,   xp:15000,  item:'cocaine_card'},     diff:'Easy'},
+  {id:'m71', name:'Paquito\'s Approval', desc:'Reach 2nd tier (Riverbank Camp) on the Coca Refinery.',                type:'facilityTier', facility:'fac_cocaine', minLevel:4,  reward:{cash:75000,   xp:15000,  item:'cocaine_card'},     diff:'Easy'},
   {id:'m72', name:'Hippo Hunter',       desc:'Reach 3rd tier (Coastal Lab) on the Coca Refinery.',                  type:'facilityTier', facility:'fac_cocaine', minLevel:7,  reward:{cash:375000,  xp:75000,  item:'cocaine_tusk'},     diff:'Medium'},
   {id:'m73', name:'King of the Cartel', desc:'Reach 4th tier (Cartel Mega-Lab) on the Coca Refinery.',              type:'facilityTier', facility:'fac_cocaine', minLevel:10, reward:{cash:1500000, xp:375000, item:'cocaine_crown'},    diff:'Legend'},
   // ── PROJECT-TIER ACHIEVEMENTS ── 15 missions, one per project tier
@@ -308,13 +308,13 @@ var SPECIAL_ITEMS = {
   //     (cap = 1 + floor(influence/300)), so each trophy directly helps field
   //     the larger crew the NEXT syndicate requires — chaining the fights together.
   //   • None is strong enough to trivialize later content; biggest weapon trophy
-  //     (Zetas Skull, atk 1000) is one elite weapon against a 34,000 defense.
-  commission_ring: {name:'Commission Pinky Ring',  cat:'special',atk:150, def:150, inf:500, desc:'Pried from the cold hand of a made man. In this city, it means every door opens and no one asks questions.', icon:'commission_ring'},
-  yakuza_tanto:    {name:'Oyabun\'s Tant\u014d',    cat:'weapon', atk:600, def:120, inf:600, desc:'The ceremonial blade of a fallen Yakuza boss. Folded steel, centuries of fear. Carrying it is a declaration.', icon:'yakuza_tanto'},
-  mocro_crown:     {name:'Mocro Crown',            cat:'special',atk:250, def:300, inf:700, desc:'A diamond-set medallion taken off the Amsterdam kingpin himself. The streets answer to whoever wears it.', icon:'mocro_crown'},
-  brotherhood_scarab:{name:'Scarab of the Brotherhood',cat:'special',atk:200, def:450, inf:800, desc:'An ancient amulet the old families believed made its bearer untouchable. You took it. Maybe they were right.', icon:'brotherhood_scarab'},
-  dcompany_ledger: {name:'D-Company Ledger',       cat:'special',atk:300, def:350, inf:950, desc:'Every name, every debt, every secret of Dawood\'s network. Pure leverage. Pure power.', icon:'dcompany_ledger'},
-  zetas_skull:     {name:'Plated Zetas Skull',     cat:'weapon', atk:1000, def:400, inf:1000, desc:'The gold-plated trophy of a cartel commander who ran out of enemies to make. Now it runs out of you.', icon:'zetas_skull'},
+  //     (Vatos Skull, atk 1000) is one elite weapon against a 34,000 defense.
+  commission_ring: {name:'Committee Pinky Ring',  cat:'special',atk:150, def:150, inf:500, desc:'Pried from the cold hand of a made man. In this city, it means every door opens and no one asks questions.', icon:'commission_ring'},
+  yakuza_tanto:    {name:'Oyabun\'s Tant\u014d',    cat:'weapon', atk:600, def:120, inf:600, desc:'The ceremonial blade of a fallen Kazuya boss. Folded steel, centuries of fear. Carrying it is a declaration.', icon:'yakuza_tanto'},
+  mocro_crown:     {name:'Macro Crown',            cat:'special',atk:250, def:300, inf:700, desc:'A diamond-set medallion taken off the Amsterdam kingpin himself. The streets answer to whoever wears it.', icon:'mocro_crown'},
+  brotherhood_scarab:{name:'Scarab of the Neighborhood',cat:'special',atk:200, def:450, inf:800, desc:'An ancient amulet the old families believed made its bearer untouchable. You took it. Maybe they were right.', icon:'brotherhood_scarab'},
+  dcompany_ledger: {name:'C-Platoon Ledger',       cat:'special',atk:300, def:350, inf:950, desc:'Every name, every debt, every secret of Colonel Dada\'s network. Pure leverage. Pure power.', icon:'dcompany_ledger'},
+  zetas_skull:     {name:'Plated Vatos Skull',     cat:'weapon', atk:1000, def:400, inf:1000, desc:'The gold-plated trophy of a cartel commander who ran out of enemies to make. Now it runs out of you.', icon:'zetas_skull'},
   // ── ADDITIONAL JOB TROPHIES ── 10 new one-of-a-kind trophies dropped by the
   // new j30-j49 jobs. Inf curve climbs 55 → 1200 across early-mid (lvl 3-12),
   // mid-late (lvl 14-19), late (lvl 30, 38). Icon ids match trophy ids; sprite
@@ -338,10 +338,10 @@ var SPECIAL_ITEMS = {
   weed_pipe:        {name:'Crooked Garden Gnome',     cat:'special', atk:0, def:0, inf:2,   desc:'A chipped ceramic gnome with a faded happy face, dirt-caked from the closet. The plant\'s silent witness.', icon:'weed_pipe'},
   weed_nug:         {name:'Fat Nug',                  cat:'special', atk:0, def:0, inf:5,   desc:'A trophy-grade marijuana bud sealed in a glass case. The kind you don\'t smoke.',                          icon:'weed_nug'},
   weed_cup:         {name:'Cannabis Cup Trophy',      cat:'special', atk:0, def:0, inf:12,  desc:'A gold plastic award from the High Times Cannabis Cup. Worth less than the entry fee. Pure flex.',         icon:'weed_cup'},
-  weed_blunt:       {name:'Snoop\'s Signed Blunt',    cat:'special', atk:0, def:0, inf:25,  desc:'A perfectly rolled blunt, sealed in plastic, autographed by the Doggfather himself.',                       icon:'weed_blunt'},
+  weed_blunt:       {name:'Uncle Smoke\'s Signed Blunt',    cat:'special', atk:0, def:0, inf:25,  desc:'A perfectly rolled blunt, sealed in plastic, autographed by the Doggfather himself.',                       icon:'weed_blunt'},
   acid_tape:        {name:'Grateful Dead Bootleg',    cat:'special', atk:0, def:0, inf:3,   desc:'A faded cassette of a 1977 Cornell show. Carry it and people assume you\'re deep.',                        icon:'acid_tape'},
   acid_poster:      {name:'Hofmann Bicycle Poster',   cat:'special', atk:0, def:0, inf:8,   desc:'A vintage signed print commemorating the first acid trip. Hangs above the lab bench.',                     icon:'acid_poster'},
-  acid_notebook:    {name:'Owsley\'s Notebook Page',  cat:'special', atk:0, def:0, inf:18,  desc:'One torn page from THE Bear\'s chemistry journals. Half a mansion to the right collector.',               icon:'acid_notebook'},
+  acid_notebook:    {name:'Professor O\'s Notebook Page',  cat:'special', atk:0, def:0, inf:18,  desc:'One torn page from THE Bear\'s chemistry journals. Half a mansion to the right collector.',               icon:'acid_notebook'},
   acid_mural:       {name:'Framed Blotter-Art Mural', cat:'special', atk:0, def:0, inf:40,  desc:'A wall-mounted display of vintage Wonderland-themed LSD blotter sheets, museum-framed.',                  icon:'acid_mural'},
   speed_bowl:       {name:'Cracked Lab Beaker',       cat:'special', atk:0, def:0, inf:5,   desc:'Your first chemistry vessel. Crazed glass, scorched at the rim, mostly held together by prayer and tape.',  icon:'speed_bowl'},
   speed_funions:    {name:'Family-Size Bag of Funions',cat:'special',atk:0, def:0, inf:12,  desc:'Sealed party-size bag, never opened. A monument to the snack of the meth-fueled.',                          icon:'speed_funions'},
@@ -349,15 +349,15 @@ var SPECIAL_ITEMS = {
   speed_crystal:    {name:'Blue Crystal Award',       cat:'special', atk:0, def:0, inf:60,  desc:'A sculpted royal-blue crystal trophy from a fake industrial-conference award. The brand made flesh.',       icon:'speed_crystal'},
   x_pacifier:       {name:'Bitten Plastic Pacifier',  cat:'special', atk:0, def:0, inf:8,   desc:'Deep teeth marks on a hot-pink rubber pacifier. Worn around the neck. Mandatory.',                          icon:'x_pacifier'},
   x_die:            {name:'Engraved Pill-Press Die',  cat:'special', atk:0, def:0, inf:20,  desc:'A custom-machined steel stamper bearing your logo. Every brand starts here.',                              icon:'x_die'},
-  x_stamp:          {name:'Berghain VIP Stamp',       cat:'special', atk:0, def:0, inf:48,  desc:'A black hand-stamp preserved on a glass coaster. The Berlin door said yes.',                               icon:'x_stamp'},
+  x_stamp:          {name:'Bunker Club VIP Stamp',       cat:'special', atk:0, def:0, inf:48,  desc:'A black hand-stamp preserved on a glass coaster. The Berlin door said yes.',                               icon:'x_stamp'},
   x_blister:        {name:'Designer Pill Blister',    cat:'special', atk:0, def:0, inf:100, desc:'A pristine pharma-grade blister pack of branded MDMA. Indistinguishable from real medicine.',              icon:'x_blister'},
   opium_pipe:       {name:'Antique Bamboo Opium Pipe',cat:'special', atk:0, def:0, inf:12,  desc:'A century-old Chinese opium pipe with a carved ivory mouthpiece. Sacred craft.',                          icon:'opium_pipe'},
-  opium_teaset:     {name:'Triad Ceremonial Tea Set', cat:'special', atk:0, def:0, inf:30,  desc:'A black-lacquered tea set, slightly stained. Reserved for sealing bloody bargains.',                       icon:'opium_teaset'},
+  opium_teaset:     {name:'Hilltop Ceremonial Tea Set', cat:'special', atk:0, def:0, inf:30,  desc:'A black-lacquered tea set, slightly stained. Reserved for sealing bloody bargains.',                       icon:'opium_teaset'},
   opium_headdress:  {name:'Hill-Tribe Headdress',     cat:'special', atk:0, def:0, inf:72,  desc:'A woven crown with gold coin trim, gifted by a poppy-village elder. Implies tribute — demands it.',      icon:'opium_headdress'},
   opium_jar:        {name:'Pharaoh\'s Resin Jar',     cat:'special', atk:0, def:0, inf:150, desc:'A sealed clay jar of "authentic" Egyptian opium resin, three thousand years old. Probably.',              icon:'opium_jar'},
   cocaine_spoon:    {name:'Decorated Cocaine Spoon',  cat:'special', atk:0, def:0, inf:20,  desc:'A gold-plated coke spoon set with a single diamond. Hangs on a chain. Pure flex.',                         icon:'cocaine_spoon'},
-  cocaine_card:     {name:'Pablo\'s Calling Card',    cat:'special', atk:0, def:0, inf:50,  desc:'An embossed business card from a dead legend. Old men still hold their breath when you show it.',         icon:'cocaine_card'},
-  cocaine_tusk:     {name:'Cocaine-Hippo Tusk',       cat:'special', atk:0, def:0, inf:120, desc:'An ivory tusk from one of Pablo\'s escaped hippos. Allegedly. The legend persists.',                      icon:'cocaine_tusk'},
+  cocaine_card:     {name:'Paquito\'s Calling Card',    cat:'special', atk:0, def:0, inf:50,  desc:'An embossed business card from a dead legend. Old men still hold their breath when you show it.',         icon:'cocaine_card'},
+  cocaine_tusk:     {name:'Cocaine-Hippo Tusk',       cat:'special', atk:0, def:0, inf:120, desc:'An ivory tusk from one of Paquito\'s escaped hippos. Allegedly. The legend persists.',                      icon:'cocaine_tusk'},
   cocaine_crown:    {name:'El Patrón\'s Gold Crown',cat:'special',atk:0, def:0, inf:250, desc:'A jewelled crown forged from cartel gold. The cocaine king\'s last possession before the bullets came.', icon:'cocaine_crown'},
   // ── PROJECT-MISSION TROPHIES ── 15 one-of-a-kind accessories, one per
   // project tier (5 projects × 3 tiers). Awarded by missions m100-m114 when
@@ -412,41 +412,41 @@ var SPECIAL_ITEMS = {
 //   country to create a difficulty curve (USA easiest → Venezuela hardest).
 // ═══════════════════════════════════════════════════════════════════
 var RIVAL_FIGHTS = {
-  usa: { faction:'The Commission', trophy:'commission_ring',
+  usa: { faction:'The Committee', trophy:'commission_ring',
     stages:[
-      {tier:'dealers', enemyCrew:12, reqCrew:4,   name:'Commission Street Crews', scene:'rf_usa_1', power:400,   def:300,   reward:{cash:4000,   xp:1500,  inf:10},  story:'Corner crews run the Commission\'s day-to-day. Hit them and the Five Families notice.'},
-      {tier:'suppliers', enemyCrew:40, reqCrew:18, name:'Commission Suppliers',    scene:'rf_usa_2', power:2500,  def:2000,  reward:{cash:20000,  xp:5000,  inf:25},  story:'Warehouses, union muscle, dirty longshoremen — they move the weight. Cut the supply.'},
+      {tier:'dealers', enemyCrew:12, reqCrew:4,   name:'Committee Street Crews', scene:'rf_usa_1', power:400,   def:300,   reward:{cash:4000,   xp:1500,  inf:10},  story:'Corner crews run the Committee\'s day-to-day. Hit them and the Six Families notice.'},
+      {tier:'suppliers', enemyCrew:40, reqCrew:18, name:'Committee Suppliers',    scene:'rf_usa_2', power:2500,  def:2000,  reward:{cash:20000,  xp:5000,  inf:25},  story:'Warehouses, union muscle, dirty longshoremen — they move the weight. Cut the supply.'},
       {tier:'boss', enemyCrew:150, reqCrew:90,      name:'Tony Calabrese',          scene:'rf_usa_3', power:14000, def:11000, reward:{cash:1500000,xp:185000,inf:200}, story:'Tony Calabrese doesn\'t take meetings — he takes contracts. A small army of made men behind bulletproof glass.'}
     ]},
-  japan: { faction:'Yakuza', trophy:'yakuza_tanto',
+  japan: { faction:'Kazuya', trophy:'yakuza_tanto',
     stages:[
-      {tier:'dealers', enemyCrew:15, reqCrew:5,   name:'Yakuza Foot Soldiers',    scene:'rf_japan_1', power:700,   def:550,   reward:{cash:5000,   xp:2200,  inf:12},  story:'Tokyo kobun work the night — disciplined, polite, lethal. They test you first.'},
-      {tier:'suppliers', enemyCrew:55, reqCrew:24, name:'Yakuza Lieutenants',      scene:'rf_japan_2', power:3500,  def:2900,  reward:{cash:26000,  xp:7000,  inf:35},  story:'Shateigashira control product through Osaka\'s ports. Breaking it draws the Oyabun out.'},
-      {tier:'boss', enemyCrew:170, reqCrew:100,      name:'The Oyabun',              scene:'rf_japan_3', power:18000, def:14500, reward:{cash:2000000,xp:230000,inf:240}, story:'The Yamaguchi-gumi Oyabun has never been touched. His personal guard is ex-military — calm and merciless.'}
+      {tier:'dealers', enemyCrew:15, reqCrew:5,   name:'Kazuya Foot Soldiers',    scene:'rf_japan_1', power:700,   def:550,   reward:{cash:5000,   xp:2200,  inf:12},  story:'Tokyo kobun work the night — disciplined, polite, lethal. They test you first.'},
+      {tier:'suppliers', enemyCrew:55, reqCrew:24, name:'Kazuya Lieutenants',      scene:'rf_japan_2', power:3500,  def:2900,  reward:{cash:26000,  xp:7000,  inf:35},  story:'Shateigashira control product through Osaka\'s ports. Breaking it draws the Oyabun out.'},
+      {tier:'boss', enemyCrew:170, reqCrew:100,      name:'The Oyabun',              scene:'rf_japan_3', power:18000, def:14500, reward:{cash:2000000,xp:230000,inf:240}, story:'The Kazuya-kai Oyabun has never been touched. His personal guard is ex-military — calm and merciless.'}
     ]},
-  netherlands: { faction:'Mocro Maffia', trophy:'mocro_crown',
+  netherlands: { faction:'Macro Maffia', trophy:'mocro_crown',
     stages:[
-      {tier:'dealers', enemyCrew:18, reqCrew:7,   name:'Mocro Runners',           scene:'rf_neth_1', power:1000,  def:800,   reward:{cash:7000,   xp:2800,  inf:15},  story:'Mocro runners own the Amsterdam canals — young, fast, fearless. They tagged your corner.'},
-      {tier:'suppliers', enemyCrew:70, reqCrew:32, name:'Mocro Maffia Cell',       scene:'rf_neth_2', power:5000,  def:4200,  reward:{cash:35000,  xp:10000, inf:50},  story:'The cell that maps networks before it strikes has finished mapping yours. Hit them first.'},
+      {tier:'dealers', enemyCrew:18, reqCrew:7,   name:'Macro Runners',           scene:'rf_neth_1', power:1000,  def:800,   reward:{cash:7000,   xp:2800,  inf:15},  story:'Macro runners own the Amsterdam canals — young, fast, fearless. They tagged your corner.'},
+      {tier:'suppliers', enemyCrew:70, reqCrew:32, name:'Macro Maffia Cell',       scene:'rf_neth_2', power:5000,  def:4200,  reward:{cash:35000,  xp:10000, inf:50},  story:'The cell that maps networks before it strikes has finished mapping yours. Hit them first.'},
       {tier:'boss', enemyCrew:190, reqCrew:115,      name:'The Amsterdam Kingpin',   scene:'rf_neth_3', power:23000, def:18000, reward:{cash:2500000,xp:290000,inf:290}, story:'He built an empire on one rule: nobody operates without his blessing. His hit squad is already moving.'}
     ]},
-  egypt: { faction:'The Brotherhood', trophy:'brotherhood_scarab',
+  egypt: { faction:'The Neighborhood', trophy:'brotherhood_scarab',
     stages:[
-      {tier:'dealers', enemyCrew:22, reqCrew:9,   name:'Bazaar Enforcers',        scene:'rf_egypt_1', power:1400,  def:1100,  reward:{cash:9000,   xp:3400,  inf:20},  story:'The Brotherhood\'s eyes are everywhere in Cairo. The river that runs too loud attracts the crocodile.'},
-      {tier:'suppliers', enemyCrew:90, reqCrew:42, name:'Brotherhood Smugglers',   scene:'rf_egypt_2', power:6500,  def:5500,  reward:{cash:46000,  xp:13000, inf:60},  story:'Old families control the smuggling routes from port to desert. Sever them and the elders convene.'},
+      {tier:'dealers', enemyCrew:22, reqCrew:9,   name:'Bazaar Enforcers',        scene:'rf_egypt_1', power:1400,  def:1100,  reward:{cash:9000,   xp:3400,  inf:20},  story:'The Neighborhood\'s eyes are everywhere in Cairo. The river that runs too loud attracts the crocodile.'},
+      {tier:'suppliers', enemyCrew:90, reqCrew:42, name:'Neighborhood Smugglers',   scene:'rf_egypt_2', power:6500,  def:5500,  reward:{cash:46000,  xp:13000, inf:60},  story:'Old families control the smuggling routes from port to desert. Sever them and the elders convene.'},
       {tier:'boss', enemyCrew:210, reqCrew:130,      name:'The Accountant',          scene:'rf_egypt_3', power:27000, def:21500, reward:{cash:3500000,xp:400000,inf:360}, story:'The Accountant settles debts precisely. Loyal men, generations served. He has never failed to collect.'}
     ]},
-  india: { faction:'D-Company', trophy:'dcompany_ledger',
+  india: { faction:'C-Platoon', trophy:'dcompany_ledger',
     stages:[
-      {tier:'dealers', enemyCrew:26, reqCrew:11,   name:'D-Company Spotters',      scene:'rf_india_1', power:1900,  def:1500,  reward:{cash:11000,  xp:4200,  inf:25},  story:'Mumbai talks fast. D-Company has ears in every chai stall. Silence them — send a message back.'},
-      {tier:'suppliers', enemyCrew:110, reqCrew:52, name:'D-Company Muscle',        scene:'rf_india_2', power:8500,  def:7200,  reward:{cash:57000,  xp:18000, inf:80},  story:'Too-well-dressed men who facilitate introductions — and enforce them. Break the muscle.'},
+      {tier:'dealers', enemyCrew:26, reqCrew:11,   name:'C-Platoon Spotters',      scene:'rf_india_1', power:1900,  def:1500,  reward:{cash:11000,  xp:4200,  inf:25},  story:'Mumbai talks fast. C-Platoon has ears in every chai stall. Silence them — send a message back.'},
+      {tier:'suppliers', enemyCrew:110, reqCrew:52, name:'C-Platoon Muscle',        scene:'rf_india_2', power:8500,  def:7200,  reward:{cash:57000,  xp:18000, inf:80},  story:'Too-well-dressed men who facilitate introductions — and enforce them. Break the muscle.'},
       {tier:'boss', enemyCrew:240, reqCrew:150,      name:'The Don\'s Right Hand',   scene:'rf_india_3', power:32000, def:26000, reward:{cash:5000000,xp:560000,inf:450}, story:'The Don\'s Right Hand commands hardened veterans. Survived exile, pressure, decades of enforcement.'}
     ]},
-  venezuela: { faction:'Los Zetas', trophy:'zetas_skull',
+  venezuela: { faction:'Los Vatos', trophy:'zetas_skull',
     stages:[
-      {tier:'dealers', enemyCrew:32, reqCrew:14,   name:'Zetas Sicarios',          scene:'rf_venz_1', power:2600,  def:2100,  reward:{cash:14000,  xp:5200,  inf:30},  story:'Los Zetas tolerate no competition. Their sicarios are watching. The information phase just ended.'},
-      {tier:'suppliers', enemyCrew:140, reqCrew:66, name:'Zetas Plaza Bosses',      scene:'rf_venz_2', power:11000, def:9500,  reward:{cash:72000,  xp:24000, inf:100}, story:'Plaza bosses control every gram through Maracaibo. Informants are inside your crew.'},
-      {tier:'boss', enemyCrew:280, reqCrew:175,      name:'El Comandante',           scene:'rf_venz_3', power:42000, def:34000, reward:{cash:7000000,xp:750000,inf:540}, story:'Founded by ex-special forces, Los Zetas answer to El Comandante. His death squad has never lost.'}
+      {tier:'dealers', enemyCrew:32, reqCrew:14,   name:'Vatos Sicarios',          scene:'rf_venz_1', power:2600,  def:2100,  reward:{cash:14000,  xp:5200,  inf:30},  story:'Los Vatos tolerate no competition. Their sicarios are watching. The information phase just ended.'},
+      {tier:'suppliers', enemyCrew:140, reqCrew:66, name:'Vatos Plaza Bosses',      scene:'rf_venz_2', power:11000, def:9500,  reward:{cash:72000,  xp:24000, inf:100}, story:'Plaza bosses control every gram through Maracaibo. Informants are inside your crew.'},
+      {tier:'boss', enemyCrew:280, reqCrew:175,      name:'El Comandante',           scene:'rf_venz_3', power:42000, def:34000, reward:{cash:7000000,xp:750000,inf:540}, story:'Founded by ex-special forces, Los Vatos answer to El Comandante. His death squad has never lost.'}
     ]}
 };
 
@@ -517,7 +517,7 @@ var JOBS = [
 
   // ── EARLY-TO-MID GAME : one-time trophy (5) ──
   {id:'j35', name:'Rig a Boxing Match',          desc:'Lean on the favourite at an underground fight. He throws it; you collect. One-time — drops a rare trophy.',          reqCrew:3,  reqItems:{bat:1},              reward:{cash:8000,   xp:1100,  inf:6,  item:'bloody_mouthguard'},  risk:0.21, lvl:3,  bustType:'biz'},
-  {id:'j36', name:'Steal an Irezumi Ledger',     desc:'Break into a Yakuza tattoo den and lift the master’s ink-record book. One-time — drops a rare trophy.',          reqCrew:4,  reqItems:{knife:1},            reward:{cash:14000,  xp:1900,  inf:10, item:'inkwell_ledger'},     risk:0.25, lvl:5,  bustType:'biz'},
+  {id:'j36', name:'Steal an Irezumi Ledger',     desc:'Break into a Kazuya tattoo den and lift the master’s ink-record book. One-time — drops a rare trophy.',          reqCrew:4,  reqItems:{knife:1},            reward:{cash:14000,  xp:1900,  inf:10, item:'inkwell_ledger'},     risk:0.25, lvl:5,  bustType:'biz'},
   {id:'j37', name:'Empty the Strip Club Safe',   desc:'A laundering strip-club owner is about to flee the country. Crack the safe before he goes. One-time — drops a rare trophy.', reqCrew:6,  reqItems:{pistol:2,suv:1},     reward:{cash:30000,  xp:3800,  inf:22, item:'gold_pole'},          risk:0.32, lvl:7,  bustType:'law'},
   {id:'j38', name:'Knock Over a Pawn Shop King', desc:'A pawn-shop owner has been buying stolen goods for decades. His back office hides a city legend. One-time — drops a rare trophy.', reqCrew:8,  reqItems:{shotgun:1,vest:2},   reward:{cash:48000,  xp:5500,  inf:32, item:'crystal_vial'},       risk:0.36, lvl:9,  bustType:'biz'},
   {id:'j39', name:'Hijack an Embassy Diplomat',  desc:'A “diplomat” smuggles cartel money in his pouch. Force the stop, take everything. One-time — drops a rare trophy.', reqCrew:10, reqItems:{uzi:1,suv:1},        reward:{cash:85000,  xp:9000,  inf:55, item:'emerald_spider'},     risk:0.40, lvl:12, bustType:'law'},

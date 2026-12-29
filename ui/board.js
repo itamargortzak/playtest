@@ -24,13 +24,17 @@ function renderBoard(el){
   }
   el.innerHTML=h;
 }
+// Armor and name together: what a robber has to beat. Same sum as dw_guard on the server
+function guardOf(p){return p.guard||p.defense;}
+function vsMan(p,who,sub,small){var h=versus('power',totalPower(),'defense',guardOf(p),who,sub,small);return p.guard?h.replace('Defense','Protection'):h;}
+function myGuard(){return Math.round(totalDefense()+Math.pow(Math.max(0,totalInfluence()),1.5)/95);}
 var WHY={young:'You need level 5 first',kid:'Under level 5, off limits',gone:'Out of town',broken:'Robbed enough today',twice:'You hit him five times today',tired:'Your crew needs rest today',small:'Too small for you',shield:'Lying low after a robbery'};
 function openProfile(id){
   var p=findPlayer(id);if(!p)return;var me=id===netId().id;
   var row=function(l,v){return '<div class="row"><span class="rk">'+l+'</span><span class="rv">'+v+'</span></div>';};
   var h='<div class="prof">'+row('Power',fmtN(p.power))+row('Defense',fmtN(p.defense))+row('Influence',fmtN(p.influence))+row('Crew',fmtN(p.crew))+row('Bosses beaten',p.bosses+' of 6')+
     (p.cartel?row('Cartel',p.cartel):'')+row('Robberies',p.wins+' won, '+p.losses+' lost')+row('Times robbed',p.robbed)+row('Score',fmtN(p.score))+row('Last seen',ago(p.ago))+'</div>'+
-    (me?'':p.block?'<div class="note" style="text-align:center">'+WHY[p.block]+'</div>':(p.owes?'<div class="owes" style="text-align:center">Robbed you. Payback is double</div>':'')+versus('power',totalPower(),'defense',p.defense,p.name));
+    (me?'':p.block?'<div class="note" style="text-align:center">'+WHY[p.block]+'</div>':(p.owes?'<div class="owes" style="text-align:center">Robbed you. Payback is double</div>':'')+vsMan(p,p.name));
   var b=[];if(!me&&!p.block)b.push({label:p.owes?'Revenge':'Attack',cls:p.owes?'d':'s',cb:function(){attackPlayer(id);}});
   b.push({label:me?'Looking Good':'Leave It',cls:''});
   showModal(p.name,p.title+', level '+p.level,b,{stats:h});
@@ -45,11 +49,11 @@ function playersBlock(){
   if(!NET.on||!NET.board)return h+netNote();
   if(G.level<UNLOCK)return h+'<div class="note">Real players leave you alone until level '+UNLOCK+', and you leave them alone too.</div>';
   var list=realTargets(),sh=NET.me.shield;
-  h+=netNote()+'<div class="note">'+(sh>0?own('shield',26)+'You got robbed, so nobody can touch you for '+(sh>3600?Math.ceil(sh/3600)+'h':Math.ceil(sh/60)+' min')+'. Swing first and that\'s over.':'These are real people. They can hit you while you sleep, and take a tenth of the cash in your pocket.')+'</div>';
+  h+=netNote()+'<div class="note">'+(sh>0?own('shield',26)+'You got robbed, so nobody can touch you for '+(sh>3600?Math.ceil(sh/3600)+'h':Math.ceil(sh/60)+' min')+'. Swing first and that\'s over.':'These are real people. They can hit you while you sleep, and take a tenth of the cash in your pocket.'+(NET.board.some(function(p){return p.guard;})?' They have to get past <b class="grd">'+fmtN(myGuard())+'</b>: your armor, plus everybody who respects your name. More influence, harder to rob.':''))+'</div>';
   if(!list.length)h+='<div class="note">Nobody worth robbing right now. Everybody is either too small, too fresh or already cleaned out.</div>';
   h+='<div class="rivals">'+list.map(function(p){
     return '<div class="rival'+(p.owes?' rev':'')+'" id="p-'+p.id+'"><div class="face" onclick="openProfile(\''+p.id+'\')"><div class="egof">'+egoArt(faceOf(p))+'</div></div><div class="rvb"><b class="rn">'+p.name+'</b><div class="pl">Level '+p.level+', '+p.title+'</div>'+
-      (p.owes?'<div class="owes">Robbed you. Payback is double</div>':'')+versus('power',totalPower(),'defense',p.defense,'Them','',1)+'<div class="oddsT">'+oddsWord(odds(totalPower(),p.defense))+'</div>'+'<div class="loot">Take about '+fmt(p.loot)+'</div></div>'+
+      (p.owes?'<div class="owes">Robbed you. Payback is double</div>':'')+vsMan(p,'Them','',1)+'<div class="oddsT">'+oddsWord(odds(totalPower(),guardOf(p)))+'</div>'+'<div class="loot">Take about '+fmt(p.loot)+'</div></div>'+
       '<button class="btn '+(p.owes?'d':'s')+'" onclick="attackPlayer(\''+p.id+'\')">'+(p.owes?'Revenge':'Attack')+'</button></div>';}).join('')+'</div>';
   if(NET.targets.length>3)h+='<button class="btn" style="width:100%;margin-top:8px" onclick="moreTargets()">Look for others</button>';
   return h;
