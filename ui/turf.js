@@ -11,17 +11,17 @@ var _nsT=netSync;netSync=function(){return Promise.resolve(_nsT()).then(function
 function crestOf(id){return CRESTS.find(function(x){return x[0]===id;});}
 function tagOf(id){return TAGS.find(function(x){return x[0]===id;})||TAGS[0];}
 function hasCrest(c){return !!(c&&c.crest&&pic('crest_'+c.crest));}
-function gangFace(c){return hasCrest(c)?'<img class="own" src="'+pic('crest_'+c.crest)+'" alt="">':egoArt(ego(c.ego)?c.ego:'rookie');}
-function brick(c,line,btn){var t=tagOf(c&&c.tag),n=c?c.name:'',i=c&&pic('tag_'+t[0]),w=pic('wall_'+(c?c.id%3:0));
-  return '<div class="wall'+(c?'':' bare')+'"'+(w?' style="background-image:url('+w+')"':'')+'>'+(c?(i?'<img class="wtag" src="'+i+'" alt="">':'')+'<div class="wname" style="font-size:'+Math.max(20,Math.min(46,Math.round(470/Math.max(6,n.length))))+'px;color:'+t[5]+';--o:'+t[6]+'">'+n+'</div>':'')+'<p>'+line+'</p>'+(btn||'')+'</div>';}
+function gangFace(c){return hasCrest(c)?'<img class="own crst" src="'+pic('crest_'+c.crest)+'" alt="">':egoArt(ego(c.ego)?c.ego:'rookie');}
+function brick(c,line,btn,city){var t=tagOf(c&&c.tag),n=c?c.name:'',i=c&&pic('tag_'+t[0]),w=city&&cityPic(city)||pic('wall_'+(c?c.id%3:0));
+  return '<div class="wall'+(c?'':' bare')+(city&&cityPic(city)?' town':'')+'"'+(w?' style="background-image:url('+w+')"':'')+'>'+(c?(i?'<img class="wtag" src="'+i+'" alt="">':'')+'<div class="wname" style="font-size:'+Math.max(20,Math.min(46,Math.round(470/Math.max(6,n.length))))+'px;color:'+t[5]+';--o:'+t[6]+'">'+n+'</div>':'')+'<p>'+line+'</p>'+(btn||'')+'</div>';}
 function q1(s){return String(s).replace(/'/g,'\\x27');}
 
 /* on the Deal page */
 function crowdLine(){var c=NET.on&&NET.state==='ok'&&NET.crowd;return c?'<div class="crowd"><i></i>'+(c.now>1?'<b>'+fmtN(c.now)+'</b> dealers online':'You\'re the only dealer online')+(c.today>1?', '+fmtN(c.today)+' today':'')+'</div>':'';}
 function runBy(city){var t=turfOf(city);return t?'<em class="runby'+(myTurf(city)?' me':'')+'"><u class="egof">'+gangFace(t)+'</u>'+(myTurf(city)?'Yours':t.name)+'</em>':'';}
 function cityWall(city){if(!NET.on||!NET.turf||tutShow())return '';var t=turfOf(city),c=NET.cartel;
-  if(!t)return brick(null,'Nobody runs '+city+'.',c&&canDeclare()&&canClaim()?'<button class="btn sm s" onclick="claimCity(\''+q1(city)+'\')">Take it for '+bigCash(c.claim)+'</button>':c||G.cartel?'':'<button class="btn sm" onclick="showTab(\'cartel\')">Get a cartel, take the city</button>');
-  return '<div onclick="openGang('+t.id+')">'+brick(t,myTurf(city)?'Your turf.':'This is not your turf.')+'</div>';}
+  if(!t)return brick(null,'Nobody runs '+city+'.',c&&canDeclare()&&canClaim()?'<button class="btn sm s" onclick="claimCity(\''+q1(city)+'\')">Take it for '+bigCash(c.claim)+'</button>':c||G.cartel?'':'<button class="btn sm" onclick="showTab(\'cartel\')">Get a cartel, take the city</button>',city);
+  return '<div onclick="openGang('+t.id+')">'+brick(t,myTurf(city)?'Your turf.':'This is not your turf.','',city)+'</div>';}
 
 /* the Turf page */
 function canClaim(){var c=NET.cartel;return !!c&&c.cities.length<c.turfcap&&c.money>=c.claim;}
@@ -33,7 +33,7 @@ function turfPage(c){var full=c.cities.length>=c.turfcap,h='<div class="emp"><h4
   return h+COUNTRIES.map(function(co){return '<div class="stitle">'+co.flag+' '+co.name+'</div>'+co.cities.map(function(city){var t=turfOf(city),me=myTurf(city),x=t&&NET.cartels.find(function(z){return z.id===t.id;}),b='';
       if(!t)b=canDeclare()&&canClaim()?'<button class="btn sm s" onclick="claimCity(\''+q1(city)+'\')">Take it</button>':'';
       else if(!me)b=canDeclare()&&x&&!x.block?'<button class="btn sm d" onclick="declare('+t.id+',\''+q1(city)+'\')">Fight for it</button>':'<button class="btn sm" onclick="openGang('+t.id+')">Look</button>';
-      return '<div class="turfr'+(me?' me':t?'':' free')+'">'+(t?'<u class="egof" onclick="openGang('+t.id+')">'+gangFace(t)+'</u>':'<u class="egof none"></u>')+'<span><b>'+city+'</b><small>'+(me?'Yours'+(t.took>0?', '+bigCash(t.took)+' collected':''):t?t.name:'Nobody runs it')+'</small></span>'+b+'</div>';}).join('');}).join('');}
+      return '<div class="turfr'+(me?' me':t?'':' free')+'">'+(t?'<u class="egof" onclick="openGang('+t.id+')">'+gangFace(t)+'</u>':(cityPic(city)?'<u class="egof cth" style="background-image:url('+cityPic(city)+')"></u>':'<u class="egof none"></u>'))+'<span><b>'+city+'</b><small>'+(me?'Yours'+(t.took>0?', '+bigCash(t.took)+' collected':''):t?t.name:'Nobody runs it')+'</small></span>'+b+'</div>';}).join('');}).join('');}
 function prizePick(ct){return ct.length?'<div class="przp"><p>'+(ct.length>1?'Win, and you also take one city:':'Win, and '+ct[0]+' is yours too.')+'</p>'+(ct.length>1?ct.map(function(x){return '<button class="'+(x===PRIZE?'on':'')+'" onclick="PRIZE=\''+q1(x)+'\';this.parentNode.querySelectorAll(\'button\').forEach(function(b){b.className=\'\'});this.className=\'on\'">'+x+'</button>';}).join(''):'')+'</div>':'';}
 function prizeLine(f){return f.prize?'<p class="prz">'+(f.att?'Win and <b>'+f.prize+'</b> is yours':'They want <b>'+f.prize+'</b>')+'</p>':'';}
 
@@ -41,15 +41,15 @@ function prizeLine(f){return f.prize?'<p class="prz">'+(f.att?'Win and <b>'+f.pr
 var LOOK=null,LK={crest:0,tag:0};
 function looksFor(k){return k==='tag'?TAGS:CRESTS.filter(function(x){return pic('crest_'+x[0]);});}
 function lookCard(c){if(!c.tag)return '';return brick(c,c.cities.length?'On the walls of '+c.cities.join(', ')+'.':'Take a city and this goes on its walls.')+
-  (c.isBoss?'<div class="two" style="margin:-4px 0 14px">'+(looksFor('crest').length?'<button class="btn" onclick="pickLook(\'crest\')">Change the face</button>':'')+'<button class="btn" onclick="pickLook(\'tag\')">Change the graffiti</button></div>':'');}
+  (c.isBoss?'<div class="two" style="margin:-4px 0 14px">'+(crestOf(c.crest)&&looksFor('crest').length?'<button class="btn" onclick="pickLook(\'crest\')">Change the emblem</button>':'')+'<button class="btn" onclick="pickLook(\'tag\')">Change the graffiti</button></div>':'');}
 function hasLook(k,x){return !x[3]||NET.cartel.looks.indexOf(k+':'+x[0])>=0;}
-function pickLook(k,id){var c=NET.cartel;LOOK=id||c[k];if(!looksFor(k).some(function(x){return x[0]===LOOK;}))LOOK=looksFor(k)[0][0];showModal(k==='tag'?'Graffiti':'The Face','',[{label:'Done',cls:'p'}],{out:'win',stats:'<div id="lookPick">'+lookBody(k)+'</div>'});}
+function pickLook(k,id){var c=NET.cartel;LOOK=id||c[k];if(!looksFor(k).some(function(x){return x[0]===LOOK;}))LOOK=looksFor(k)[0][0];showModal(k==='tag'?'Graffiti':'Emblem','',[{label:'Done',cls:'p'}],{out:'win',stats:'<div id="lookPick">'+lookBody(k)+'</div>'});}
 function lookSee(k,id){LOOK=id;document.getElementById('lookPick').innerHTML=lookBody(k);}
 function lookBody(k){var c=NET.cartel,x=looksFor(k).find(function(z){return z[0]===LOOK;}),o={};Object.keys(c).forEach(function(z){o[z]=c[z];});o[k]=LOOK;var has=hasLook(k,x),on=c[k]===LOOK,low=c.league<x[4];
   return (k==='tag'?brick(o,x[2]):'<div class="bigface"><u class="egof">'+gangFace(o)+'</u></div><p class="gsum">'+x[2]+'</p>')+'<div class="lookt"><b>'+x[1]+'</b>'+
     (on?'<span>That\'s you</span>':has?'<button class="btn s" onclick="wearLook(\''+k+'\')">Use it</button>':low?'<span>Opens in the '+LEAGUES[x[4]]+' League, '+bigCash(x[3])+'</span>':'<button class="btn '+(c.money>=x[3]?'p':'')+'" '+(c.money>=x[3]?'':'disabled')+' onclick="wearLook(\''+k+'\')">Buy for '+bigCash(x[3])+'</button>')+'</div>'+
     '<div class="lookg '+k+'">'+looksFor(k).map(function(z){var l=!hasLook(k,z),q={crest:z[0],tag:z[0],name:c.name,ego:c.ego};return '<button class="'+(z[0]===LOOK?'on ':'')+(l?'lk':'')+'" onclick="lookSee(\''+k+'\',\''+z[0]+'\')" aria-label="'+z[1]+'">'+(k==='tag'?(pic('tag_'+z[0])?'<img src="'+pic('tag_'+z[0])+'" alt="">':'')+'<em style="color:'+z[5]+';--o:'+z[6]+'">'+z[1]+'</em>':gangFace(q))+(l?'<small>'+bigCash(z[3])+'</small>':'')+'</button>';}).join('')+'</div>';}
-function wearLook(k){var id=LOOK;if(wearLook.on)return;wearLook.on=1;gang(k,id).then(function(d){wearLook.on=0;if(d.why){say('why_'+d.why,{});return;}toast(k==='tag'?'Fresh paint':'New face, same people');if(document.getElementById('lookPick'))lookSee(k,id);}).catch(function(){wearLook.on=0;say('no_signal');});}
+function wearLook(k){var id=LOOK;if(wearLook.on)return;wearLook.on=1;gang(k,id).then(function(d){wearLook.on=0;if(d.why){say('why_'+d.why,{});return;}toast(k==='tag'?'Fresh paint':'New emblem, same people');if(document.getElementById('lookPick'))lookSee(k,id);}).catch(function(){wearLook.on=0;say('no_signal');});}
 
 /* friends carry for you: worth more as they grow, up to 5 levels above you, as long as they played in the last two weeks */
 function carries(p){if(!G||p.ago>14*86400)return 0;var l=Math.min(p.level,G.level+5);return Math.round(10*l*Math.pow(1.06,l));}

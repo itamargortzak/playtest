@@ -96,7 +96,7 @@ create index if not exists dw_blows_r on public.dw_blows(rumble, id desc);
 create table if not exists public.dw_clog(id bigint generated always as identity primary key, cartel bigint not null references public.dw_cartels(id) on delete cascade, txt text not null, at timestamptz not null default now());
 create index if not exists dw_clog_c on public.dw_clog(cartel, id desc);
 -- TURF: who runs each city. LOOKS: what a cartel can hang on its door and spray on its walls
-alter table public.dw_cartels add column if not exists crest text not null default 'pigeon';
+alter table public.dw_cartels add column if not exists crest text not null default 'dice';
 alter table public.dw_cartels add column if not exists tag text not null default 'can';
 alter table public.dw_cartels add column if not exists looks jsonb not null default '[]';
 alter table public.dw_rumbles add column if not exists prize text;
@@ -106,24 +106,15 @@ create table if not exists public.dw_turf(city text primary key, cartel bigint r
 insert into public.dw_turf(city) select unnest(array['New York','Los Angeles','Chicago','Tokyo','Osaka','Kyoto','Amsterdam','Rotterdam','The Hague','Cairo','Alexandria','Luxor','Mumbai','Delhi','Kolkata','Caracas','Maracaibo','Valencia']) on conflict do nothing;
 create table if not exists public.dw_looks(kind text not null, id text not null, price float8 not null, league int not null, primary key (kind, id));
 insert into public.dw_looks(kind, id, price, league) values
-  ('crest','pigeon',0,0),
-  ('crest','rat',0,0),
-  ('crest','bulldog',0,0),
-  ('crest','crow',250000,0),
-  ('crest','goat',500000,0),
-  ('crest','rooster',900000,0),
-  ('crest','scorpion',1500000,1),
-  ('crest','cobra',2500000,1),
-  ('crest','hyena',4000000,1),
-  ('crest','wolf',8000000,1),
-  ('crest','shark',15000000,2),
-  ('crest','boar',25000000,2),
-  ('crest','gorilla',45000000,2),
-  ('crest','bull',80000000,2),
-  ('crest','panther',200000000,3),
-  ('crest','kraken',400000000,3),
-  ('crest','dragon',1500000000,4),
-  ('crest','lion',5000000000,4),
+  ('crest','dice',0,0),
+  ('crest','raven',0,0),
+  ('crest','scorpion',0,0),
+  ('crest','rose',750000,0),
+  ('crest','cobra',3000000,1),
+  ('crest','wolf',10000000,1),
+  ('crest','bull',50000000,2),
+  ('crest','guns',250000000,3),
+  ('crest','skull',1500000000,4),
   ('tag','can',0,0),
   ('tag','boombox',0,0),
   ('tag','sneakers',250000,0),
@@ -134,6 +125,10 @@ insert into public.dw_looks(kind, id, price, league) values
   ('tag','robot',60000000,2),
   ('tag','angel',250000000,3)
 on conflict (kind, id) do update set price = excluded.price, league = excluded.league;
+-- the first emblems were animals, the real ones are engraved gold and steel
+delete from public.dw_looks where kind = 'crest' and id in ('pigeon','rat','bulldog','crow','goat','rooster','hyena','shark','boar','gorilla','panther','kraken','dragon','lion');
+alter table public.dw_cartels alter column crest set default 'dice';
+update public.dw_cartels c set crest = 'dice' where not exists (select 1 from public.dw_looks l where l.kind = 'crest' and l.id = c.crest);
 alter table public.dw_turf enable row level security; alter table public.dw_looks enable row level security;
 revoke all on public.dw_turf, public.dw_looks from public, anon, authenticated;
 insert into public.dw_items(id, atk, def, price) values
@@ -814,4 +809,4 @@ revoke all on function public.dw_hash(text), public.dw_num(jsonb, text, float8),
 revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text), public.dw_gang(uuid, text, text, text, jsonb, text) from public;
 grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text), public.dw_gang(uuid, text, text, text, jsonb, text) to anon, authenticated;
 notify pgrst, 'reload schema';
-select 'Dope Wars is ready, version 38' as result;
+select 'Dope Wars is ready, version 40' as result;

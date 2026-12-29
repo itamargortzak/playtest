@@ -105,12 +105,12 @@ function renderDeal(el) {
       travelCosts[co.id] = cost;
       var here = co.id === G.country;
 
-      var _sky = SKIES[co.id] ? '<div style="position:absolute;inset:0;pointer-events:none;overflow:hidden">' +'<div style="position:absolute;inset:0;background:#030a03;opacity:0.55"></div>' +'<div style="position:absolute;inset:0;opacity:0.50;mix-blend-mode:screen">' + SKIES[co.id] + '</div>' +'<div style="position:absolute;inset:0;background:linear-gradient(to right,#030a03 0%,#030a03 18%,rgba(3,10,3,0.85) 28%,rgba(3,10,3,0.4) 36%,rgba(3,10,3,0) 48%)"></div>' +'</div>' : '';
-      html += '<div class="cbtn" style="position:relative;overflow:hidden;" onclick="doTravel(\''+co.id+'\','+cost+')">' +
+      var _sky = placeArt(placePic(co.id));
+      html += '<div class="cbtn plc3" style="position:relative;overflow:hidden;" onclick="doTravel(\''+co.id+'\','+cost+')">' +
         _sky +
         '<div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
           
-          '<span class="cname" style="font-family:var(--fh);font-size:16px;font-weight:600;letter-spacing:3px;color:#ffffff;text-shadow:0 0 8px var(--gold3),0 0 16px var(--gold2)">'+getSprite(co.id)+co.flag+' '+co.name+(here?' <span class="tag ts">HERE</span>':'')+' </span>' +
+          '<span class="cname" style="font-family:var(--fh);font-size:16px;font-weight:600;letter-spacing:3px;color:#ffffff;text-shadow:0 0 8px var(--gold3),0 0 16px var(--gold2)">'+co.flag+' '+co.name+(here?' <span class="tag ts">HERE</span>':'')+' </span>' +
           '<span class="cname" style="font-size:10px;color:var(--ink2)">'+(here?'Free':(cost?fmt(cost):'Free'))+' &rarr;</span>' +
         '</div>' +
         '<div style="position:relative;z-index:2">' + countryHint(co.id) + '</div>' +
@@ -134,15 +134,12 @@ function renderDeal(el) {
         var pressure  = getDemandPressure(co2.id, city, d.id);
         var col = pressure > 0.05 ? 'var(--red2)' : pressure < -0.05 ? 'var(--gold3)' : 'var(--ink3)';
         return '<span style="color:' + col + '">' + d.name + ': ' + fmt(livePrice) + '</span>';
-      }).join('<span style="color:var(--ink3);opacity:0.3"> &middot; </span>');
+      }).join('');
       var cityOnclick = "doSelectCity('" + city.replace(/"/g,'&quot;').replace(/'/g,'\\x27') + "')";
       var buyoffOnclick = "event.stopPropagation();doBuyoffCity('" + city.replace(/"/g,'&quot;').replace(/'/g,'\\x27') + "')";
-      html += '<div class="cibtn" onclick="' + cityOnclick + '">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center">' +
-          '<span style="color:var(--ink);font-size:12px">' + city + (boughtOff ? ' <span class="tag ts">IMMUNE</span>' : '') + '</span>' + runBy(city) +
-          '<span style="font-size:12px;color:var(--ink3)">Deal here &rarr;</span>' +
-        '</div>' +
-        '<div style="font-size:10px;margin-top:4px;line-height:1.8;display:flex;flex-wrap:wrap;gap:2px 6px">' + priceHtml + '</div>' +
+      html += '<div class="cibtn cityc" onclick="' + cityOnclick + '">' +
+        '<div class="ctop">' + placeArt(cityPic(city)) + '<b>' + city + '</b>' + (boughtOff ? '<span class="tag ts">Cops paid off</span>' : '') + runBy(city) + '<span class="cgo">Deal here &rarr;</span></div>' +
+        '<div class="cpr" style="font-size:10px;margin-top:4px;line-height:1.8;display:flex;flex-wrap:wrap;gap:2px 6px">' + priceHtml + '</div>' +
         (boughtOff ? '' : '<button class="buyoff' + (G.cash >= G.buyoffs.cost[city] ? ' can' : '') + '" onclick="' + buyoffOnclick + '">Buy off the police here: ' + fmt(G.buyoffs.cost[city]) + '</button>') +
       '</div>';
     });
