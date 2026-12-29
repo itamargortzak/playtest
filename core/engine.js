@@ -1952,10 +1952,10 @@ var GANG_AMBUSH = {
     {name:'Macro Soldier',  scene:'ga_neth_2', flavor:'You\u2019re bigger now, so the Maffia escalates. A blooded soldier and his cell box you into a Rotterdam loading bay. These are the ones who map a whole network before they touch it \u2014 every supplier, every safehouse. \u201cWe already know where you sleep.\u201d And they\u2019ve mapped yours.'},
     {name:'Macro Hitter',   scene:'ga_neth_3', flavor:'You operate at a level that draws a hitter now. A lone professional waits in the dark, long gun cased at his side, a single car running behind him. No crew, no noise, no threats. The Macro Maffia don\u2019t send this man to talk \u2014 they send him to close an account.'}
   ]},
-  egypt: { faction:'The Neighborhood', tiers:[
-    {name:'Bazaar Tough', scene:'ga_egypt_1', flavor:'Khan el-Khalili at dusk, torchlight and spice smoke. A bazaar tough and two others step from a tea-house doorway, prayer beads clicking in one fist. You\u2019re a stranger dealing on Neighborhood ground. \u201cThe river that runs too loud attracts the crocodile,\u201d he murmurs \u2014 and you\u2019ve been very loud.'},
-    {name:'Neighborhood Enforcer', scene:'ga_egypt_2', flavor:'You\u2019ve made noise, and the old families answer. A Neighborhood enforcer who dresses like a merchant and hits like a hammer finds you in the souk, three men drifting in behind him. \u201cWe gave you the courtesy of silence. You mistook it for weakness.\u201d That mistake ends now.'},
-    {name:'Neighborhood Collector', scene:'ga_egypt_3', flavor:'You\u2019re a debt now, and the Neighborhood collects to the gram. The Accountant\u2019s own man surrounds you with a ring of muscle loyal to families older than the state. \u201cEverything is written. Your name is on the page.\u201d These families do not forgive an offense the size of yours.'}
+  egypt: { faction:'The Fraternity', tiers:[
+    {name:'Bazaar Tough', scene:'ga_egypt_1', flavor:'Khan el-Khalili at dusk, torchlight and spice smoke. A bazaar tough and two others step from a tea-house doorway, prayer beads clicking in one fist. You\u2019re a stranger dealing on Fraternity ground. \u201cThe river that runs too loud attracts the crocodile,\u201d he murmurs \u2014 and you\u2019ve been very loud.'},
+    {name:'Fraternity Enforcer', scene:'ga_egypt_2', flavor:'You\u2019ve made noise, and the old families answer. A Fraternity enforcer who dresses like a merchant and hits like a hammer finds you in the souk, three men drifting in behind him. \u201cWe gave you the courtesy of silence. You mistook it for weakness.\u201d That mistake ends now.'},
+    {name:'Fraternity Collector', scene:'ga_egypt_3', flavor:'You\u2019re a debt now, and the Fraternity collects to the gram. The Accountant\u2019s own man surrounds you with a ring of muscle loyal to families older than the state. \u201cEverything is written. Your name is on the page.\u201d These families do not forgive an offense the size of yours.'}
   ]},
   india: { faction:'C-Platoon', tiers:[
     {name:'C-Platoon Spotter', scene:'ga_india_1', flavor:'A Dharavi chai stall, horns blaring, rickshaws hissing past. A C-Platoon spotter sets down his cutting glass and nods, two street boys rising off the bench. Mumbai talks fast \u2014 you got reported up a chain that ends in Dubai, and the lowest rung came to collect first. \u201cBhai wants his cut, boss.\u201d'},
@@ -2334,10 +2334,10 @@ var HEAT_FACTIONS = {
     high:{title:'MACRO MAFFIA HIT SQUAD', body:'The Macro Maffia built their reputation in Amsterdam on one principle: nobody operates on their turf without their blessing, and nobody survives taking that blessing without asking. You have been operating for too long. A squad of four is already mobilized.'}
   },
   egypt: {
-    name:'The Neighborhood',
-    low:{title:'CAIRO UNDERWORLD STIRS', body:'An old man at the tea house told you a proverb: the river that runs too loud attracts the crocodile. You have been running loud. The Neighborhood — Cairo\'s oldest criminal network stretching from the bazaars to the port — has heard the noise.'},
-    mid:{title:'NEIGHBORHOOD ENFORCERS', body:'Two men in galabeyyas who look like merchants have been following you for three days. They never come close enough to confront. They are establishing your patterns. In a city where everyone knows everyone, the Neighborhood is the eyes of the street and right now the street is watching you.'},
-    high:{title:'NEIGHBORHOOD DECREE', body:'The old families of Cairo\'s underworld have deliberated and reached a verdict: you are operating outside sanctioned boundaries and this is an offense that carries a specific penalty. The Neighborhood enforcer assigned to collect is known as The Accountant. He settles debts precisely.'}
+    name:'The Fraternity',
+    low:{title:'CAIRO UNDERWORLD STIRS', body:'An old man at the tea house told you a proverb: the river that runs too loud attracts the crocodile. You have been running loud. The Fraternity — Cairo\'s oldest criminal network stretching from the bazaars to the port — has heard the noise.'},
+    mid:{title:'FRATERNITY ENFORCERS', body:'Two men in galabeyyas who look like merchants have been following you for three days. They never come close enough to confront. They are establishing your patterns. In a city where everyone knows everyone, the Fraternity is the eyes of the street and right now the street is watching you.'},
+    high:{title:'FRATERNITY DECREE', body:'The old families of Cairo\'s underworld have deliberated and reached a verdict: you are operating outside sanctioned boundaries and this is an offense that carries a specific penalty. The Fraternity enforcer assigned to collect is known as The Accountant. He settles debts precisely.'}
   },
   india: {
     name:'C-Platoon',

@@ -312,7 +312,7 @@ var SPECIAL_ITEMS = {
   commission_ring: {name:'Committee Pinky Ring',  cat:'special',atk:150, def:150, inf:500, desc:'Pried from the cold hand of a made man. In this city, it means every door opens and no one asks questions.', icon:'commission_ring'},
   yakuza_tanto:    {name:'Oyabun\'s Tant\u014d',    cat:'weapon', atk:600, def:120, inf:600, desc:'The ceremonial blade of a fallen Kazuya boss. Folded steel, centuries of fear. Carrying it is a declaration.', icon:'yakuza_tanto'},
   mocro_crown:     {name:'Macro Crown',            cat:'special',atk:250, def:300, inf:700, desc:'A diamond-set medallion taken off the Amsterdam kingpin himself. The streets answer to whoever wears it.', icon:'mocro_crown'},
-  brotherhood_scarab:{name:'Scarab of the Neighborhood',cat:'special',atk:200, def:450, inf:800, desc:'An ancient amulet the old families believed made its bearer untouchable. You took it. Maybe they were right.', icon:'brotherhood_scarab'},
+  brotherhood_scarab:{name:'Scarab of the Fraternity',cat:'special',atk:200, def:450, inf:800, desc:'An ancient amulet the old families believed made its bearer untouchable. You took it. Maybe they were right.', icon:'brotherhood_scarab'},
   dcompany_ledger: {name:'C-Platoon Ledger',       cat:'special',atk:300, def:350, inf:950, desc:'Every name, every debt, every secret of Colonel Dada\'s network. Pure leverage. Pure power.', icon:'dcompany_ledger'},
   zetas_skull:     {name:'Plated Vatos Skull',     cat:'weapon', atk:1000, def:400, inf:1000, desc:'The gold-plated trophy of a cartel commander who ran out of enemies to make. Now it runs out of you.', icon:'zetas_skull'},
   // ── ADDITIONAL JOB TROPHIES ── 10 new one-of-a-kind trophies dropped by the
@@ -430,10 +430,10 @@ var RIVAL_FIGHTS = {
       {tier:'suppliers', enemyCrew:70, reqCrew:32, name:'Macro Maffia Cell',       scene:'rf_neth_2', power:5000,  def:4200,  reward:{cash:35000,  xp:10000, inf:50},  story:'The cell that maps networks before it strikes has finished mapping yours. Hit them first.'},
       {tier:'boss', enemyCrew:190, reqCrew:115,      name:'The Amsterdam Kingpin',   scene:'rf_neth_3', power:23000, def:18000, reward:{cash:2500000,xp:290000,inf:290}, story:'He built an empire on one rule: nobody operates without his blessing. His hit squad is already moving.'}
     ]},
-  egypt: { faction:'The Neighborhood', trophy:'brotherhood_scarab',
+  egypt: { faction:'The Fraternity', trophy:'brotherhood_scarab',
     stages:[
-      {tier:'dealers', enemyCrew:22, reqCrew:9,   name:'Bazaar Enforcers',        scene:'rf_egypt_1', power:1400,  def:1100,  reward:{cash:9000,   xp:3400,  inf:20},  story:'The Neighborhood\'s eyes are everywhere in Cairo. The river that runs too loud attracts the crocodile.'},
-      {tier:'suppliers', enemyCrew:90, reqCrew:42, name:'Neighborhood Smugglers',   scene:'rf_egypt_2', power:6500,  def:5500,  reward:{cash:46000,  xp:13000, inf:60},  story:'Old families control the smuggling routes from port to desert. Sever them and the elders convene.'},
+      {tier:'dealers', enemyCrew:22, reqCrew:9,   name:'Bazaar Enforcers',        scene:'rf_egypt_1', power:1400,  def:1100,  reward:{cash:9000,   xp:3400,  inf:20},  story:'The Fraternity\'s eyes are everywhere in Cairo. The river that runs too loud attracts the crocodile.'},
+      {tier:'suppliers', enemyCrew:90, reqCrew:42, name:'Fraternity Smugglers',   scene:'rf_egypt_2', power:6500,  def:5500,  reward:{cash:46000,  xp:13000, inf:60},  story:'Old families control the smuggling routes from port to desert. Sever them and the elders convene.'},
       {tier:'boss', enemyCrew:210, reqCrew:130,      name:'The Accountant',          scene:'rf_egypt_3', power:27000, def:21500, reward:{cash:3500000,xp:400000,inf:360}, story:'The Accountant settles debts precisely. Loyal men, generations served. He has never failed to collect.'}
     ]},
   india: { faction:'C-Platoon', trophy:'dcompany_ledger',
