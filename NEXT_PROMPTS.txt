@@ -43,7 +43,7 @@ ATTACH: icons.jpg
 ============================================================
 
 Match attached style. 1024x1024: 3x3 grid, thin green dividers. One bold object per cell, near-black, green rim light, no text. Last 7 cells empty.
-1. open bag of glassy blue-white shards
+1. open bag of dried magic mushrooms
 2. open bag of neon pink powder, gold spoon
 
 

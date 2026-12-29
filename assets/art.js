@@ -26,7 +26,7 @@
    items are added to config.js before their glyph is chosen here. */
 var SPRITES = {
   /* DRUGS */
-  weed:'🌿', cocaine:'❄️', crystal:'🔷', tusi:'🌸', x:'💊', acid:'🧪', speed:'⚡', opium:'🌸',
+  weed:'🌿', cocaine:'❄️', shrooms:'🍄', tusi:'🌸', x:'💊', acid:'🧪', speed:'⚡', opium:'🌸',
 
   /* COUNTRIES */
   usa:'🦅', japan:'🗾', netherlands:'🌷', egypt:'🏜️', india:'🕌', venezuela:'🛢️',

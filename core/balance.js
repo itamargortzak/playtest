@@ -88,7 +88,7 @@ function badQty(id){var e=document.getElementById('qty_'+id),v=Number(e?e.value:
 doBuy=function(id,p){if(!badQty(id))_buy(id,G.cartel&&G.cartel.turf.indexOf(G.city)>=0?Math.round(p*0.95):p);};
 // Flooding: every unit sold in a country lowers what the next one pays there. Half recovers every 2 hours.
 function depth(id){return (300+150*Math.pow(1.15,G.level))*(THIRST[id]||1);}
-var THIRST={weed:1.6,acid:1.5,speed:1.4,x:1.3,opium:1.1,cocaine:0.7,crystal:0.65,tusi:0.55}; // fewer people can afford the good stuff // units a country takes before the price halves: grows with your name
+var THIRST={weed:1.6,acid:1.5,speed:1.4,x:1.3,opium:1.1,cocaine:0.7,shrooms:0.65,tusi:0.55}; // fewer people can afford the good stuff // units a country takes before the price halves: grows with your name
 function flood(id){G.sold=G.sold||{};var k=G.country+id,x=G.sold[k]||{u:0,t:Date.now()},n=Date.now();return G.sold[k]={u:x.u*Math.pow(0.5,(n-x.t)/(2*HOUR)),t:n};}
 // A full load costs you about 5% of the price, never a disaster. Only load after load after load in the same country drags it down, and never under 60%.
 function room4(id){return Math.max(6*depth(id),3*totalStorage());}

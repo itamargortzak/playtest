@@ -7,7 +7,7 @@ function dayCash(){return 2000+1500*Math.pow(G.level,3.3);}
 function purse(){return Math.min(G.cash,dayCash());}
 
 /* ── DOPE ── [price at home, best clean return in %, police attention, level where somebody will sell it to you]. Dearer dope earns more and burns hotter. */
-var DOPE={weed:[40,110,0.6,1],acid:[75,130,0.75,2],speed:[130,150,0.9,4],x:[220,170,1.05,7],opium:[380,190,1.2,10],cocaine:[600,215,1.4,14],crystal:[800,215,1.55,22],tusi:[1050,215,1.7,32]};
+var DOPE={weed:[40,110,0.6,1],acid:[75,130,0.75,2],speed:[130,150,0.9,4],x:[220,170,1.05,7],opium:[380,190,1.2,10],cocaine:[600,215,1.4,14],shrooms:[800,215,1.55,22],tusi:[1050,215,1.7,32]};
 var STREET_CUT=0.10;
 DRUGS.forEach(function(d){d.base=DOPE[d.id][0];});
 DRUGS.sort(function(a,b){return a.base-b.base;});
@@ -147,7 +147,7 @@ function reqChips(j){
   return h?'<div class="reqs">'+h+'</div>':'';}
 
 // Old saves: new prices, once
-var _ue=updateBar;updateBar=function(){if(G&&G.econ!==15){if(G.econ!==14)G.paid={};G.econ=15;G.prices=buildPrices();var _bo=G.buyoffs&&G.buyoffs.status;G.buyoffs=buildBuyoffs();if(_bo)Object.keys(_bo).forEach(function(c){G.buyoffs.status[c]=_bo[c];});save();}healCrew();return _ue.apply(this,arguments);};
+var _ue=updateBar;updateBar=function(){if(G&&G.econ!==16){if(!(G.econ>=14))G.paid={};G.econ=16;[G.dope,G.vault,G.paid].forEach(function(o){if(o&&o.crystal){o.shrooms=(o.shrooms||0)+o.crystal;delete o.crystal;}});G.prices=buildPrices();var _bo=G.buyoffs&&G.buyoffs.status;G.buyoffs=buildBuyoffs();if(_bo)Object.keys(_bo).forEach(function(c){G.buyoffs.status[c]=_bo[c];});save();}healCrew();return _ue.apply(this,arguments);};
 
 /* ── PROJECTS ── the first tier is for beginners, the last one is for legends. [level, cash, items, crew, dope] and what claiming it pays */
 var PROJ={p1:[[3,3500,{helmet:1},{thug:1},{}],15,40],p2:[[6,12000,{pistol:1,vest:1},{thug:1},{}],18,45],p3:[[4,5000,{car:1},{thug:1},{}],21,48],
