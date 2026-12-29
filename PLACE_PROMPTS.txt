@@ -1,4 +1,4 @@
-TEN SHEETS, most useful first. For 9 and 10 attach icons_sharp.jpg and write "match the style of the attached image" above the prompt. Every prompt is under 400 letters.
+TEN SHEETS, most useful first. For 9 and 10 attach icons_sharp.jpg. Every prompt is under 400 letters.
 Save every picture the way it comes out. I cut and place them.
 
 ================================================
@@ -85,7 +85,7 @@ BOTTOM: Valencia bullring, truck yard, yellow lamp
 9. New dope and the Fixer
 ================================================
 
-1024x1024 game inventory sprite sheet, 2x2 grid, thin dark green dividers. Each sprite: one glossy, realistic object floating on pure black, high contrast, soft neon green edge glow, slight 3/4 angle, centered. No surface, no table, no drawn outlines, no text.
+Match the style of the attached image. 1024x1024 game inventory sprite sheet, 2x2 grid, thin green dividers. Each sprite: one glossy, realistic object floating on pure black, high contrast, soft green edge glow, 3/4 angle, centered. No surface, no drawn outlines, no text.
 1. three magic mushrooms
 2. heap of hot-pink powder
 3. one white bar pill, grooved
@@ -96,7 +96,7 @@ BOTTOM: Valencia bullring, truck yard, yellow lamp
 10. Cartel emblems
 ================================================
 
-1024x1024 game sprite sheet, 3x3 grid, thin green dividers. Each sprite: a cartel emblem in aged gold and black steel, engraved, realistic, floating on pure black, high contrast, soft green edge glow, centered. No surface, no drawn outlines, no text, no people.
+Match the style of the attached image. 1024x1024 game sprite sheet, 3x3 grid, thin green dividers. Each sprite: engraved cartel emblem, aged gold and black steel, realistic, floating on pure black, soft green edge glow. No surface, no drawn outlines, no text.
 1. crowned skull
 2. coiled cobra
 3. scorpion
