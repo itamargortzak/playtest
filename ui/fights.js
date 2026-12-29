@@ -1,5 +1,4 @@
 /* FIGHTS SCREEN: rivals with faces, then one big picture card per country. */
-var RIVAL_FACES=['thug','dealer','soldier','hitman','captain','underboss']; // swap for real portraits later
 var fightPick={}; // country -> chosen stage
 function chips(r){
   function c(i,t,k){return '<span class="chip '+(k||'')+'">'+(i?getSprite(i,15):'')+t+'</span>';}
@@ -25,7 +24,7 @@ function localCrews(){
   if(!list.length)return '';
   return '<div class="stitle">Local crews</div>'+(n<r.shield?'<div class="note">'+own('shield',26)+'They just hit you, so the streets are giving you '+Math.ceil((r.shield-n)/60000)+' min of peace. Swing first and that\'s over.</div>':'')+'<div class="rivals">'+list.map(function(i){
     var s=rivalStats(i),rev=!!r.grudge[i],p=Math.round(100*odds(me,s.def)),loot=Math.round(s.stash*TAKE*(rev?2:1));
-    return '<div class="rival'+(rev?' rev':'')+'" id="rival-'+i+'"><div class="face">'+getSprite(RIVAL_FACES[i],84)+'</div><div class="rvb"><b class="rn">'+s.name+'</b>'+
+    return '<div class="rival'+(rev?' rev':'')+'" id="rival-'+i+'"><div class="face big"><img src="'+pic('rival_'+i)+'" alt=""></div><div class="rvb"><b class="rn">'+s.name+'</b>'+
       (rev?'<div class="owes">Robbed you. Payback is double</div>':'')+versus('power',me,'defense',s.def,'Them','',1)+'<div class="oddsT">'+oddsWord(p/100)+'</div><div class="loot">Carrying '+fmt(loot)+'</div></div>'+
       '<button class="btn '+(rev?'d':'s')+'" onclick="attackRival('+i+')">'+(rev?'Revenge':'Attack')+'</button></div>';}).join('')+'</div>';}
 var renderHits=function(el){el.innerHTML='<div class="stitle">Fights</div>'+fightTabs()+localCrews();};

@@ -1378,7 +1378,7 @@ function goToJail() {
   wipeInv();
   G.streak = 0;
   addLog('JAILED. Lost all dope and regular assets. Earned trophies, cash, crew, level, XP kept.');
-  showModal('BEHIND BARS', 'You lost everything — dope, weapons, armor, vehicles, all assets. Your exclusively earned items survive confiscation. Your cash, crew, level and XP survive..', [{label:'Back on the Streets', cls:'p'}]);
+  showModal('BEHIND BARS', 'You lost everything — dope, weapons, armor, vehicles, all assets. Your exclusively earned items survive confiscation. Your cash, crew, level and XP survive.', [{label:'Back on the Streets', cls:'p'}]);
 }
 
 // ═══════════════════════════════════════════════════════════════════

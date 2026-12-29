@@ -127,7 +127,7 @@ var _jobO=doRunJob;doRunJob=function(id){
     var h=Math.round(100*heatChance(j));return [{label:'Run it again'+(j.honest?'':'\n'+spotWord(j)+'.'),cls:h>=30?'d':'',cb:function(){doRunJob(id);}}];}};
   var had=(G.jobsDone||[]).length;
   resolve({art:jobArt(j),name:j.name},function(){_jobO(id);if(item&&(G.jobsDone||[]).length>had)opt.key='trophy';},opt);};
-var _arO=attackRival;attackRival=function(i){resolve({art:stand([RIVAL_FACES[i]],RIVALS[i][0]),name:RIVALS[i][0]},function(){_arO(i);},{quiet:true});};
+var _arO=attackRival;attackRival=function(i){resolve({art:'<div class="stand">'+(skylineScene(G.country,RIVALS[i][0],'','#a855f7')||'')+'<div class="sprs"><div class="egof"><img src="'+pic('rival_'+i)+'" alt=""></div></div></div>',name:RIVALS[i][0]},function(){_arO(i);},{quiet:true});};
 var _nwO=netWon;netWon=function(f){resolve({art:egoStand(NET.hitEgo||'rookie',String(f.who||'').replace(/[<&>"]/g,'')),name:f.who},function(){_nwO(f);},{quiet:true});};
 var _twO=doTurfWar;doTurfWar=function(c){resolve({art:getFightArt('gang_war'),name:c},function(){_twO(c);},{quiet:true});};
 // Robbed while away: same frame, with what it cost
