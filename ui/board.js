@@ -14,7 +14,7 @@ function boardTabs(){return '<div class="steps bsort">'+['Top bosses','Richest',
 function boardList(){var l=NET.board.slice();if(boardBy)l.sort(function(a,b){return b.money-a.money;});return l.map(function(p,i){return Object.assign({n:i+1},p);});}
 function bigCash(n){var u=[[1e12,'t'],[1e9,'b'],[1e6,'m'],[1e4,'k']];for(var i=0;i<4;i++){var d=i===3?1e3:u[i][0];if(n>=u[i][0]){var x=n/d;return '$'+(x>=100?Math.floor(x):Math.floor(x*10)/10)+u[i][1];}}return fmt(n);}
 function renderBoard(el){
-  var h='<div class="stitle">Scoreboard</div>'+netNote(),me=NET.on&&netId().id;
+  var h='<div class="stitle">Scoreboard</div>'+crowdLine()+netNote(),me=NET.on&&netId().id;
   if(NET.board&&boardBy===2&&NET.cartels){h+='<div class="note">Leagues go by the money in the cartel\'s vault. Inside a league, glory from cartel wars decides.</div>'+boardTabs()+gangBoard();}
   else if(NET.board){
     h+='<div class="note">You\'re number '+NET.me.rank+' of '+NET.me.players+'. Level counts most, but power, defense, influence, bosses and robberies all push you up. Money is just for showing off.</div>'+boardTabs()+'<div class="board">'+

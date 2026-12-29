@@ -93,7 +93,7 @@ function flood(id){G.sold=G.sold||{};var k=G.country+id,x=G.sold[k]||{u:0,t:Date
 function payShare(id,q){var u=flood(id).u,D=depth(id);return D/q*(1/(1+u/D)-1/(1+(u+q)/D));} // average share of list price for q more units
 function floodTag(id){var s=Math.round(100*payShare(id,1));return s<95?' <span style="font-size:9px;color:var(--red2)">FLOODED: pays '+s+'%</span>':'';}
 doSell=function(id,p){if(badQty(id))return;var e=document.getElementById('qty_'+id),q=Number(e?e.value:1),d=G.deals,s=payShare(id,q);
-  _sell(id,Math.max(1,Math.round(p*(1-streetCut())*s)));if(G.deals>d){flood(id).u+=q;save();}};
+  _sell(id,Math.max(1,Math.round(p*(1-streetCut()-toll(G.city))*s)));if(G.deals>d){payToll(G.city,p*s*q);flood(id).u+=q;save();}};
 function hub(c){return COUNTRIES.find(function(x){return x.id===c;}).cities[0];}
 var _gp=getDemandPressure,_ap=applyDemandShift;
 getDemandPressure=function(c,city,d){return _gp(c,hub(c),d);};

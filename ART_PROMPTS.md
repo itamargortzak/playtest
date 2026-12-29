@@ -1,6 +1,64 @@
 # Art prompts
 Every prompt is 400 characters or less. Attach the matching picture from `tools/refs/` each time: the prompt relies on it for the style. Send sheets back whole, no cutting needed.
 
+## Cartel faces 1
+Attach: alter_egos.jpg
+```
+Match attached style: photoreal boss portraits, chest-up, near-black, green rim light. 1024x1024: 3x3 grid, thin green dividers. Animal heads on human bodies, serious. No text.
+1. pigeon, tracksuit
+2. rat, leather coat
+3. bulldog, gold chain
+4. crow, black suit
+5. goat, fur coat
+6. rooster, red silk shirt
+7. hooded man, scorpion on shoulder
+8. cobra, white suit
+9. hyena, loud shirt
+```
+`python3 tools/cut_sheet.py SHEET grid crest_pigeon crest_rat crest_bulldog crest_crow crest_goat crest_rooster crest_scorpion crest_cobra crest_hyena`
+
+## Cartel faces 2
+Attach: alter_egos.jpg
+```
+Match attached style: photoreal boss portraits, chest-up, near-black, green rim light. 1024x1024: 3x3 grid, thin green dividers. Animal heads on human bodies, serious. No text.
+1. wolf, grey overcoat
+2. shark, navy suit
+3. boar, tank top
+4. gorilla, pinstripes
+5. bull, nose ring, vest
+6. panther, velvet jacket
+7. octopus, captain coat
+8. dragon, gold robe
+9. lion, white fur coat
+```
+`python3 tools/cut_sheet.py SHEET grid crest_wolf crest_shark crest_boar crest_gorilla crest_bull crest_panther crest_kraken crest_dragon crest_lion`
+
+## Cartel graffiti
+Attach: NOTHING, just the prompt.jpg
+```
+1024x1024: 3x3 grid, thin green dividers. One spray-paint graffiti emblem per cell, thick outline, drips, bright colors, pure black background. No letters, no wall.
+1. spray can with a grin
+2. boombox
+3. sneakers hanging on a wire
+4. skull biting a rose
+5. burning banknote
+6. angry teddy with a bat
+7. ghost in a cap
+8. robot cop
+9. angel with brass knuckles
+```
+`python3 tools/cut_sheet.py SHEET grid tag_can tag_boombox tag_sneakers tag_skull_rose tag_burning_bill tag_teddy tag_ghost tag_robot tag_angel`
+
+## City walls
+Attach: jobs.jpg
+```
+Match attached style. 1024x1024: 3 stacked panels, thin green dividers. Flat brick wall seen straight on at night, middle empty. No people, no text, no graffiti.
+TOP: red brick, one lamp above
+MIDDLE: dark brick, pipes at the edges
+BOTTOM: painted brick, peeling green, wet
+```
+`python3 tools/cut_sheet.py SHEET banners wall_0 wall_1 wall_2`
+
 ## Jobs 9: Cigarette Smuggling Route, Empty the Strip Club Safe, Bank Robbery
 Attach: jobs.jpg
 ```

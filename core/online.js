@@ -1,6 +1,6 @@
 /* ONLINE: scoreboard and fights between real players. The server (server/setup.sql) rolls every fight and enforces the limits.
    With online-config.js empty, or no internet, the game simply plays on its own. */
-var VERSION=30;
+var VERSION=31;
 var NET={on:!!(typeof ONLINE!=='undefined'&&ONLINE.url&&ONLINE.key),state:'',me:null,board:null,targets:[],owed:[],shown:[],ack:[],busy:false,again:false,fighting:false};
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return [].slice.call(a);}
 function hex(n){return rnd(n).map(function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
@@ -54,10 +54,10 @@ function netSync(){
     if(G!==was)return;
     NET.me=d.me;NET.owed=d.owed;if(d.board){NET.board=d.board;NET.targets=d.targets;pickTargets(false);}
     if(d.me.shield>0)rv().shield=Math.max(rv().shield,Date.now()+d.me.shield*1000); // computer crews respect it too
-    if(d.saved)NET.saved=Date.now();setGang(d);if(d.social)setSocial(d.social);flushOps();
+    if(d.saved)NET.saved=Date.now();if(d.crowd)NET.crowd=d.crowd;setGang(d);if(d.social)setSocial(d.social);flushOps();
     netApply(d.fights);
   }).catch(function(e){NET.state=/bad secret/.test(e.message)?'moved':'down';console.warn('online:',e.message);}).then(function(){
-    NET.busy=false;if(G){updateBar();if((onNetTab()||currentTab==='crew')&&!modalOpen())render();}
+    NET.busy=false;if(G){updateBar();if((onNetTab()||currentTab==='crew'||currentTab==='cartel')&&!modalOpen())render();}
     if(NET.again||NET.ack.length&&NET.state==='ok'){NET.again=false;setTimeout(netSync,300);}
   });
 }

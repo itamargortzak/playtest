@@ -29,5 +29,5 @@ var EGOS=[
  ['chemist','The Chemist','Six labs and zero diplomas.',{need:'Build all six facilities',test:function(){return Object.keys(G.facilities||{}).length>=6;}}],
  ['repo_man','The Repo Man','If it moves, it was yours.',{need:'Win 50 fights',test:function(){return (G.wins||0)>=50;}},'soldier'],
  ['curator','The Curator','It belongs in a museum. His.',{need:'Own 30 different trophies',test:function(){return Object.keys(SPECIAL_ITEMS).filter(function(k){return G.inv[k]>0;}).length>=30;}}],
- ['kingmaker','The Kingmaker','Doesn\'t sit on the chair. Owns the chair.',{need:'Fight 20 cartel turf wars',test:function(){return !!G.cartel&&G.cartel.wars>=20;}},'underboss']
+ ['kingmaker','The Kingmaker','Doesn\'t sit on the chair. Owns the chair.',{need:'Win 5 cartel wars',test:function(){return (G.gangWins||0)>=5||!!G.cartel&&G.cartel.wars>=20;}},'underboss']
 ].map(function(a){return {id:a[0],name:a[1],line:a[2],how:a[3],stand:a[4]};});

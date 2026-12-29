@@ -2,7 +2,7 @@
    The server (dw_crew in server/setup.sql) keeps the friendships and the limits. Gifts cost the giver nothing and grow with the level of whoever opens them. */
 NET.social=null;
 var GIFTS={cash:['money','Envelope','Cash'],dope:['weed','Brown bag','Dope'],gear:['pistol','Toolbox','A gun or armor'],soup:['clinic','Soup','Heals his crew'],word:['inf','Good word','Influence and XP'],pack:['money','Care package','Cash, XP and a surprise']};
-function setSocial(d){NET.social=d;G.giftsGot=G.giftsGot||[];
+function setSocial(d){NET.social=d;palRoom(d.friends);G.giftsGot=G.giftsGot||[];
   var old=d.gifts.filter(function(g){return G.giftsGot.indexOf(g.id)>=0;});d.gifts=d.gifts.filter(function(g){return old.indexOf(g)<0;});
   if(old.length)crewCall('took',null,old.map(function(g){return g.id;}).join(',')).catch(function(){}); // already opened, the server just didn't hear about it
   openMail(d);useInvite();}
@@ -42,8 +42,8 @@ function peopleBlock(){
   S.gifts.slice(0,6).forEach(function(g){h+='<button class="giftrow" onclick="openGift('+g.id+')"><u class="egof">'+egoArt(ego(g.ego)?g.ego:'rookie')+'</u><span><b>'+g.who+' sent you something</b><small>Tap to open</small></span>'+(g.kind==='welcome'?getSprite('money',38):giftPic(g.kind,38))+'</button>';});
   S.asks.forEach(function(p){h+='<div class="askrow"><u class="egof" onclick="openProfile(\''+p.id+'\')">'+egoArt(faceOf(p))+'</u><span><b>'+p.name+'</b><small>wants to run with you</small></span><button class="btn sm s" onclick="welcomePal(\''+p.id+'\')">Welcome</button><button class="btn sm" onclick="crewDo(\'no\',\''+p.id+'\')">No</button></div>';});
   h+=helpRows();
-  h+=S.friends.length?'<div class="pals">'+S.friends.map(function(p){return '<div class="pal" id="pal-'+p.id+'"><button class="egof" onclick="openProfile(\''+p.id+'\')" aria-label="'+p.name+'">'+egoArt(faceOf(p))+(p.ago<180?'<i></i>':'')+'</button><b>'+p.name+'</b><small>Level '+p.level+'</small><button class="btn sm '+(p.left?'s':'')+'" onclick="giftTo(\''+p.id+'\')">'+(p.left?'Gift ('+p.left+')':'Sent 3')+'</button></div>';}).join('')+'</div>':
-    '<div class="note">Each friend can send you three gifts a day, up to 30 a day in all. And when you\'re one pistol short of a job, they can hand you one.</div>';
+  h+=S.friends.length?'<div class="pals">'+S.friends.map(function(p){return '<div class="pal" id="pal-'+p.id+'"><button class="egof" onclick="openProfile(\''+p.id+'\')" aria-label="'+p.name+'">'+egoArt(faceOf(p))+(p.ago<180?'<i></i>':'')+'</button><b>'+p.name+'</b><small>Level '+p.level+(carries(p)?'<br>Carries '+fmtN(carries(p)):'')+'</small><button class="btn sm '+(p.left?'s':'')+'" onclick="giftTo(\''+p.id+'\')">'+(p.left?'Gift ('+p.left+')':'Sent 3')+'</button></div>';}).join('')+'</div>':
+    '<div class="note">Every friend carries dope for you, more as you both level up. Each one can also send you three gifts a day, up to 30 in all. And when you\'re one pistol short of a job, they can hand you one.</div>';
   if(S.friends.length&&S.got!==undefined)h+='<div class="note">'+(S.got>=30?'You got 30 gifts today. That\'s all your porch can take.':S.got+' of 30 gifts today.')+'</div>';
   return h+'<div class="palb"><button class="btn s" onclick="inviteFriends()">Invite a friend</button><button class="btn" onclick="showTab(\'board\')">Find people</button></div>'+(S.friends.length?'':'<div class="note">When a friend opens your link you\'re together right away, and you both get a welcome gift.</div>');}
 var _rcS=renderCrew;renderCrew=function(el){_rcS(el);el.insertAdjacentHTML('afterbegin',peopleBlock());};

@@ -95,6 +95,47 @@ create table if not exists public.dw_blows(
 create index if not exists dw_blows_r on public.dw_blows(rumble, id desc);
 create table if not exists public.dw_clog(id bigint generated always as identity primary key, cartel bigint not null references public.dw_cartels(id) on delete cascade, txt text not null, at timestamptz not null default now());
 create index if not exists dw_clog_c on public.dw_clog(cartel, id desc);
+-- TURF: who runs each city. LOOKS: what a cartel can hang on its door and spray on its walls
+alter table public.dw_cartels add column if not exists crest text not null default 'pigeon';
+alter table public.dw_cartels add column if not exists tag text not null default 'can';
+alter table public.dw_cartels add column if not exists looks jsonb not null default '[]';
+alter table public.dw_rumbles add column if not exists prize text;
+alter table public.dw_players add column if not exists tolls float8 not null default 0;
+alter table public.dw_players add column if not exists toll_day date not null default current_date;
+create table if not exists public.dw_turf(city text primary key, cartel bigint references public.dw_cartels(id) on delete set null, since timestamptz not null default now(), took float8 not null default 0);
+insert into public.dw_turf(city) select unnest(array['New York','Los Angeles','Chicago','Tokyo','Osaka','Kyoto','Amsterdam','Rotterdam','The Hague','Cairo','Alexandria','Luxor','Mumbai','Delhi','Kolkata','Caracas','Maracaibo','Valencia']) on conflict do nothing;
+create table if not exists public.dw_looks(kind text not null, id text not null, price float8 not null, league int not null, primary key (kind, id));
+insert into public.dw_looks(kind, id, price, league) values
+  ('crest','pigeon',0,0),
+  ('crest','rat',0,0),
+  ('crest','bulldog',0,0),
+  ('crest','crow',250000,0),
+  ('crest','goat',500000,0),
+  ('crest','rooster',900000,0),
+  ('crest','scorpion',1500000,1),
+  ('crest','cobra',2500000,1),
+  ('crest','hyena',4000000,1),
+  ('crest','wolf',8000000,1),
+  ('crest','shark',15000000,2),
+  ('crest','boar',25000000,2),
+  ('crest','gorilla',45000000,2),
+  ('crest','bull',80000000,2),
+  ('crest','panther',200000000,3),
+  ('crest','kraken',400000000,3),
+  ('crest','dragon',1500000000,4),
+  ('crest','lion',5000000000,4),
+  ('tag','can',0,0),
+  ('tag','boombox',0,0),
+  ('tag','sneakers',250000,0),
+  ('tag','skull_rose',750000,0),
+  ('tag','burning_bill',2000000,1),
+  ('tag','teddy',6000000,1),
+  ('tag','ghost',20000000,2),
+  ('tag','robot',60000000,2),
+  ('tag','angel',250000000,3)
+on conflict (kind, id) do update set price = excluded.price, league = excluded.league;
+alter table public.dw_turf enable row level security; alter table public.dw_looks enable row level security;
+revoke all on public.dw_turf, public.dw_looks from public, anon, authenticated;
 insert into public.dw_items(id, atk, def, price) values
   ('bat',1,0,1500),
   ('knife',3,0,4200),
@@ -290,6 +331,7 @@ $$ select floor(least(0.2 * t.cash * case when dw_cowes(mine.id, t.id) then 1.25
 create or replace function public.dw_gcard(me public.dw_players, mine public.dw_cartels, c public.dw_cartels) returns jsonb
 language sql stable set search_path = public, pg_temp as $$
   select jsonb_build_object('id', c.id, 'name', c.name, 'boss', b.name, 'bossId', b.id, 'ego', b.ego, 'money', c.cash, 'league', dw_league(c.cash), 'glory', c.glory, 'wins', c.wins, 'losses', c.losses,
+    'crest', c.crest, 'tag', c.tag, 'cities', (select coalesce(jsonb_agg(city order by since), '[]') from dw_turf where cartel = c.id),
     'atk', round(f.atk), 'def', round(f.def), 'n', (select count(*) from dw_members where cartel = c.id), 'cap', dw_cap(c), 'open', c.open,
     'asked', exists(select 1 from dw_asks where cartel = c.id and player = me.id), 'mine', c.id = mine.id,
     'block', dw_cblock(me, mine, c), 'owes', coalesce(dw_cowes(mine.id, c.id), false), 'loot', case when mine.id is null then 0 else dw_cloot(mine, c) end)
@@ -345,6 +387,10 @@ begin
   update dw_cartels set cash = cash + v - (select coalesce(sum(cut), 0) from dw_fighters where rumble = r and cartel = win.id), glory = glory + gl, wins = wins + 1, shield_until = now() + interval '24 hours' where id = win.id;
   insert into dw_gifts(giver, taker, kind, x) select win.boss, player, 'spoils', cut::bigint::text from dw_fighters where rumble = r and cartel = win.id and cut >= 1;
   insert into dw_clog(cartel, txt) values (win.id, 'We beat ' || los.name || ' ' || ws || ' to ' || ls || case when ws = ls then ', with fewer attacks,' else '' end || ' and took ' || dw_short(v)), (los.id, win.name || ' beat us ' || ws || ' to ' || ls || ' and took ' || dw_short(v));
+  if w.prize is not null and win.id = w.a then
+    update dw_turf set cartel = win.id, since = now(), took = 0 where city = w.prize and cartel = los.id;
+    if found then insert into dw_clog(cartel, txt) values (win.id, w.prize || ' is ours now'), (los.id, 'We lost ' || w.prize); end if;
+  end if;
   update dw_rumbles set state = 'done', winner = win.id, loot = v, glory = gl, end_at = least(end_at, now()) where id = r;
 end $$;
 
@@ -362,7 +408,7 @@ end $$;
 -- The war as one side sees it: the one that's on, or the last one for a day after it ended
 create or replace function public.dw_front(me public.dw_players, c public.dw_cartels) returns jsonb language sql stable set search_path = public, pg_temp as $$
   select jsonb_build_object('id', w.id, 'state', w.state, 'att', w.a = c.id, 'accepted', w.accepted, 'payback', w.payback,
-    'them', jsonb_build_object('id', t.id, 'name', t.name, 'league', dw_league(t.cash), 'ego', b.ego, 'boss', b.name, 'money', t.cash),
+    'prize', w.prize, 'them', jsonb_build_object('id', t.id, 'name', t.name, 'crest', t.crest, 'league', dw_league(t.cash), 'ego', b.ego, 'boss', b.name, 'money', t.cash),
     'fight_in', greatest(0, round(extract(epoch from w.fight_at - now()))), 'end_in', greatest(0, round(extract(epoch from w.end_at - now()))),
     'tribute', floor(case when w.b = c.id then c.cash else t.cash end * 0.05),
     'us', case when w.a = c.id then w.sa else w.sb end, 'they', case when w.a = c.id then w.sb else w.sa end,
@@ -384,11 +430,18 @@ create or replace function public.dw_people(me public.dw_players, c bigint) retu
 create or replace function public.dw_home(me public.dw_players) returns jsonb language sql stable set search_path = public, pg_temp as $$
   select dw_gcard(me, c, c) || jsonb_build_object('isBoss', c.boss = me.id, 'given', m.given, 'daily', 20000.0 * least(me.level, 60) ^ 2 - case when m.day = current_date then m.today else 0 end,
     'stock', c.stock, 'walls', c.walls, 'war', c.war, 'rooms', c.rooms, 'people', dw_people(me, c.id), 'shield', greatest(0, round(extract(epoch from c.shield_until - now()))),
-    'payday', c.paid_at < now() - interval '20 hours', 'isHand', c.hand is not distinct from me.id, 'rest', round(dw_rest(c.id)), 'front', dw_front(me, c),
+    'payday', c.paid_at < now() - interval '20 hours', 'looks', c.looks, 'turfcap', 1 + dw_league(c.cash), 'claim', 250000 * 3 ^ (select count(*) from dw_turf where cartel = c.id), 'took', (select coalesce(sum(took), 0) from dw_turf where cartel = c.id), 'isHand', c.hand is not distinct from me.id, 'rest', round(dw_rest(c.id)), 'front', dw_front(me, c),
     'rank', 1 + (select count(*) from dw_cartels o where (dw_league(o.cash), o.glory) > (dw_league(c.cash), c.glory)),
     'asks', case when c.boss = me.id then (select coalesce(jsonb_agg(dw_card(me, p)), '[]') from dw_asks a join dw_players p on p.id = a.player where a.cartel = c.id) else '[]' end,
     'log', (select coalesce(jsonb_agg(jsonb_build_object('t', l.txt, 'ago', round(extract(epoch from now() - l.at))) order by l.id desc), '[]') from (select * from dw_clog where cartel = c.id order by id desc limit 15) l))
   from dw_members m join dw_cartels c on c.id = m.cartel where m.player = me.id $$;
+
+-- The map everybody sees, and who else is around
+create or replace function public.dw_map() returns jsonb language sql stable set search_path = public, pg_temp as $$
+  select jsonb_object_agg(t.city, case when c.id is null then null else jsonb_build_object('id', c.id, 'name', c.name, 'ego', (select p.ego from dw_players p where p.id = c.boss), 'crest', c.crest, 'tag', c.tag, 'league', dw_league(c.cash), 'since', round(extract(epoch from now() - t.since)), 'took', t.took) end)
+  from dw_turf t left join dw_cartels c on c.id = t.cartel $$;
+create or replace function public.dw_crowd() returns jsonb language sql stable set search_path = public, pg_temp as
+$$ select jsonb_build_object('now', count(*) filter (where seen > now() - interval '5 minutes'), 'today', count(*) filter (where seen > now() - interval '24 hours')) from dw_players $$;
 
 create or replace function public.dw_board(me public.dw_players) returns jsonb language sql stable set search_path = public, pg_temp as $$
   select coalesce(jsonb_agg(dw_gcard(me, mine, c) order by dw_league(c.cash) desc, c.glory desc, c.id), '[]')
@@ -461,7 +514,7 @@ begin
     where c.id = (select cartel from dw_members where player = me.id) and (select seen from dw_players where id = c.boss) < now() - interval '14 days';
   if exists(select 1 from dw_rumbles w join dw_members m on m.cartel in (w.a, w.b) where m.player = me.id and w.state in ('prep', 'fight') and now() >= case w.state when 'prep' then w.fight_at else w.end_at end)
     and pg_try_advisory_xact_lock(727275) then perform dw_advance((select cartel from dw_members where player = me.id)); end if;
-  return jsonb_build_object('social', dw_social(me), 'cartel', dw_home(me), 'cartels', case when p_list then dw_board(me) end,
+  return jsonb_build_object('turf', dw_map(), 'crowd', dw_crowd(), 'social', dw_social(me), 'cartel', dw_home(me), 'cartels', case when p_list then dw_board(me) end,
     'hits', case when p_list then (select coalesce(jsonb_agg(dw_card(me, p) order by z.s desc), '[]') from
       (select target, sum(amount) s from dw_bounties where not closed and at > now() - interval '72 hours' group by target order by 2 desc limit 20) z join dw_players p on p.id = z.target) end,
     'saved', (select extract(epoch from saved) from dw_saves where id = me.id),
@@ -559,7 +612,7 @@ begin
   return dw_social(me) || jsonb_build_object('why', why);
 end $$;
 
--- CARTELS from the phone. what: found, join, leave, give, look, in, out, blow, war, accept, tribute, spend, payday, yes, no, kick, door, pass, hand
+-- CARTELS from the phone. what: found, join, leave, give, look, in, out, blow, war, accept, tribute, claim, toll, crest, tag, spend, payday, yes, no, kick, door, pass, hand
 create or replace function public.dw_gang(p_id uuid, p_secret text, p_what text, p_target text default '', p_x jsonb default '{}', p_code text default '') returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare me dw_players; them dw_players; c dw_cartels; t dw_cartels; m dw_members; why text := ''; v float8 := 0; q float8; n int; fa record; fd record; win boolean; ex float8; gl int; extra jsonb := '{}'; nm text;
@@ -592,6 +645,18 @@ begin
     elsif t.open then insert into dw_members(player, cartel) values (me.id, t.id); delete from dw_asks where player = me.id;
       insert into dw_clog(cartel, txt) values (t.id, me.name || ' joined');
     else insert into dw_asks(cartel, player) values (t.id, me.id) on conflict do nothing; end if;
+
+  elsif p_what = 'toll' then -- 3% of what an outsider sells in somebody's city
+    if not exists(select 1 from dw_ops where player = me.id and code = p_code) then
+      q := 1500.0 * least(me.level, 60) ^ 2 - case when me.toll_day = current_date then me.tolls else 0 end;
+      select coalesce(sum(greatest(0, z.value::text::float8)), 0) into v from jsonb_each(p_x) z join dw_turf u on u.city = z.key and u.cartel is not null and u.cartel is distinct from c.id where jsonb_typeof(z.value) = 'number';
+      if v > 0 and q > 0 and dw_once(me.id, p_code) then
+        ex := least(1, q / v);
+        update dw_cartels g set cash = g.cash + y.s from (select u.cartel, sum(floor(greatest(0, z.value::text::float8) * ex)) s from jsonb_each(p_x) z join dw_turf u on u.city = z.key where u.cartel is distinct from c.id and jsonb_typeof(z.value) = 'number' group by u.cartel) y where g.id = y.cartel;
+        update dw_turf u set took = u.took + floor(greatest(0, z.value::text::float8) * ex) from jsonb_each(p_x) z where u.city = z.key and u.cartel is not null and u.cartel is distinct from c.id and jsonb_typeof(z.value) = 'number';
+        update dw_players set tolls = case when toll_day = current_date then tolls else 0 end + v * ex, toll_day = current_date where id = me.id;
+      end if;
+    end if;
 
   elsif c.id is null then why := 'cout';
 
@@ -636,14 +701,25 @@ begin
     end if;
 
   -- the boss or his Right Hand
-  elsif p_what in ('war', 'accept', 'tribute') and me.id <> c.boss and me.id is distinct from c.hand then why := 'chand';
+  elsif p_what in ('war', 'accept', 'tribute', 'claim') and me.id <> c.boss and me.id is distinct from c.hand then why := 'chand';
   elsif p_what = 'war' then
     if t.id is null then why := 'cgone'; else why := dw_cblock(me, c, t); if why <> '' then why := 'w' || why; end if; end if;
     if why = '' then
-      insert into dw_rumbles(a, b, payback) values (c.id, t.id, dw_cowes(c.id, t.id)) returning id into n;
+      insert into dw_rumbles(a, b, payback, prize) values (c.id, t.id, dw_cowes(c.id, t.id), (select city from dw_turf where cartel = t.id order by city = coalesce(p_x->>'prize', '') desc, since limit 1)) returning id into n;
       insert into dw_fighters(rumble, player, cartel) values (n, me.id, c.id);
       update dw_cartels set shield_until = now() where id = c.id;
       insert into dw_clog(cartel, txt) values (c.id, me.name || ' declared war on ' || t.name), (t.id, c.name || ' declared war on us');
+    end if;
+  elsif p_what = 'claim' and not exists(select 1 from dw_ops where player = me.id and code = p_code) then
+    q := 250000 * 3 ^ (select count(*) from dw_turf where cartel = c.id);
+    if not exists(select 1 from dw_turf where city = p_target) then why := 'cgone';
+    elsif exists(select 1 from dw_turf u where u.city = p_target and u.cartel is not null and exists(select 1 from dw_members y join dw_players p on p.id = y.player where y.cartel = u.cartel and p.seen > now() - interval '14 days')) then why := 'tmine';
+    elsif (select count(*) from dw_turf where cartel = c.id) > dw_league(c.cash) then why := 'tfull';
+    elsif exists(select 1 from dw_rumbles where c.id in (a, b) and state = 'fight') then why := 'cwar';
+    elsif c.cash < q then why := 'cpoor';
+    elsif dw_once(me.id, p_code) then
+      update dw_cartels set cash = cash - q where id = c.id; update dw_turf set cartel = c.id, since = now(), took = 0 where city = p_target;
+      insert into dw_clog(cartel, txt) values (c.id, me.name || ' took ' || p_target || ' for ' || dw_short(q));
     end if;
   elsif p_what in ('accept', 'tribute') then
     select w.id, w.a into n, gl from dw_rumbles w where w.b = c.id and w.state = 'prep' limit 1;
@@ -675,6 +751,16 @@ begin
   elsif p_what = 'pass' then
     if exists(select 1 from dw_members where player = them.id and cartel = c.id) then update dw_cartels set boss = them.id, hand = null where id = c.id; insert into dw_clog(cartel, txt) values (c.id, them.name || ' is the new boss'); end if;
   elsif p_what in ('spend', 'payday') and exists(select 1 from dw_ops where player = me.id and code = p_code) then why := '';
+  elsif p_what in ('crest', 'tag') then -- buy it once, wear it whenever
+    select price, league into q, n from dw_looks where kind = p_what and id = p_target;
+    if q is null then why := 'cgone';
+    elsif q = 0 or c.looks ? (p_what || ':' || p_target) then null;
+    elsif dw_league(c.cash) < n then why := 'cleague'; elsif c.cash < q then why := 'cpoor';
+    elsif exists(select 1 from dw_rumbles where c.id in (a, b) and state = 'fight') then why := 'cwar';
+    else update dw_cartels set cash = cash - q, looks = looks || jsonb_build_array(p_what || ':' || p_target) where id = c.id; end if;
+    if why = '' then
+      if p_what = 'crest' then update dw_cartels set crest = p_target where id = c.id; else update dw_cartels set tag = p_target where id = c.id; end if;
+    end if;
   elsif p_what = 'spend' then
     nm := p_x->>'k'; n := greatest(1, least(100, dw_num(p_x, 'n', 100)::int));
     q := case nm when 'walls' then case when c.walls < 10 then 250000 * 2.5 ^ c.walls end when 'war' then case when c.war < 10 then 250000 * 2.5 ^ c.war end
@@ -695,7 +781,7 @@ begin
       insert into dw_clog(cartel, txt) values (c.id, 'Payday: ' || dw_short(v / n) || ' for everybody');
     end if;
   else why := 'cgone'; end if;
-  return jsonb_build_object('why', why, 'cartel', dw_home(me), 'cartels', dw_board(me), 'social', dw_social(me)) || extra;
+  return jsonb_build_object('why', why, 'turf', dw_map(), 'cartel', dw_home(me), 'cartels', dw_board(me), 'social', dw_social(me)) || extra;
 end $$;
 
 -- Look at somebody's gear and trophies (what their profile shows)
@@ -720,8 +806,8 @@ revoke all on function public.dw_hash(text), public.dw_num(jsonb, text, float8),
   public.dw_card(public.dw_players, public.dw_players), public.dw_fight(public.dw_fights, uuid),
   public.dw_save(uuid, text, jsonb, bigint[]), public.dw_once(uuid, text), public.dw_league(float8), public.dw_cap(public.dw_cartels), public.dw_force(public.dw_cartels), public.dw_cowes(bigint, bigint), public.dw_busy(bigint), public.dw_rest(bigint), public.dw_lineup(bigint), public.dw_finish(bigint), public.dw_advance(bigint), public.dw_front(public.dw_players, public.dw_cartels),
   public.dw_cblock(public.dw_players, public.dw_cartels, public.dw_cartels), public.dw_cloot(public.dw_cartels, public.dw_cartels), public.dw_gcard(public.dw_players, public.dw_cartels, public.dw_cartels),
-  public.dw_people(public.dw_players, bigint), public.dw_home(public.dw_players), public.dw_board(public.dw_players), public.dw_short(float8), public.dw_out(uuid) from public, anon, authenticated;
+  public.dw_people(public.dw_players, bigint), public.dw_home(public.dw_players), public.dw_board(public.dw_players), public.dw_map(), public.dw_crowd(), public.dw_short(float8), public.dw_out(uuid) from public, anon, authenticated;
 revoke all on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text), public.dw_gang(uuid, text, text, text, jsonb, text) from public;
 grant execute on function public.dw_sync(uuid, text, jsonb, bigint[], boolean, text, text), public.dw_attack(uuid, text, jsonb, bigint[], uuid), public.dw_restore(text, text), public.dw_look(uuid), public.dw_crew(uuid, text, text, uuid, text), public.dw_gang(uuid, text, text, text, jsonb, text) to anon, authenticated;
 notify pgrst, 'reload schema';
-select 'Dope Wars is ready, version 29' as result;
+select 'Dope Wars is ready, version 31' as result;
