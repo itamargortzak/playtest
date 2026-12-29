@@ -87,10 +87,10 @@ function markDock(){document.querySelectorAll('.dk').forEach(function(b){b.class
 function backTo(){if(INSIDE)return [leave,INSIDE.tab==='projects'?projectDef(INSIDE.id).name:FACILITIES.find(function(f){return f.id===INSIDE.id;}).name];
   if(currentTab==='deal'&&dealStep!=='country'){var c=COUNTRIES.find(function(x){return x.id===dealCountry;});return [function(){dealStep=dealStep==='deal'?'city':'country';window._navScrollTop=true;render();},dealStep==='deal'?dealCity+', '+c.name:c.name];}return null;}
 var _phk='';
-function pageHead(e){var p=document.getElementById('phead'),b=backTo(),home=currentTab==='home',on=!!MOOD[currentTab],t=home?G.city:e?e.textContent:'';if(home)b=[null,rankName()+(G.cartel?(G.cartel.guest?', runs with ':', head of ')+G.cartel.name:'')];
+function pageHead(e){var p=document.getElementById('phead'),b=backTo(),home=currentTab==='home',on=!!MOOD[currentTab]&&!home,t=e?e.textContent:'';
   if(home){}else if(on&&!b&&e)e.remove();else if(b&&e&&!e.closest('.inside'))e.remove();
   if(b)t=({deal:'Deal Dope',facilities:'Facilities',projects:'Projects'})[currentTab]||t;var k=on?currentTab+t+(b?b[1]:''):'';if(k===_phk)return;_phk=k;
-  p.className=on?'phd'+(t.length>13?' lng':'')+(b&&!home?' in':''):'';p.innerHTML=on?(b&&!home?'<button id="phBack" onclick="backTo()[0]()" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<div><b>'+t+'</b>'+(b?'<small>'+b[1]+'</small>':'')+'</div>'+icon(currentTab,118):'';}
+  p.className=on?'phd'+(t.length>13?' lng':'')+(b?' in':''):'';p.innerHTML=on?(b?'<button id="phBack" onclick="backTo()[0]()" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'<div><b>'+t+'</b>'+(b?'<small>'+b[1]+'</small>':'')+'</div>'+icon(currentTab,118):'';}
 var _rA=render;render=function(){var x=_rA.apply(this,arguments);if(!G)return x;var m=document.getElementById('main'),e=m.querySelector('.stitle');document.body.setAttribute('data-mood',MOOD[currentTab]||'you');markDock();
   pageHead(e);return x;};
 
